@@ -173,8 +173,10 @@ class GitSecurityTests(unittest.TestCase):
         self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
         self.git("reset", "--hard", self.base)
         self.git("rm", ".ai/core/engineering.md")
-        (self.repo / ".ai/core").write_text("replacement\n")
-        self.git("add", ".ai/core")
+        replacement = self.repo / ".ai/core"
+        replacement.parent.mkdir(parents=True, exist_ok=True)
+        replacement.write_text("replacement\n")
+        self.git("add", "--", ".ai/core")
         self.git("commit", "-q", "-m", "fixture governance parent replacement")
         head = self.git("rev-parse", "HEAD").strip()
         self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
