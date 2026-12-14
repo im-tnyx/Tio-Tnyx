@@ -6,6 +6,12 @@ This guide implements the [root contract](../../AGENTS.md); it cannot expand aut
 
 Read the root contract, current router, and relevant existing task brief. Discover live PR/branch by explicit task identity, not most recent activity. Reconcile exact head/base, changed paths, open review findings and applicable checks. If remote-only, record local evidence UNKNOWN. Read only needed canonical decisions and source; stop affected writes if authorization or task identity cannot be established.
 
+## Understand, plan and deliver
+
+Before coding, confirm the requested outcome, observed behavior or absence of an implementation, scope, non-goals, acceptance criteria, affected contracts and risks. Use [engineering guidance](engineering.md) for decision boundaries, Definition of Ready/Done and proportional testing. Reuse existing source and patterns; document assumptions that affect the result. Clarify only material uncertainties that cannot be safely resolved from evidence; do not ask permission repeatedly for routine decisions within approved scope.
+
+Use the smallest useful plan and implement one coherent outcome. Validate normal, edge and failure/recovery paths as applicable, inspect the complete diff, correct actionable findings within scope, and rerun affected checks after corrections. Record unresolved findings and why. A self-review is not independent review. Before publication verify scope, attribution, actual expected head and required evidence; after publication read back the commit, full diff and current hosted checks. Keep implementation, review, merge, acceptance and production readiness distinct.
+
 ## Bounded work and multi-agent coordination
 
 Record stable task and assignment IDs, implementation owner/session, approved scope/non-goals, baseline and allowed paths. An identified coordinator owns shared paths such as root routing files and lockfiles. Parallel assignments need distinct branches/worktrees when authorized, non-overlapping literal paths (including parent/generated/shared paths) and explicit dependency order. No second registry, automatic lock, force-push or new delivery branch/PR without owner confirmation.
@@ -21,7 +27,7 @@ One related outcome stays in the existing PR. Record the owner's explicit new-PR
 
 ## Checkpoints and validation
 
-Maintain one compact brief per task using [the template](../tasks/TEMPLATE.md). Save actual contributions, last verified revision, current/pending work, findings, status and one next action at meaningful boundaries. Do not self-reference a commit's own SHA within its content; record the observed previous head and read back the published head in a subsequent receipt or existing PR metadata. Historical receipts must not override current instructions.
+Maintain one compact brief per task using [the template](../tasks/TEMPLATE.md). Save the goal, observed behavior, acceptance criteria, material decisions, actual contributions, last verified revision, current/pending work, findings, status and one next action at meaningful boundaries. Before stopping, ensure a receiving Agent can discover the correct task/branch, reproduce applicable checks, identify unresolved gates and resume the next bounded action without prior chat. Do not self-reference a commit's own SHA within its content; record the observed previous head and read back the published head in a subsequent receipt or existing PR metadata. Historical receipts must not override current instructions.
 
 Validate the smallest meaningful scope: links/paths and whitespace for docs, applicable regression tests for code, exact-head review and required security checks for guarded changes. Use PASS / FAIL / PENDING / NOT_RUN / UNAVAILABLE / SKIPPED / N/A honestly. Required non-passing checks block normal merge. For completion and Project sync use the [post-merge guide](../../.github/POST-MERGE-SYNC.md) and [Project guide](../../.github/PROJECTS.md).
 

@@ -18,13 +18,21 @@ This is the canonical repository governance policy. Communicate in Hindi/Hinglis
 - Verify no competing writer or unresolved affected conflict, expected HEAD, allowed paths and non-force publication before updating a branch. An assignment record is not a lock or credential revocation. Preserve other branches, PRs and user work.
 - Keep a compact current pointer and one active brief per task. Move historical receipts to evidence/archive or immutable GitHub links only after preserving open gates and verifying dependent references. Avoid chat transcripts.
 
-## 3. Attribution and security
+## 3. Engineering execution and quality
+
+- Before implementation, establish the user's actual goal, observed behavior, expected outcome, applicable acceptance criteria, non-goals, affected contracts and known risks. Inspect existing code, tests and decisions first; do not assume an unapproved stack or product behavior. For a small clear task, a concise checkpoint is sufficient.
+- Follow [engineering quality, decision and validation rules](.ai/core/engineering.md). Within explicitly approved scope, choose routine implementation details, reuse existing components, write tests and fix relevant review findings without repeated permission. Record consequential tradeoffs; obtain owner approval for material changes to product behavior, architecture, dependencies that change a contract or risk, migrations, data/security boundaries, or expanded scope. An approved plan is not merge authorization.
+- Prefer root-cause fixes, clear ownership, small reviewable changes, existing patterns and explicit error/recovery behavior. Preserve unrelated behavior and visual contracts. Do not invent abstractions, placeholders, fake data or infrastructure to satisfy an unapproved future need.
+- Establish Definition of Ready and applicable Definition of Done before claiming completion. Run risk-based validation, inspect the whole diff, fix actionable findings within scope, rerun affected checks and record remaining risks or acceptance. Do not weaken tests or checks to obtain green CI.
+- At handoff, record the verified task identity, goal, decisions, actual contribution history, current/pending work, exact revision, evidence and one concrete next action. Keep independent review, delivery, acceptance and production readiness distinct.
+
+## 4. Attribution and security
 
 AI-assisted coding, testing, PR creation within approved scope, reviews and truthful work provenance are allowed. Genuine human author, committer and co-author credits must be preserved. Never add an automatic AI co-author, alternate credit footer or fabricated identity. Normal technical mentions of AI tools are allowed. Do not suppress truthful author/committer identities or claim a human authored an automated commit. If a native cloud agent cannot produce a compliant commit, report that limitation and stop publication/merge; use a supported owner-authorized workflow instead.
 
 Before publishing, scan the exact proposed commit range with the repository guard. Never ignore a failed, missing or stale required check. If local full-checkout validation is unavailable, report that limitation; do not claim a pre-publication scan or treat hosted CI as evidence before it runs. Preserve the trusted guard, source-bound checks and actual contributor identities. Keep application work separate from guard changes. Read [security setup and recovery](docs/security/COMMIT-ATTRIBUTION-GUARD.md) and [security boundaries](.ai/core/security.md). Never expose secrets, credentials, private data or raw sensitive operational evidence. Do not send repository data to unapproved destinations.
 
-## 4. Git, PR and review
+## 5. Git, PR and review
 
 - No unauthorized direct main writes, automatic history rewrite, force-push, reset/discard, PR closure, branch deletion, auto-merge, settings/secret changes or bypass. No agent performs a bypass even using owner credentials. Only the human owner may personally execute an eligible, explicitly approved security exception; attribution failure is not an eligible integrity exception.
 - Perform proportional validation. Record exact tested head/base, actual outcomes, missing/skipped checks, risks and pending acceptance. Required failed/missing/stale checks block normal merge. A green supplemental check is not an App-owned required check.
@@ -32,6 +40,6 @@ Before publishing, scan the exact proposed commit range with the repository guar
 - Follow [review and merge gates](.github/REVIEW_GUIDE.md). Before requesting merge approval, present scope, exact head/base, checks, findings, remaining gates and route. Only explicit owner authorization for that revision permits a normal non-bypass Squash Merge. Changed material evidence requires renewed confirmation. No merge is authorized by this foundation.
 - After delivery follow [post-merge verification](.github/POST-MERGE-SYNC.md). Keep delivery, acceptance, operational activation and Project status separate. Follow [Project guidance](.github/PROJECTS.md) only if a tracker actually exists and is authorized.
 
-## 5. Boundaries for this new repository
+## 6. Boundaries for this new repository
 
 The foundation does not authorize application implementation, dependency installation, cloud resources, migrations or production deployment. No fixed stack or domain architecture is assumed. Advanced coordination automation is deferred until real work requires it. The owner can approve an appropriate bounded feature scope after the foundation is accepted.

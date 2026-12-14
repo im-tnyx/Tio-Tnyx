@@ -6,6 +6,7 @@ Repository security and AI governance foundation. Product scope, application sta
 
 - [Agent operating contract](AGENTS.md)
 - [Current task and next action](.ai/current.md)
+- [Engineering quality and validation](.ai/core/engineering.md)
 - [Attribution guard and bootstrap acceptance](docs/security/COMMIT-ATTRIBUTION-GUARD.md)
 - [PR #1](https://github.com/im-tnyx/Tio-Tnyx/pull/1) is the existing foundation delivery; verify its live state.
 

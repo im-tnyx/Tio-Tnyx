@@ -7,10 +7,10 @@ Routing only; recheck live PR, refs, checks and owner authorization before writi
 | Repository | im-tnyx/Tio-Tnyx |
 | Active task | [Phase 0 foundation](tasks/active/phase-0-foundation.md) |
 | Existing PR | [PR #1](https://github.com/im-tnyx/Tio-Tnyx/pull/1), setup/attribution-guard → main |
-| Observed pre-governance head | eec736331731b33b5296ded37d3541c85cc2fe2d (historical baseline, not current HEAD) |
+| Observed pre-upgrade head | c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9 (historical baseline; read back live HEAD) |
 | Observed main | 3fc179c094b79512393da14af02b661e3d9f528c (verify live) |
-| Scope | Existing attribution implementation plus owner-authorized compact AI governance in the same PR |
-| Next action | Verify published governance diff and exact-head checks; independent review, owner bootstrap decision and operational guard acceptance remain pending |
+| Scope | Existing attribution and compact governance plus owner-approved engineering execution, quality, integrity coverage and lightweight validation in the same PR |
+| Next action | Verify final upgrade publication and fresh exact-head fixture/push/advisory evidence; independent security review, owner bootstrap decision and operational guard acceptance remain pending |
 | Restrictions | No new PR/branch, merge, bypass, ruleset/settings change, application or deployment |
 | Project | No Project assignment verified; do not invent one |
 

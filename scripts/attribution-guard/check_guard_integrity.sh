@@ -43,7 +43,10 @@ while IFS= read -r -d '' path; do
     .gitattributes|.gitmodules|scripts/.gitattributes|.github/.gitattributes|\
     .github|.github/workflows|.github/workflows/*|.github/actions|.github/actions/*|\
     scripts|scripts/attribution-guard|scripts/attribution-guard/*|\
-    AGENTS.md|CLAUDE.md|.github/copilot-instructions.md|.github/copilot|.github/copilot/*|\
+    AGENTS.md|*/AGENTS.md|CLAUDE.md|*/CLAUDE.md|.github/copilot-instructions.md|.github/copilot|.github/copilot/*|\
+    .ai|.ai/README.md|.ai/core|.ai/core/*|.ai/tasks|.ai/tasks/TEMPLATE.md|\
+    .github/REVIEW_GUIDE.md|.github/POST-MERGE-SYNC.md|.github/PULL_REQUEST_TEMPLATE.md|.github/PROJECTS.md|.github/CODEOWNERS|\
+    scripts/governance|scripts/governance/*|\
     .claude|.claude/settings.json|.vscode|.vscode/settings.json|\
     .cursor|.cursor/rules|.cursor/rules/*|.githooks|.githooks/*|\
     docs/security|docs/security/*)

@@ -147,6 +147,38 @@ class GitSecurityTests(unittest.TestCase):
             self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), result, path)
             self.git("reset", "--hard", self.base)
 
+    def test_governance_contract_and_mutable_checkpoint_paths(self):
+        for path in ("apps/example/AGENTS.md", "apps/example/CLAUDE.md",
+                     ".ai/README.md", ".ai/core/workflow.md", ".ai/core/security.md",
+                     ".ai/core/engineering.md", ".ai/tasks/TEMPLATE.md",
+                     ".github/REVIEW_GUIDE.md", ".github/POST-MERGE-SYNC.md",
+                     ".github/PULL_REQUEST_TEMPLATE.md", ".github/PROJECTS.md",
+                     ".github/CODEOWNERS", "scripts/governance/check.py"):
+            with self.subTest(path=path):
+                head = self.change(path)
+                self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
+                self.git("reset", "--hard", self.base)
+        for path in (".ai/current.md", ".ai/tasks/active/task.md", ".ai/evidence/receipt.md",
+                     ".ai/archive/task.md", "README.md", "ordinary.txt"):
+            with self.subTest(path=path):
+                head = self.change(path)
+                self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 0)
+                self.git("reset", "--hard", self.base)
+
+    def test_governance_policy_rename_and_parent_replacement(self):
+        self.base = self.change(".ai/core/engineering.md")
+        self.git("mv", ".ai/core/engineering.md", ".ai/tasks-active.md")
+        self.git("commit", "-q", "-m", "fixture governance rename")
+        head = self.git("rev-parse", "HEAD").strip()
+        self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
+        self.git("reset", "--hard", self.base)
+        self.git("rm", ".ai/core/engineering.md")
+        (self.repo / ".ai/core").write_text("replacement\n")
+        self.git("add", ".ai/core")
+        self.git("commit", "-q", "-m", "fixture governance parent replacement")
+        head = self.git("rev-parse", "HEAD").strip()
+        self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
+
     def test_deletion_rename_and_mode_change(self):
         self.base = self.change("scripts/attribution-guard/check.sh")
         for operation in ("delete", "rename", "mode"):

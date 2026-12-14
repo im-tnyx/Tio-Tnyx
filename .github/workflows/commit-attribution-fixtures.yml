@@ -17,9 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout tested commit
+      - name: Checkout exact tested candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
           submodules: false
@@ -29,6 +30,11 @@ jobs:
           for script in scripts/attribution-guard/*.sh .githooks/commit-msg; do bash -n "$script"; done
           bash scripts/attribution-guard/check_commit_attribution_test.sh
           python3 -I -B scripts/attribution-guard/check_guard_security_test.py
+      - name: Validate lightweight governance contract
+        run: |
+          set -euo pipefail
+          python3 -I -B scripts/governance/check.py --self-test
+          python3 -I -B scripts/governance/check.py
       - name: Scan actual PR commit range (bootstrap evidence)
         if: ${{ github.event_name == 'pull_request' }}
         env:

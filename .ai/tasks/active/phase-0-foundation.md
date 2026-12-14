@@ -4,21 +4,35 @@
 | --- | --- |
 | Task ID / assignment | TNYX-FOUNDATION-01 / GOV-01 |
 | Existing delivery | [PR #1](https://github.com/im-tnyx/Tio-Tnyx/pull/1), setup/attribution-guard → main |
-| Owner scope | Owner explicitly approved adding governance to the existing PR only; no new PR or branch |
-| Current assignment | ChatGPT connector-assisted governance documentation; no exclusive technical lock claimed |
-| Prior implementation | Existing attribution guard, client prevention, push/catch-up audit and security fixtures; prior workspace UNKNOWN |
-| Verified pre-governance baseline | eec736331731b33b5296ded37d3541c85cc2fe2d |
+| Owner scope | Existing PR only: task understanding, engineering standards, decision boundaries, task template, risk-based validation, Ready/Done, self-review, handoff, integrity protection, lightweight CI and exact-head security review |
+| Current assignment | ChatGPT connector-assisted implementation; no exclusive technical lock claimed |
+| Previous contribution | Attribution prevention, scanner, trusted publisher, push/catch-up, fixtures and compact governance delivered to existing candidate; prior workspace UNKNOWN |
+| Observed pre-upgrade HEAD | c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9 (historical anchor; read back publication) |
 | Observed main | 3fc179c094b79512393da14af02b661e3d9f528c |
-| Context / development | Repository checkpoint reconstructed; documentation candidate prepared |
-| Publication / security | Read back actual published HEAD and full diff, obtain fresh CI/review; live bootstrap and App acceptance remain pending |
+| Context / development | Repository and approved scope verified; candidate extends governance without application assumptions |
+| Publication / security | Local full clone unavailable (network/DNS); exact candidate GitHub readback and fresh hosted checks required. Independent review and live bootstrap/App acceptance remain pending |
 | Project | No linked Project verified; N/A until explicitly assigned |
 
-## Scope and non-goals
+## Requirement and expected outcome
 
-Preserve existing guard scripts, workflows, security contract, client settings and prior commits. Add root governance, compact context routing, handoff template, platform instruction adapters and PR/Project/review/post-merge guidance. No application code, dependency, protected runtime configuration, ruleset, secret, branch or merge changes. No advanced ownership automation, new governance CI or mandatory external reviewer.
+An authorized Agent starting the next real task can understand the requirement, existing behavior, scope, risk and acceptance; make routine technical decisions within approval; implement, validate, self-review and hand off from repository evidence without previous chat. Stable governance is classified as protected; active task/router/evidence updates remain mutable under authorized scope.
 
-## Evidence and next action
+## Approved scope and acceptance
 
-Prior head attribution fixtures and push/advisory evidence are recorded in the existing PR; they are historical for a new head. The accepted implementation is not live security activation. Fresh exact-head CI, full diff review and owner acceptance remain distinct. Check actual author/committer/message without fabricating identity. Record any unavailable local guard validation explicitly; hosted checks must be read at the published head.
+Update the existing governance docs, root operating contract, task template, review/PR guidance, integrity classifier and its fixtures; add stack-neutral engineering guidance and a small dependency-free advisory checker in the existing fixture workflow. Preserve scanner attribution policy, trusted App publisher, client settings and prior history. Check link paths, required documents, template contract, protected/mutable classification and fresh exact-head regression. No new PR/branch, application, dependencies, secret, settings/ruleset, merge, bypass, mandatory reviewer or advanced ownership automation.
 
-Next action: verify the complete governance publication in PR #1 and fresh hosted results; independent review and owner-only bootstrap decision follow. Preserve actual main and existing branch. See [guard bootstrap procedure](../../../docs/security/COMMIT-ATTRIBUTION-GUARD.md) and [post-merge verification](../../../.github/POST-MERGE-SYNC.md). Real cross-agent switching and platform auto-loading are not claimed tested.
+## Contributions and decisions
+
+| Agent / session | Actual contribution | State / evidence |
+| --- | --- | --- |
+| Prior attribution implementation | Standalone scanner, prevention, trusted publisher, push/catch-up | Published through `eec736331731b33b5296ded37d3541c85cc2fe2d`; earlier evidence in PR |
+| Prior governance implementation | Compact routing, workflow, templates, tool adapters | Published `c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9`; earlier exact-head evidence in PR |
+| Current ChatGPT session | Engineering execution, task contract, validation and expanded integrity candidate | Prepared in this revision; verify actual published SHA and diff through PR/Git readback |
+
+Keep one canonical root contract and load only relevant guidance. The checker is a narrow candidate regression signal, not a required independent gate, live ownership lock or full Markdown parser. Template references use repository-root code paths to remain valid when copied. No new product or domain architecture is approved.
+
+## Validation, findings and next action
+
+Historical exact-head fixture CI on `c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9`: [519 attribution + 17 security tests](https://github.com/im-tnyx/Tio-Tnyx/actions/runs/49320351646/job/151761573048) passed. New revision needs its own checks; do not inherit that PASS. Local exact prepublication scanner execution unavailable; report this gap and verify actual raw identities, message, parent, scope and hosted CI. Record final self-review separately from independent security review, which must come from a non-implementing reviewer or owner. Zero open findings cannot be inferred from absent review threads.
+
+Next: read back exact published HEAD and full delta; verify hosted attribution/security/governance fixtures, push audit and squash advisory; present remaining independent review and owner bootstrap decision. Live App checks, landed main audit, catch-up run and real Agent switching/concurrency/client auto-loading are not accepted by this candidate. Preserve main and prior commits. See [guard contract](../../../docs/security/COMMIT-ATTRIBUTION-GUARD.md), [engineering](../../core/engineering.md) and [post-merge verification](../../../.github/POST-MERGE-SYNC.md).
