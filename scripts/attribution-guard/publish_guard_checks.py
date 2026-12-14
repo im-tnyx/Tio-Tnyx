@@ -13,7 +13,7 @@ from pathlib import Path
 
 APP_ID = 5032971
 APP_SLUG = "tio-attribution-guard"
-REPOSITORY = "im-tnyx/Tio-Tnyx"
+REPOSITORY = "im-tnyx/Tnyx"
 
 
 def api(token, method, path, payload=None):

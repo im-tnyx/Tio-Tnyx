@@ -92,7 +92,7 @@ jobs:
         with:
           client-id: ${{ vars.ATTRIBUTION_GUARD_APP_CLIENT_ID }}
           private-key: ${{ secrets.ATTRIBUTION_GUARD_APP_PRIVATE_KEY }}
-          repositories: Tio-Tnyx
+          repositories: Tnyx
           permission-checks: write
       - name: Publish independent App results on exact head
         env:

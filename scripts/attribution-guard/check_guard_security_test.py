@@ -14,7 +14,7 @@ spec.loader.exec_module(publisher)
 
 class PublicationTests(unittest.TestCase):
     def setUp(self):
-        self.env = dict(REPO="im-tnyx/Tio-Tnyx", PR_NUMBER="1", BASE_SHA="a" * 40,
+        self.env = dict(REPO="im-tnyx/Tnyx", PR_NUMBER="1", BASE_SHA="a" * 40,
                         HEAD_SHA="b" * 40, RUN_ID="123", APP_SLUG=publisher.APP_SLUG,
                         GH_TOKEN="read-fixture", CHECKS_TOKEN="checks-fixture",
                         ATTRIBUTION="success", INTEGRITY="success", REGRESSION="success")
