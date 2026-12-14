@@ -1,9 +1,13 @@
 name: Commit attribution push audit
 
 # Detection, not a pre-receive hook or independent required App check.
+# Push scans introduced commits; scheduled/manual runs rescan the reviewed main history.
 on:
   push:
     branches: ['**']
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,6 +15,7 @@ permissions:
 jobs:
   scan:
     name: Attribution / push audit
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,3 +38,32 @@ jobs:
           BOOTSTRAP_SHA: 3fc179c094b79512393da14af02b661e3d9f528c
           ATTRIBUTION_CI_REPORT: '1'
         run: bash scripts/attribution-guard/scan_push.sh "$BEFORE_SHA" "$AFTER_SHA" "$BOOTSTRAP_SHA"
+
+  catchup:
+    name: Attribution / main catch-up audit
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require main for catch-up
+        env:
+          EVENT_REF: ${{ github.ref }}
+        run: |
+          if [[ "$EVENT_REF" != refs/heads/main ]]; then
+            echo "Catch-up audit must be run on main." >&2
+            exit 2
+          fi
+      - name: Checkout exact main event SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Rescan main since reviewed bootstrap
+        env:
+          EVENT_REF: ${{ github.ref }}
+          HEAD_SHA: ${{ github.sha }}
+          BOOTSTRAP_SHA: 3fc179c094b79512393da14af02b661e3d9f528c
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/scan_main_catchup.sh "$EVENT_REF" "$BOOTSTRAP_SHA" "$HEAD_SHA"

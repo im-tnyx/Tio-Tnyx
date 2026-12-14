@@ -173,6 +173,52 @@ class GitSecurityTests(unittest.TestCase):
             self.assertEqual(self.checker(script, self.base, "f" * 40), 2)
             self.assertEqual(self.checker(script, self.base, "bad"), 2)
 
+    def catchup(self, ref, anchor, head, cwd=None):
+        return subprocess.run(
+            ["bash", str(ROOT / "scan_main_catchup.sh"), ref, anchor, head],
+            cwd=cwd or self.repo, capture_output=True, text=True)
+
+    def test_main_catchup_clean_range(self):
+        head = self.change("ordinary.txt")
+        result = self.catchup("refs/heads/main", self.base, head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_main_catchup_finds_missed_violation_before_clean_tip(self):
+        self.git("commit", "-q", "--allow-empty", "-m", "feat: fixture\n\nMade-with: Cursor")
+        bad_head = self.git("rev-parse", "HEAD").strip()
+        head = self.change("ordinary.txt")
+        self.assertEqual(self.checker("check_commit_attribution.sh", bad_head, head), 0)
+        result = self.catchup("refs/heads/main", self.base, head)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(bad_head, result.stdout)
+
+    def test_main_catchup_rejects_wrong_ref_head_and_missing_anchor(self):
+        head = self.change("ordinary.txt")
+        for ref, anchor, candidate in (
+            ("refs/heads/feature", self.base, head),
+            ("refs/heads/main", self.base, self.base),
+            ("refs/heads/main", "f" * 40, head),
+            ("refs/heads/main", "invalid", head),
+        ):
+            with self.subTest(ref=ref, anchor=anchor, head=candidate):
+                self.assertEqual(self.catchup(ref, anchor, candidate).returncode, 2)
+
+    def test_main_catchup_rejects_unrelated_anchor(self):
+        head = self.change("ordinary.txt")
+        self.git("checkout", "-q", "--orphan", "unrelated")
+        self.git("rm", "-q", "-rf", ".")
+        self.git("commit", "-q", "--allow-empty", "-m", "unrelated root")
+        unrelated = self.git("rev-parse", "HEAD").strip()
+        self.git("checkout", "-q", "main")
+        self.assertEqual(self.catchup("refs/heads/main", unrelated, head).returncode, 2)
+
+    def test_main_catchup_rejects_shallow_history(self):
+        head = self.change("ordinary.txt")
+        shallow = Path(self.tmp.name) / "shallow"
+        self.git("clone", "-q", "--depth=1", self.repo.as_uri(), str(shallow),
+                 cwd=self.tmp.name)
+        self.assertEqual(self.catchup("refs/heads/main", self.base, head, cwd=shallow).returncode, 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
