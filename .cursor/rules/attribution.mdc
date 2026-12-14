@@ -1,0 +1,5 @@
+---
+description: Preserve commit attribution and follow the repository guard
+alwaysApply: true
+---
+Read AGENTS.md before publishing commits. Do not append automatic AI credit trailers or footers. Preserve actual identities and human co-authors. If the client adds attribution or the guard fails, report the failure and stop publication/merge rather than impersonating a user or bypassing the guard.

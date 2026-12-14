@@ -1,0 +1,5 @@
+# Tio-Tnyx agent operating contract
+
+AI-assisted coding, testing, PR creation, reviews and truthful work provenance are allowed. Genuine human author, committer and co-author credits must be preserved. Never add an automatic AI co-author, alternate credit footer or fabricated identity. Do not suppress truthful author/committer identities or claim a human authored an automated commit. If a native cloud agent cannot produce a compliant commit, report that limitation and stop publication/merge; use a supported owner-authorized workflow instead.
+
+Before publishing, scan the exact proposed commit range with the repository guard. Never ignore a failed, missing or stale required check. No automatic rewrite, force-push, history deletion, merge, auto-merge, settings/secret changes or bypass. Only the owner may explicitly authorize a merge; only the owner may perform an approved security exception. Keep application work separate from guard changes. Recheck branch HEAD before writes and report actual validation, including skipped tests. Read [security setup and recovery](docs/security/COMMIT-ATTRIBUTION-GUARD.md).

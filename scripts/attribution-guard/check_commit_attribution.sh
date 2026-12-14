@@ -6,15 +6,43 @@
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
-  echo "Usage: $0 <base-ref> <head-ref>" >&2
+  echo "Usage: $0 <base-ref> <head-ref> | --message-file <path>" >&2
   exit 2
 fi
 
-if ! base_sha="$(git rev-parse --verify --end-of-options "$1^{commit}" 2>/dev/null)" ||
-   ! head_sha="$(git rev-parse --verify --end-of-options "$2^{commit}" 2>/dev/null)"; then
-  echo "check_commit_attribution: base and head must resolve to commits." >&2
-  exit 2
+export GIT_NO_REPLACE_OBJECTS=1
+message_file=""
+if [[ "$1" == --message-file ]]; then
+  message_file="$2"
+  if [[ ! -f "$message_file" || ! -r "$message_file" ]]; then
+    echo "check_commit_attribution: candidate message file is unavailable." >&2
+    exit 2
+  fi
+  scan_scope="candidate message"
+else
+  if ! base_sha="$(git rev-parse --verify --end-of-options "$1^{commit}" 2>/dev/null)" ||
+     ! head_sha="$(git rev-parse --verify --end-of-options "$2^{commit}" 2>/dev/null)"; then
+    echo "check_commit_attribution: base and head must resolve to commits." >&2
+    exit 2
+  fi
+  if [[ "$(git rev-parse --is-shallow-repository)" != false ]]; then
+    echo "check_commit_attribution: full commit history is required." >&2
+    exit 2
+  fi
+  scan_scope="${base_sha}..${head_sha}"
 fi
+
+# Only controlled categories and immutable SHAs are emitted, never raw credits.
+report_violation() {
+  local kind="$1" target="$2" detail="$3"
+  printf 'PROHIBITED AI %s: %s (%s)\n' "$kind" "$target" "$detail"
+  if [[ "${ATTRIBUTION_CI_REPORT:-}" == 1 ]]; then
+    printf '::error title=Commit attribution guard::%s at %s (%s)\n' "$kind" "$target" "$detail"
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+      printf -- '- **FAIL** %s at %s (%s)\n' "$kind" "$target" "$detail" >> "$GITHUB_STEP_SUMMARY"
+    fi
+  fi
+}
 
 # Known AI provider email domains (checked as an exact domain or subdomain match).
 ai_domains=(
@@ -48,6 +76,13 @@ ai_names=(
   "deepseek"
   "cursor"
   "cursor agent"
+  "cursor-agent"
+  "cursoragent"
+  "github-copilot"
+  "copilot[bot]"
+  "cursor[bot]"
+  "claude[bot]"
+  "claude-code[bot]"
   "devin ai"
   "ai agent"
 )
@@ -278,6 +313,13 @@ is_prohibited_identity() {
   esac
   if [[ "$email_lc" == *"@"* ]]; then
     domain="${email_lc##*@}"
+    if [[ "$domain" == users.noreply.github.com ]]; then
+      local login="${email_lc%@*}"
+      if [[ "$login" =~ ^[0-9]+\+(.+)$ ]]; then login="${BASH_REMATCH[1]}"; fi
+      case "$login" in
+        'copilot[bot]'|'copilot-swe-agent[bot]'|'github-copilot[bot]'|'cursor[bot]'|'claude[bot]'|'claude-code[bot]') return 0 ;;
+      esac
+    fi
     is_ai_domain "$domain" && is_known_ai_bot_mailbox "$email_lc" && return 0
   fi
   return 1
@@ -711,7 +753,9 @@ normalize_wrapped_credit_field() {
   fi
 }
 
-if ! commit_list="$(git rev-list --reverse "${base_sha}..${head_sha}")"; then
+if [[ -n "$message_file" ]]; then
+  commit_list=message-file
+elif ! commit_list="$(git rev-list --reverse "${base_sha}..${head_sha}")"; then
   echo "check_commit_attribution: cannot enumerate commits in the requested range." >&2
   exit 2
 fi
@@ -724,7 +768,7 @@ task_list_prefix_regex="${markdown_list_prefix_regex}\[[ xX]\][[:blank:]]+"
 credit_list_conjunction='[aA][nN][dD]'
 credit_list_separator_regex="^([,;][[:blank:]]*(${credit_list_conjunction}[[:blank:]]+)?|[[:blank:]]+(${credit_list_conjunction}|&|[+])[[:blank:]]+)"
 credit_list_trailing_separator_regex="([,;]|[[:blank:]](${credit_list_conjunction}|&|[+]))[[:blank:]]*\$"
-credit_key_regex='(co-authored-by|signed-off-by|authored-by|contributed-by|assisted-by|generated-by|generated-with|generated-using|co-developed-by|reviewed-by|acked-by|tested-by|reported-by|suggested-by|helped-by|mentored-by|ai-assisted|ai-generated|ai-co-authored-by|ai-contributed-by|model-assisted)'
+credit_key_regex='(co-authored-by|signed-off-by|authored-by|contributed-by|assisted-by|generated-by|generated-with|generated-using|made-with|made-by|made-using|co-developed-by|reviewed-by|acked-by|tested-by|reported-by|suggested-by|helped-by|mentored-by|ai-assisted|ai-generated|ai-co-authored-by|ai-contributed-by|model-assisted)'
 markdown_key_wrapper_regex='(\*\*|__|\*|_|`+)'
 credit_field_regex="^[[:space:]]*(${markdown_list_marker_regex}[[:blank:]]+)?${credit_key_regex}[[:space:]]*:[[:space:]]*(.*)$"
 wrapped_credit_field_regex="^[[:space:]]*(${markdown_list_marker_regex}[[:blank:]]+)?${markdown_key_wrapper_regex}${credit_key_regex}([[:blank:]]*:?[[:blank:]]*)${markdown_key_wrapper_regex}([[:blank:]]*:?[[:blank:]]*)(.*)$"
@@ -745,9 +789,9 @@ credit_prose_continuation_regex="^${credit_sentence_verb_regex}[[:blank:]]+"
 ambiguous_short_model_regex='^[[:blank:]]*[oO][13][[:blank:]]*$'
 bare_ai_credit_regex='^[^[:alnum:]]*ai[[:space:]-]*assisted[[:space:]:-]*$'
 ai_development_credit_regex='^[^[:alnum:]]*ai[[:space:]-]*assisted[[:space:]:-]+development[[:space:].!]*$'
-free_form_credit_regex='^[^[:alnum:]]*(generated[[:space:]]+(with|by|using)|assisted[[:space:]]+by|ai[[:space:]-]*assisted([[:space:]]+(with|by|using))?|ai[[:space:]-]*generated[[:space:]]+(with|by|using)|model[[:space:]-]*assisted[[:space:]]+by)([[:space:]:-]+|$)'
-generation_credit_prefix_regex='^(generated[[:blank:]]|ai[[:blank:]-]*(assisted|generated)([[:blank:]]|$)|model[[:blank:]-]*assisted[[:blank:]])'
-generation_credit_field_regex='^generated-(by|with|using)$'
+free_form_credit_regex='^[^[:alnum:]]*(generated[[:space:]]+(with|by|using)|made[[:space:]-]+(with|by|using)|assisted[[:space:]]+by|ai[[:space:]-]*assisted([[:space:]]+(with|by|using))?|ai[[:space:]-]*generated[[:space:]]+(with|by|using)|model[[:space:]-]*assisted[[:space:]]+by)([[:space:]:-]+|$)'
+generation_credit_prefix_regex='^(generated[[:blank:]]|made[[:blank:]-]|ai[[:blank:]-]*(assisted|generated)([[:blank:]]|$)|model[[:blank:]-]*assisted[[:blank:]])'
+generation_credit_field_regex='^(generated|made)-(by|with|using)$'
 claude_family_continuation_regex='^(code|sonnet|opus|haiku)[[:blank:]]'
 declare -A markdown_reference_ids=()
 
@@ -755,12 +799,18 @@ if [ -n "$commit_list" ]; then
   while IFS= read -r sha; do
     [ -z "$sha" ] && continue
 
-    if ! message="$(git show -s --format=%B "$sha")"; then
+    if [[ -n "$message_file" ]]; then
+      if ! message="$(cat -- "$message_file")" || [[ "$message" != *[![:space:]]* ]]; then
+        echo "check_commit_attribution: candidate message is empty or unreadable." >&2
+        exit 2
+      fi
+    elif ! message="$(git show -s --format=%B "$sha")"; then
       echo "check_commit_attribution: cannot read message for ${sha}." >&2
       exit 2
     fi
     markdown_reference_ids=()
 
+    if [[ -z "$message_file" ]]; then
     # Inspect the actual author AND committer. GitHub preserves identities
     # separately from commit bodies; message-only scanning is bypassable.
     # A final marker preserves an empty committer email through command substitution.
@@ -775,11 +825,13 @@ if [ -n "$commit_list" ]; then
     fi
     if is_prohibited_identity "${identity_parts[0]}" "${identity_parts[1]}" metadata; then
       found_violation=1
-      echo "PROHIBITED AI AUTHOR: commit ${sha}"
+      report_violation AUTHOR "$sha" "author metadata"
     fi
     if is_prohibited_identity "${identity_parts[2]}" "${identity_parts[3]}" metadata; then
       found_violation=1
-      echo "PROHIBITED AI COMMITTER: commit ${sha}"
+      report_violation COMMITTER "$sha" "committer metadata"
+    fi
+
     fi
 
     # Preserve terminal trailer line breaks before applying the same note
@@ -804,7 +856,7 @@ if [ -n "$commit_list" ]; then
         full_value="${line:${#lc_line}-${#BASH_REMATCH[4]}}"
       elif [[ "$lc_line" =~ $bare_ai_credit_regex || "$lc_line" =~ $ai_development_credit_regex ]]; then
         found_violation=1
-        echo "PROHIBITED AI ATTRIBUTION: commit ${sha} (credit in commit message)"
+        report_violation ATTRIBUTION "$sha" "explicit AI credit"
         continue
       elif [[ "$lc_line" =~ $free_form_credit_regex ]]; then
         full_value="${line:${#BASH_REMATCH[0]}}"
@@ -905,15 +957,15 @@ if [ -n "$commit_list" ]; then
           ;;
       esac
       found_violation=1
-      echo "PROHIBITED AI ATTRIBUTION: commit ${sha} (credit in commit message)"
+      report_violation ATTRIBUTION "$sha" "${full_key:-free-form credit}"
     done
   done <<<"$commit_list"
 fi
 
 if [ "$found_violation" -eq 0 ]; then
-  echo "check_commit_attribution: no prohibited AI attribution found in ${base_sha}..${head_sha}."
+  echo "check_commit_attribution: no prohibited AI attribution found in ${scan_scope}."
   exit 0
 fi
 
-echo "check_commit_attribution: prohibited AI attribution detected in ${base_sha}..${head_sha}."
+echo "check_commit_attribution: prohibited AI attribution detected in ${scan_scope}."
 exit 1

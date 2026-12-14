@@ -1,6 +1,6 @@
 name: Commit attribution guard
 
-# Run the workflow and scanner from the trusted base. Treat the PR head as Git objects.
+# Only trusted base source executes; PR commits are fetched as Git data.
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited, ready_for_review]
@@ -15,14 +15,78 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  guard:
-    name: Attribution guard runner
+  validate:
+    name: Attribution / trusted validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: attribution-guard-trusted
-
+    outputs:
+      head_sha: ${{ steps.fetch_head.outputs.head_sha }}
+      freshness: ${{ steps.freshness.outcome }}
+      regression: ${{ steps.regression.outcome }}
+      attribution: ${{ steps.attribution.outcome }}
+      integrity: ${{ steps.integrity.outcome }}
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      - name: Mint Tio Attribution Guard installation token
+      - name: Check out trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Run trusted-base regression tests
+        id: regression
+        run: |
+          set -euo pipefail
+          bash scripts/attribution-guard/check_commit_attribution_test.sh
+          python3 -I -B scripts/attribution-guard/check_guard_security_test.py
+      - name: Fetch exact PR head as data
+        id: fetch_head
+        if: ${{ !cancelled() && steps.regression.outcome != 'skipped' }}
+        run: bash scripts/attribution-guard/fetch_pr_head.sh "$PR_NUMBER" "$BASE_SHA" "$HEAD_SHA"
+      - name: Require current main and an up-to-date PR head
+        id: freshness
+        if: ${{ !cancelled() && steps.fetch_head.outcome == 'success' }}
+        run: bash scripts/attribution-guard/check_attribution_base_freshness.sh "$BASE_SHA" "$HEAD_SHA"
+      - name: Scan PR commits
+        id: attribution
+        if: ${{ !cancelled() && steps.freshness.outcome == 'success' }}
+        env:
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/check_commit_attribution.sh "$BASE_SHA" "$HEAD_SHA"
+      - name: Check protected paths
+        id: integrity
+        if: ${{ !cancelled() && steps.freshness.outcome == 'success' }}
+        run: bash scripts/attribution-guard/check_guard_integrity.sh "$BASE_SHA" "$HEAD_SHA"
+
+  publish:
+    name: Attribution / trusted App publisher
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.outputs.freshness == 'success' && needs.validate.outputs.head_sha == github.event.pull_request.head.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: attribution-guard-trusted
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check out trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Re-fetch and revalidate exact refs
+        run: |
+          set -euo pipefail
+          bash scripts/attribution-guard/fetch_pr_head.sh "$PR_NUMBER" "$BASE_SHA" "$HEAD_SHA"
+          bash scripts/attribution-guard/check_attribution_base_freshness.sh "$BASE_SHA" "$HEAD_SHA"
+      - name: Mint repository-scoped App token
         id: app_token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
@@ -30,79 +94,14 @@ jobs:
           private-key: ${{ secrets.ATTRIBUTION_GUARD_APP_PRIVATE_KEY }}
           repositories: Tio-Tnyx
           permission-checks: write
-
-      - name: Check out trusted base
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Run trusted-base regression tests
-        id: regression
-        run: |
-          set -euo pipefail
-          bash scripts/attribution-guard/check_commit_attribution_test.sh
-          python3 -B scripts/attribution-guard/check_guard_security_test.py
-
-      - name: Fetch PR head as data
-        id: fetch_head
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            echo "Invalid PR number." >&2
-            exit 2
-          fi
-          head_ref="refs/remotes/pull/$PR_NUMBER/head"
-          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head:$head_ref"
-          fetched_head_sha="$(git rev-parse --verify "$head_ref^{commit}")"
-          if [[ "$fetched_head_sha" != "$EXPECTED_HEAD_SHA" ]]; then
-            echo "PR head advanced during the run." >&2
-            exit 2
-          fi
-          echo "head_sha=$fetched_head_sha" >> "$GITHUB_OUTPUT"
-
-      - name: Require current main and an up-to-date PR head
-        id: freshness
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ steps.fetch_head.outputs.head_sha }}
-        run: bash scripts/attribution-guard/check_attribution_base_freshness.sh "$BASE_SHA" "$HEAD_SHA"
-
-      - name: Check PR commits
-        id: attribution
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ steps.fetch_head.outputs.head_sha }}
-        run: bash scripts/attribution-guard/check_commit_attribution.sh "$BASE_SHA" "$HEAD_SHA"
-
-      - name: Check for changes to guarded paths
-        id: integrity
-        if: ${{ !cancelled() && steps.freshness.outcome == 'success' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ steps.fetch_head.outputs.head_sha }}
-        run: bash scripts/attribution-guard/check_guard_integrity.sh "$BASE_SHA" "$HEAD_SHA"
-
-      # Commit-scoped results must be independent of a PR-specific owner decision.
-      # GitHub handles any integrity bypass on the specific PR merge.
-      # An obsolete event must not write a result to a SHA shared by another PR.
-      - name: Publish independent App results on the PR head
-        if: ${{ !cancelled() && steps.fetch_head.outcome == 'success' && steps.freshness.outcome == 'success' }}
+      - name: Publish independent App results on exact head
         env:
           APP_SLUG: ${{ steps.app_token.outputs.app-slug }}
           GH_TOKEN: ${{ github.token }}
           CHECKS_TOKEN: ${{ steps.app_token.outputs.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ steps.fetch_head.outputs.head_sha }}
           RUN_ID: ${{ github.run_id }}
-          DETAILS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          INTEGRITY: ${{ steps.integrity.outcome }}
-          ATTRIBUTION: ${{ steps.attribution.outcome }}
-          REGRESSION: ${{ steps.regression.outcome }}
-        run: python3 -B scripts/attribution-guard/publish_guard_checks.py
+          INTEGRITY: ${{ needs.validate.outputs.integrity }}
+          ATTRIBUTION: ${{ needs.validate.outputs.attribution }}
+          REGRESSION: ${{ needs.validate.outputs.regression }}
+        run: python3 -I -B scripts/attribution-guard/publish_guard_checks.py

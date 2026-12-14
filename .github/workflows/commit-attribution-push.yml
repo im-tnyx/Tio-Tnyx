@@ -1,0 +1,35 @@
+name: Commit attribution push audit
+
+# Detection, not a pre-receive hook or independent required App check.
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Attribution / push audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deleted branch notice
+        if: ${{ github.event.deleted }}
+        run: echo "Deleted branch; no commits introduced."
+      - name: Checkout actual pushed commit
+        if: ${{ !github.event.deleted }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.after }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Audit all introduced commits (including actual main squash)
+        if: ${{ !github.event.deleted }}
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.event.after }}
+          BOOTSTRAP_SHA: 3fc179c094b79512393da14af02b661e3d9f528c
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/scan_push.sh "$BEFORE_SHA" "$AFTER_SHA" "$BOOTSTRAP_SHA"

@@ -142,7 +142,7 @@ class GitSecurityTests(unittest.TestCase):
                              ("scripts/attribution-guard/space\nname", 1),
                              (".github/workflows/another.yml", 1),
                              (".github/.gitattributes", 1), (".gitattributes", 1),
-                             ("scripts/.gitattributes", 1), ("ordinary.txt", 0)):
+                             ("scripts/.gitattributes", 1), ("AGENTS.md", 1), (".claude/settings.json", 1), (".vscode/settings.json", 1), (".github/copilot/settings.json", 1), (".githooks/commit-msg", 1), (".cursor/rules/attribution.mdc", 1), ("docs/security/COMMIT-ATTRIBUTION-GUARD.md", 1), ("ordinary.txt", 0)):
             head = self.change(path)
             self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), result, path)
             self.git("reset", "--hard", self.base)

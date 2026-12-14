@@ -1380,6 +1380,35 @@ run_case fail "Devin provider bot mailbox" \
 run_case pass "Devin provider human mailbox" \
   "$(printf 'feat: x\n\nCo-Authored-By: Build Helper <build@devin.ai>')"
 
+# Agent credit formats and exact candidate message mode.
+run_case fail "Cursor Made-with trailer" "$(printf 'feat: x\n\nMade-with: Cursor')"
+run_case fail "mixed case Cursor Made-with trailer" "$(printf 'feat: x\n\nmAdE-wItH: Cursor')"
+run_case fail "Cursor Made with footer" "$(printf 'feat: x\n\nMade with Cursor')"
+run_case fail "Claude Made-with trailer" "$(printf 'feat: x\n\nMade-with: Claude')"
+run_case fail "Copilot Made-with trailer" "$(printf 'feat: x\n\nMade-with: GitHub Copilot')"
+run_case pass "human Made-with credit" "$(printf 'feat: x\n\nMade-with: Jane Developer <jane@example.com>')"
+run_case pass "technical mention of Cursor" "fix: improve Cursor configuration"
+run_case pass "prose about removed Cursor footer" "$(printf 'fix: x\n\nMade with Cursor is the removed footer.')"
+run_case fail "GitHub Copilot bot mailbox with ordinary display name" "$(printf 'feat: x\n\nCo-authored-by: Build Helper <123+copilot-swe-agent[bot]@users.noreply.github.com>')"
+run_identity_case fail "Cursor bot author" "feat: clean" "cursor[bot]" "bot@example.invalid" "Jane Developer" "jane@example.com"
+run_case pass "human Claude with ordinary mailbox" "$(printf 'feat: x\n\nCo-authored-by: Claude <claude@example.com>')"
+run_case pass "human provider employee" "$(printf 'feat: x\n\nCo-authored-by: Jane Developer <jane@anthropic.com>')"
+
+run_message_case() {
+  local expect="$1" desc="$2" candidate="$3" rc=0 output
+  printf '%s\n' "$candidate" > "$workdir/candidate-message.txt"
+  output="$(cd "$repo" && bash "$checker" --message-file "$workdir/candidate-message.txt" 2>&1)" || rc=$?
+  report "$expect" "$(expected_rc_for "$expect")" "$rc" "$desc" "$output"
+}
+run_message_case fail "squash candidate rejects Cursor trailer" "$(printf 'feat: x\n\nMade-with: Cursor')"
+run_message_case fail "squash candidate rejects Copilot co-author" "$(printf 'feat: x\n\nCo-authored-by: GitHub Copilot')"
+run_message_case pass "squash candidate preserves human co-author" "$(printf 'feat: x\n\nCo-authored-by: Jane Developer <jane@example.com>')"
+run_message_case pass "squash candidate permits ordinary tool mention" "fix: document Claude Code settings"
+run_message_case error "empty squash message fails closed" ""
+rc=0
+output="$(cd "$repo" && bash "$checker" --message-file "$workdir/no-such-message" 2>&1)" || rc=$?
+report "error" 2 "$rc" "missing squash candidate fails closed" "$output"
+
 echo
 echo "check_commit_attribution_test: ${pass_count} passed, ${fail_count} failed"
 

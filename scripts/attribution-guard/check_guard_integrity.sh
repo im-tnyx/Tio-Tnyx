@@ -40,8 +40,13 @@ protected_count=0
 while IFS= read -r -d '' path; do
   # Protect checkout transforms, all workflows, and every guard implementation/test.
   case "$path" in
-    .gitattributes|scripts/.gitattributes|.github/.gitattributes|\
-    .github/workflows/*|scripts/attribution-guard/*)
+    .gitattributes|.gitmodules|scripts/.gitattributes|.github/.gitattributes|\
+    .github|.github/workflows|.github/workflows/*|.github/actions|.github/actions/*|\
+    scripts|scripts/attribution-guard|scripts/attribution-guard/*|\
+    AGENTS.md|CLAUDE.md|.github/copilot-instructions.md|.github/copilot|.github/copilot/*|\
+    .claude|.claude/settings.json|.vscode|.vscode/settings.json|\
+    .cursor|.cursor/rules|.cursor/rules/*|.githooks|.githooks/*|\
+    docs/security|docs/security/*)
       protected_count=$((protected_count + 1))
       printf 'PROTECTED GUARD CHANGE: %q\n' "$path"
       ;;

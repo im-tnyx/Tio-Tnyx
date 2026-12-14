@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Optional local prevention; never modifies the supplied message.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+exec bash "$root/scripts/attribution-guard/check_commit_attribution.sh" --message-file "$1"
