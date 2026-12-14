@@ -1,3 +1,3 @@
-# Repository attribution policy
+# Repository instructions
 
-Follow [AGENTS.md](../AGENTS.md). Preserve genuine Git identities and human co-authors. Do not add automatic AI credit trailers to commits or default squash messages. Never impersonate an author or bypass a failed guard. Cloud-agent identities may be rejected; report the limitation instead of rewriting identity. AI-assisted work and honest PR/task provenance remain allowed.
+Follow [AGENTS.md](../AGENTS.md), [current task](../.ai/current.md) and [review guide](REVIEW_GUIDE.md). Verify live scope and exact revision. Preserve genuine Git identities and human co-authors. Do not add automatic AI credit trailers to commits or default squash messages. Never impersonate an author or bypass a failed guard. Cloud-agent identities may be rejected; report the limitation instead of rewriting identity. AI-assisted work and honest PR/task provenance remain allowed. Read-only review must not mutate files or tracking; record actionable findings and actual checks. Do not create a new PR or branch without explicit owner confirmation. Instruction loading and client settings must be verified in the actual client.
