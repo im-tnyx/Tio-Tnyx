@@ -4,17 +4,26 @@ Copy only for a real approved task under `.ai/tasks/active/`. A brief is a check
 
 | Field | Record |
 | --- | --- |
-| Task ID / assignment ID | Stable identifiers |
+| Task ID / assignment ID | Task ID: stable task identity; Assignment ID: stable current assignment identity |
 | Task phase | Discovery / Planning / Ready / In Progress / Self-Review / Independent Review / Owner Acceptance / Merged / Verified & Complete; Blocked overlay (last phase, affected operation, reason, responsible party, next action) |
-| Current implementation owner / coordinator | Actual agent/session or unknown |
-| Previous agent / last implementation commit | Actual role/session, verified SHA or unknown |
+| Planning agent | Actual agent/session, N/A or UNKNOWN |
+| Current implementation agent | Actual assigned agent/session or Not assigned; one writer for this task |
+| Coordinator | Actual shared-scope coordinator or N/A/UNKNOWN |
+| Previous implementation agent | Actual prior agent/session, N/A or UNKNOWN |
+| Last commit agent | Actual agent responsible for the latest implementation commit, or UNKNOWN; not Git authorship |
+| Last commit SHA | Verified implementation revision or UNKNOWN; never self-reference this containing commit |
+| Review agent | Actual reviewer/session and relation to implementer, Not assigned, N/A or UNKNOWN |
+| Ownership state | Not assigned / Active / Handoff pending / Paused / Released / Blocked / Complete; evidence, not a technical lock |
 | Owner authority / scope | Verified instruction; bounded allowed paths, non-goals |
 | Existing PR / Issue / Project | Verified references; no new item by default |
 | Observed base / head | Exact historical observation |
 | Context / development / publication / security | Separate observed status and blockers |
-| Current / pending work | One concrete next safe action |
+| Current / pending work | Actual current progress and remaining work |
+| Next action | One concrete next safe action |
 | Project sync | VERIFIED / PENDING_SYNC / N/A or reason |
 | Local workspace / competing writes | Observed evidence or UNKNOWN |
+
+Record actual role/session and ownership evidence at meaningful checkpoints, including starting/resuming, transfer, material progress and before stopping. Each authorized Agent records its own actual contribution in this same task brief; preserve prior contributions and update previous/current implementation roles on transfer. The last commit agent is distinct from the current writer. Do not infer a role from Git author/committer metadata. An Agent may hold multiple roles, but self-review is not independent review. Read-only reviewers report evidence without unauthorized writes; review does not grant implementation ownership. These fields record responsibility and provenance, not authority, Git credit or a technical lock.
 
 ## Requirement and expected outcome
 

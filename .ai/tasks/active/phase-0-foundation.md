@@ -4,8 +4,15 @@
 | --- | --- |
 | Task ID / assignment | TNYX-FOUNDATION-01 / GOV-01 |
 | Existing delivery | [PR #1](https://github.com/im-tnyx/Tio-Tnyx/pull/1), setup/attribution-guard → main |
-| Owner scope | Existing PR #1 only: preserve prior foundation; final integrity coverage, first-development startup, architecture decisions, task lifecycle, context growth, repository-only acceptance and exact-head review; no application implementation or new PR/branch |
-| Current assignment | ChatGPT connector-assisted implementation; no exclusive technical lock claimed |
+| Owner scope | Existing PR #1 only: preserve prior foundation; final integrity coverage, first-development startup, architecture decisions, task lifecycle, context growth, repository-only acceptance and exact-head review; owner-approved explicit Agent role fields in existing template; no application implementation or new PR/branch |
+| Planning agent | ChatGPT, current owner-requested comparison and bounded role refinement |
+| Current implementation agent | ChatGPT, current connector-assisted documentation refinement; existing GOV-01 assignment |
+| Coordinator | Human repository owner; no exclusive technical lock claimed |
+| Previous implementation agent | Prior recorded ChatGPT connector-assisted implementation; exact prior session UNKNOWN |
+| Last commit agent | Prior connector-assisted implementation; exact session UNKNOWN |
+| Last commit SHA | `1896dc0084d5c1b6fde67832ffcb35847050af3b` (observed before role refinement; recheck published HEAD) |
+| Review agent | Current refinement: self-review by implementer; independent reviewer NOT_ASSIGNED |
+| Ownership state | Active for the bounded role-field refinement; no competing remote change observed; other workspaces UNKNOWN |
 | Previous contribution | Attribution prevention, scanner, trusted publisher, push/catch-up, fixtures and compact governance delivered to existing candidate; prior workspace UNKNOWN |
 | Observed pre-finalization HEAD | 9eae341074e3448c41743c47ef411d53e5b3cda8 (historical anchor; read back publication) |
 | Observed main | 3fc179c094b79512393da14af02b661e3d9f528c |
@@ -27,7 +34,8 @@ Update the existing governance docs, root operating contract, task template, rev
 | --- | --- | --- |
 | Prior attribution implementation | Standalone scanner, prevention, trusted publisher, push/catch-up | Published through `eec736331731b33b5296ded37d3541c85cc2fe2d`; earlier evidence in PR |
 | Prior governance implementation | Compact routing, workflow, templates, tool adapters | Published `c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9`; earlier exact-head evidence in PR |
-| Current ChatGPT session | Engineering execution, task contract, validation and expanded integrity candidate | Prepared in this revision; verify actual published SHA and diff through PR/Git readback |
+| Prior ChatGPT session | Engineering execution, task contract, validation and expanded integrity candidate | Historical preparation receipt; verify exact published revision in PR/Git history |
+| Current ChatGPT session | Split Agent roles, last commit agent/SHA, ownership state and next action into explicit fields; preserve contribution history | Prepared role refinement against `1896dc0084d5c1b6fde67832ffcb35847050af3b`; publication readback and fresh CI required |
 
 Keep one canonical root contract and load only relevant guidance. The checker is a narrow candidate regression signal, not a required independent gate, live ownership lock or full Markdown parser. Template references use repository-root code paths to remain valid when copied. No new product or domain architecture is approved.
 
@@ -59,3 +67,9 @@ Owner authorized the final scoped MCP configuration correction in existing PR #1
 Targeted local validation used an isolated synthetic Git repository and a byte-identical reconstruction of the baseline classifier (Git blob `2c869f6406c535dd791aaa4748028e1db8801626`). The corrected classifier (expected blob `c384c23a4ea511c2ba0466d007c3b78cbb939a57`) passed Bash syntax and 13 targeted path/mutation checks. This is not a full repository checkout, full regression suite or exact-commit attribution scan. Full clone unavailable in this environment (GitHub DNS resolution unavailable); competing workspace evidence remains UNKNOWN. Verify final candidate tree, parent, actual attribution metadata, non-force expected-head publication and fresh hosted CI.
 
 Keep the attribution scanner, publisher, workflows, client settings, existing governance architecture and all unrelated files unchanged. Remaining steps: exact-head validation, non-implementer review and repository-only acceptance; owner-controlled bootstrap and post-merge live acceptance. No new PR/branch, merge, bypass, settings/ruleset/secret changes, application implementation or new governance feature.
+
+## Agent role field refinement — latest checkpoint
+
+The owner authorized this small refinement in existing Draft PR #1 after comparing task handoff clarity. Only `.ai/tasks/TEMPLATE.md` and this active brief are in scope. Planning, current/previous implementation, coordinator, last commit agent/SHA, review and ownership fields are explicit. Retain one task-owned contribution table; update actual role evidence when starting/resuming, switching Agents, at meaningful checkpoints and before stopping. Role labels do not alter Git identity, authorization, independent review or technical locks. No new registry, application work, guard/CI code, settings, branch, PR, merge or bypass.
+
+Observed baseline `1896dc0084d5c1b6fde67832ffcb35847050af3b`; main `3fc179c094b79512393da14af02b661e3d9f528c`. Prior exact-head [fixture evidence](https://github.com/im-tnyx/Tio-Tnyx/actions/runs/49366951498/job/151929152873): 519 attribution, 21 security and 8 governance tests passed; historical only. Connector-only scope and baseline inspected; local checkout and exact local prepublication scanner unavailable; historical and other workspace state UNKNOWN. No competing remote change observed at preparation. Verify non-force expected-HEAD publication, actual metadata and two-file delta; obtain fresh CI, independent review and repository-only acceptance before owner bootstrap. No live App, concurrency or client auto-loading acceptance claimed.
