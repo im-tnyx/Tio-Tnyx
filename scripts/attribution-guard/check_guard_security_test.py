@@ -1,0 +1,178 @@
+"""Offline adversarial tests; disposable Git fixtures never touch caller history."""
+import copy
+import importlib.util
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("publisher", ROOT / "publish_guard_checks.py")
+publisher = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(publisher)
+
+
+class PublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.env = dict(REPO="im-tnyx/Tio-Tnyx", PR_NUMBER="1", BASE_SHA="a" * 40,
+                        HEAD_SHA="b" * 40, RUN_ID="123", APP_SLUG=publisher.APP_SLUG,
+                        GH_TOKEN="read-fixture", CHECKS_TOKEN="checks-fixture",
+                        ATTRIBUTION="success", INTEGRITY="success", REGRESSION="success")
+        self.live = dict(state="open", base=dict(ref="main", sha="a" * 40,
+                         repo=dict(full_name=self.env["REPO"])), head=dict(sha="b" * 40))
+        self.checks = {}
+        self.writes = []
+        self.reads = 0
+        self.mutate_at = None
+        self.bad_app = False
+        self.bad_sha = False
+
+    def api(self, token, method, path, data=None):
+        if method == "GET":
+            self.assertEqual(token, "read-fixture")
+            self.reads += 1
+            if self.mutate_at == self.reads:
+                self.live["head"]["sha"] = "c" * 40
+            return copy.deepcopy(self.live)
+        self.assertEqual(token, "checks-fixture")
+        self.writes.append(copy.deepcopy(data))
+        if method == "POST":
+            key = len(self.checks) + 1
+            self.checks[key] = dict(data, id=key, app=dict(
+                id=1 if self.bad_app else publisher.APP_ID, slug=publisher.APP_SLUG))
+            if self.bad_sha:
+                self.checks[key]["head_sha"] = "c" * 40
+        else:
+            key = int(path.rsplit("/", 1)[1])
+            self.checks[key].update(data)
+        return copy.deepcopy(self.checks[key])
+
+    def run_publish(self, fresh=lambda base, head: None):
+        publisher.publish(self.env, self.api, fresh)
+
+    def test_exact_head_independent_results(self):
+        self.env["INTEGRITY"] = "failure"
+        self.run_publish()
+        self.assertEqual([c["conclusion"] for c in self.checks.values()], ["success", "failure"])
+        self.assertTrue(all(c["head_sha"] == self.env["HEAD_SHA"] for c in self.checks.values()))
+
+    def test_app_id_is_verified_before_success(self):
+        self.bad_app = True
+        with self.assertRaises(ValueError):
+            self.run_publish()
+        self.assertFalse(any(x.get("conclusion") == "success" for x in self.writes))
+
+    def test_returned_head_mismatch(self):
+        self.bad_sha = True
+        with self.assertRaises(ValueError):
+            self.run_publish()
+        self.assertFalse(any(x.get("conclusion") == "success" for x in self.writes))
+
+    def test_stale_at_every_publication_boundary(self):
+        for point in (1, 2, 3, 4):
+            with self.subTest(point=point):
+                self.setUp()
+                self.mutate_at = point
+                with self.assertRaises(ValueError):
+                    self.run_publish()
+                self.assertFalse(any(c.get("conclusion") == "success" for c in self.checks.values()))
+
+    def test_missing_or_failed_steps_never_succeed(self):
+        for outcome in ("failure", "cancelled", "skipped", "", None):
+            self.setUp()
+            self.env["REGRESSION"] = outcome
+            self.run_publish()
+            self.assertTrue(all(c["conclusion"] == "failure" for c in self.checks.values()))
+
+    def test_closed_retargeted_or_changed_base(self):
+        for key in ("closed", "retarget", "base", "repo"):
+            self.setUp()
+            if key == "closed": self.live["state"] = "closed"
+            if key == "retarget": self.live["base"]["ref"] = "other"
+            if key == "base": self.live["base"]["sha"] = "c" * 40
+            if key == "repo": self.live["base"]["repo"]["full_name"] = "attacker/repo"
+            with self.assertRaises(ValueError): self.run_publish()
+            self.assertEqual(self.writes, [])
+
+    def test_freshness_or_api_failure(self):
+        def fail(*args): raise OSError("offline fixture")
+        with self.assertRaises(OSError): self.run_publish(fail)
+        self.assertEqual(self.writes, [])
+        with self.assertRaises(OSError): publisher.publish(self.env, fail, lambda *_: None)
+
+    def test_injection_and_wrong_repository(self):
+        for key, value in (("PR_NUMBER", "1;false"), ("HEAD_SHA", "-h"),
+                           ("APP_SLUG", "github-actions"), ("REPO", "attacker/repo")):
+            env = dict(self.env, **{key: value})
+            with self.assertRaises(ValueError): publisher.publish(env, self.api)
+        self.assertEqual(self.writes, [])
+
+
+class GitSecurityTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name) / "fixture"
+        self.git("init", "-q", "-b", "main", str(self.repo), cwd=self.tmp.name)
+        self.git("config", "user.name", "Fixture Human")
+        self.git("config", "user.email", "human@example.invalid")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("commit", "-q", "--allow-empty", "-m", "fixture base")
+        self.base = self.git("rev-parse", "HEAD").strip()
+        self.git("remote", "add", "origin", str(self.repo))
+
+    def git(self, *args, cwd=None):
+        return subprocess.check_output(["git", *args], cwd=cwd or self.repo, text=True,
+                                       stderr=subprocess.PIPE)
+
+    def checker(self, script, base, head):
+        return subprocess.run(["bash", str(ROOT / script), base, head], cwd=self.repo,
+                              capture_output=True, text=True).returncode
+
+    def change(self, path):
+        target = self.repo / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("fixture\n")
+        self.git("add", "--", path)
+        self.git("commit", "-q", "-m", "fixture change")
+        return self.git("rev-parse", "HEAD").strip()
+
+    def test_protected_paths_special_names_and_unrelated_changes(self):
+        for path, result in (("scripts/attribution-guard/check.sh", 1),
+                             ("scripts/attribution-guard/space\nname", 1),
+                             (".github/workflows/another.yml", 1),
+                             (".github/.gitattributes", 1), (".gitattributes", 1),
+                             ("scripts/.gitattributes", 1), ("ordinary.txt", 0)):
+            head = self.change(path)
+            self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), result, path)
+            self.git("reset", "--hard", self.base)
+
+    def test_deletion_rename_and_mode_change(self):
+        self.base = self.change("scripts/attribution-guard/check.sh")
+        for operation in ("delete", "rename", "mode"):
+            self.git("reset", "--hard", self.base)
+            if operation == "delete": self.git("rm", "scripts/attribution-guard/check.sh")
+            if operation == "rename": self.git("mv", "scripts/attribution-guard/check.sh", "ordinary.txt")
+            if operation == "mode": self.git("update-index", "--chmod=+x", "scripts/attribution-guard/check.sh")
+            self.git("commit", "-q", "-m", "fixture mutation")
+            head = self.git("rev-parse", "HEAD").strip()
+            self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
+
+    def test_current_base_and_behind_head(self):
+        head = self.change("ordinary.txt")
+        script = "check_attribution_base_freshness.sh"
+        self.assertEqual(self.checker(script, head, head), 0)
+        self.assertEqual(self.checker(script, self.base, head), 1)
+        self.assertEqual(self.checker(script, head, self.base), 1)
+        self.assertEqual(self.checker(script, "-h", head), 2)
+        self.git("remote", "set-url", "origin", str(Path(self.tmp.name) / "absent"))
+        self.assertEqual(self.checker(script, head, head), 2)
+
+    def test_invalid_or_unavailable_commits_fail_closed(self):
+        for script in ("check_guard_integrity.sh", "check_attribution_base_freshness.sh"):
+            self.assertEqual(self.checker(script, self.base, "f" * 40), 2)
+            self.assertEqual(self.checker(script, self.base, "bad"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
