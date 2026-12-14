@@ -9,6 +9,15 @@ Apply this stack-neutral guidance with [AGENTS.md](../../AGENTS.md), the [workfl
 3. Define the in-scope outcome, non-goals, affected consumers, dependencies and regression risk. State material assumptions and alternatives. Resolve minor uncertainty from evidence or a conservative reversible choice; ask the owner only when a material decision cannot be safely inferred.
 4. Choose the smallest coherent implementation and define observable acceptance. Do not expand a task to unrelated cleanup, speculative features or infrastructure.
 
+## First-development startup
+
+After Phase 0, an Agent starting an owner-authorized application task must verify actual foundation delivery and operational gates using the [foundation transition](workflow.md#task-lifecycle-and-foundation-transition). Foundation acceptance does not authorize application work or a new PR.
+
+1. Establish product goal, users/platforms, the first requested vertical slice, non-goals and observable acceptance. Record existing state, approved constraints and unresolved decisions.
+2. Identify material stack/runtime, UI/data boundaries, persistence, auth, integrations, privacy, offline and delivery decisions where applicable. Compare reasonable alternatives and obtain owner approval for material decisions. Do not invent a stack, product, cloud dependency or data model.
+3. Define the smallest coherent outcome, allowed paths, shared-file ownership, risks, validation and manual acceptance. Establish Ready and the explicitly authorized delivery scope before implementation. Use the existing task template.
+4. Set up only what the approved outcome needs, validate real behavior and failure paths, and do not claim production readiness from a skeleton, lint or mocked integration.
+
 ## Decision and approval matrix
 
 | Decision | Authority |
@@ -22,6 +31,10 @@ Apply this stack-neutral guidance with [AGENTS.md](../../AGENTS.md), the [workfl
 | Bypass | Never by an Agent; only an eligible separately authorized human-owner action |
 
 Do not seek repeated approval for already authorized routine implementation. If one decision is blocked, continue independent authorized work when safe. Record durable approved product/architecture decisions with rationale, alternatives, consequences and evidence in the owning canonical documentation (an ADR only when justified). Record local task tradeoffs in the brief. Never elevate a proposed decision or past chat into approval.
+
+## Architecture and decision records
+
+Use existing canonical documentation when present. When actual application work needs durable architecture, establish a concise owning document (for example, `docs/architecture/README.md`) within its approved scope and link it from the active task and project entry point. Record actual approved stack, module boundaries, UI, persistence, dependencies, security and testing there or in owning domain documents as relevant. For consequential decisions record status (proposed/accepted/superseded), date, decision, alternatives, rationale, impact, owner authorization evidence and replacement link when superseded. Avoid empty catalogs and duplicate decisions in Agent adapters or tasks. Reconcile docs, code and evidence when they disagree; surface conflicts before affected writes. A proposed decision is not permission.
 
 ## Implementation standards
 

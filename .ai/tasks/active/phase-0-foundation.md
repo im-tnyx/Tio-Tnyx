@@ -4,13 +4,13 @@
 | --- | --- |
 | Task ID / assignment | TNYX-FOUNDATION-01 / GOV-01 |
 | Existing delivery | [PR #1](https://github.com/im-tnyx/Tio-Tnyx/pull/1), setup/attribution-guard → main |
-| Owner scope | Existing PR only: task understanding, engineering standards, decision boundaries, task template, risk-based validation, Ready/Done, self-review, handoff, integrity protection, lightweight CI and exact-head security review |
+| Owner scope | Existing PR #1 only: preserve prior foundation; final integrity coverage, first-development startup, architecture decisions, task lifecycle, context growth, repository-only acceptance and exact-head review; no application implementation or new PR/branch |
 | Current assignment | ChatGPT connector-assisted implementation; no exclusive technical lock claimed |
 | Previous contribution | Attribution prevention, scanner, trusted publisher, push/catch-up, fixtures and compact governance delivered to existing candidate; prior workspace UNKNOWN |
-| Observed pre-upgrade HEAD | c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9 (historical anchor; read back publication) |
+| Observed pre-finalization HEAD | 9eae341074e3448c41743c47ef411d53e5b3cda8 (historical anchor; read back publication) |
 | Observed main | 3fc179c094b79512393da14af02b661e3d9f528c |
 | Context / development | Repository and approved scope verified; candidate extends governance without application assumptions |
-| Publication / security | Local full clone unavailable (network/DNS); exact candidate GitHub readback and fresh hosted checks required. Independent review and live bootstrap/App acceptance remain pending |
+| Publication / security | Connector-only implementation; local clone unavailable (DNS). Competing workspace state UNKNOWN; no technical lock claimed. Verify expected HEAD, clean candidate metadata/message, exact delta and fresh hosted CI. Independent review, repository-only receiving-Agent acceptance and live bootstrap/App acceptance remain pending |
 | Project | No linked Project verified; N/A until explicitly assigned |
 
 ## Requirement and expected outcome
@@ -40,3 +40,14 @@ Next: read back exact published HEAD and full delta; verify hosted attribution/s
 ## Upgrade regression correction
 
 Candidate `ce9e0ef957b86adf83557bd85bec9a0ea6220240`: [hosted fixture run](https://github.com/im-tnyx/Tio-Tnyx/actions/runs/49325960944/job/151781716717) passed all 519 attribution tests but one of 19 security fixtures errored before asserting the governance parent-replacement case. Git removed the empty `.ai` parent during the fixture's `git rm`. Recreate the parent explicitly, retaining the same protected-change assertion. An isolated synthetic local Git reproduction verified the corrected fixture constructs the intended path-replacement diff; this is not an exact-revision full suite. No guard or production assertion was weakened. Read back the correction commit and require fresh hosted evidence at that exact HEAD. Independent review and bootstrap acceptance remain pending.
+
+## Final foundation v1.0 checkpoint
+
+Owner authorized finalization in existing Draft PR #1 only; no new PR or branch. Baseline `9eae341074e3448c41743c47ef411d53e5b3cda8` had hosted [fixture evidence](https://github.com/im-tnyx/Tio-Tnyx/actions/runs/49326974515/job/151785368400): 519 attribution, 19 security and 7 governance tests passed; push and advisory succeeded. Historical evidence is not a PASS for the new revision.
+
+- Expand conventional tracked Agent override/configuration and CODEOWNERS protection, with positive/negative fixtures; retain ordinary development and mutable task paths. Preserve scanner, publisher, workflows and client settings.
+- Extend existing engineering/workflow/template with first-development startup, architecture decision management when required, lifecycle and context growth. No speculative product or new delivery.
+- Extend the existing advisory checker with startup/lifecycle markers. Perform repository-only reconstruction; keep implementer self-review distinct from a receiving non-implementer acceptance. Record exact evidence in existing PR metadata or receipt.
+- Initial bootstrap blocker remains open. Integrity coverage correction needs exact-head regression and independent review. Squash-only settings alignment, client auto-loading, App installation/environment, live enforcement, landed audit and catch-up remain pending.
+
+Lifecycle: In Progress (final validation); Blocked overlay for activation. Next: verify publication, current CI and full delta; obtain non-implementer acceptance and owner bootstrap decision. No merge, bypass, settings/ruleset/secret change, new branch/PR or application code.

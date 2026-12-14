@@ -43,12 +43,21 @@ while IFS= read -r -d '' path; do
     .gitattributes|.gitmodules|scripts/.gitattributes|.github/.gitattributes|\
     .github|.github/workflows|.github/workflows/*|.github/actions|.github/actions/*|\
     scripts|scripts/attribution-guard|scripts/attribution-guard/*|\
-    AGENTS.md|*/AGENTS.md|CLAUDE.md|*/CLAUDE.md|.github/copilot-instructions.md|.github/copilot|.github/copilot/*|\
+    AGENTS.md|*/AGENTS.md|AGENTS.override.md|*/AGENTS.override.md|\
+    CLAUDE.md|*/CLAUDE.md|CLAUDE.local.md|*/CLAUDE.local.md|\
+    .github/copilot-instructions.md|.github/copilot|.github/copilot/*|\
+    .github/instructions|.github/instructions/*|.github/agents|.github/agents/*|\
+    .github/prompts|.github/prompts/*|.github/skills|.github/skills/*|\
     .ai|.ai/README.md|.ai/core|.ai/core/*|.ai/tasks|.ai/tasks/TEMPLATE.md|\
-    .github/REVIEW_GUIDE.md|.github/POST-MERGE-SYNC.md|.github/PULL_REQUEST_TEMPLATE.md|.github/PROJECTS.md|.github/CODEOWNERS|\
+    .github/REVIEW_GUIDE.md|.github/POST-MERGE-SYNC.md|.github/PULL_REQUEST_TEMPLATE.md|.github/PROJECTS.md|\
+    CODEOWNERS|.github/CODEOWNERS|docs/CODEOWNERS|\
     scripts/governance|scripts/governance/*|\
-    .claude|.claude/settings.json|.vscode|.vscode/settings.json|\
-    .cursor|.cursor/rules|.cursor/rules/*|.githooks|.githooks/*|\
+    .claude|.claude/*|*/.claude|*/.claude/*|\
+    .codex|.codex/*|*/.codex|*/.codex/*|.agents|.agents/*|*/.agents|*/.agents/*|\
+    .vscode|.vscode/settings.json|.vscode/settings.local.json|*/.vscode|*/.vscode/settings.json|*/.vscode/settings.local.json|*.code-workspace|\
+    .cursor|.cursor/*|*/.cursor|*/.cursor/*|.cursorrules|*/.cursorrules|\
+    .cursorignore|*/.cursorignore|.cursorindexingignore|*/.cursorindexingignore|\
+    .githooks|.githooks/*|\
     docs/security|docs/security/*)
       protected_count=$((protected_count + 1))
       printf 'PROTECTED GUARD CHANGE: %q\n' "$path"

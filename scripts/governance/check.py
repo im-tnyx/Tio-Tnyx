@@ -27,14 +27,20 @@ TEMPLATE_FIELDS = (
     "Local workspace / competing writes", "## Requirement and expected outcome",
     "## Approved scope and acceptance", "## Technical decisions",
     "## Current checkpoint and agent contributions", "## Validation and review",
-    "## Handoff", "Current / pending work",
+    "## Handoff", "Current / pending work", "Task phase", "Verified & Complete",
 )
 ENGINEERING = ".ai/core/engineering.md"
 ENGINEERING_HEADINGS = (
-    "## Understand the task", "## Decision and approval matrix",
+    "## Understand the task", "## First-development startup",
+    "## Decision and approval matrix", "## Architecture and decision records",
     "## Implementation standards", "## Risk-based validation",
     "## Definition of Ready", "## Self-review and correction",
     "## Definition of Done and handoff",
+)
+WORKFLOW = ".ai/core/workflow.md"
+WORKFLOW_HEADINGS = (
+    "## Task lifecycle and foundation transition", "## Repository-only acceptance",
+    "## Agent switching and recovery", "## Checkpoints and validation",
 )
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\((<[^>\n]+>|[^()\s]+)(?:\s+['\"][^'\"]*['\"])?\)")
 FENCE = re.compile(r"^\s{0,3}(" + chr(96) + r"{3,}|~{3,})")
@@ -104,7 +110,8 @@ def contract_errors(documents, regular):
     for path in REQUIRED:
         if path not in regular or path not in documents:
             errors.append(f"Missing regular tracked governance document: {path}")
-    for path, required in ((TEMPLATE, TEMPLATE_FIELDS), (ENGINEERING, ENGINEERING_HEADINGS)):
+    for path, required in ((TEMPLATE, TEMPLATE_FIELDS), (ENGINEERING, ENGINEERING_HEADINGS),
+                           (WORKFLOW, WORKFLOW_HEADINGS)):
         if path in documents:
             for marker in required:
                 if marker not in documents[path]:
@@ -165,6 +172,13 @@ class GovernanceTests(unittest.TestCase):
         errors = contract_errors({TEMPLATE: "short"}, {TEMPLATE})
         self.assertTrue(any("Missing regular tracked" in x for x in errors))
         self.assertTrue(any("missing contract marker" in x for x in errors))
+
+    def test_startup_and_lifecycle_contract_markers(self):
+        documents = {ENGINEERING: "## Understand the task", WORKFLOW: "## Agent switching and recovery"}
+        errors = contract_errors(documents, set(documents))
+        for marker in ("## First-development startup", "## Architecture and decision records",
+                       "## Task lifecycle and foundation transition", "## Repository-only acceptance"):
+            self.assertTrue(any(marker in error for error in errors), marker)
 
     def test_symlink_target_is_not_regular(self):
         self.assertEqual(len(link_errors("README.md", "[x](link.md)", set())), 1)

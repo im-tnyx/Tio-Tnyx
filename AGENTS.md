@@ -42,4 +42,4 @@ Before publishing, scan the exact proposed commit range with the repository guar
 
 ## 6. Boundaries for this new repository
 
-The foundation does not authorize application implementation, dependency installation, cloud resources, migrations or production deployment. No fixed stack or domain architecture is assumed. Advanced coordination automation is deferred until real work requires it. The owner can approve an appropriate bounded feature scope after the foundation is accepted.
+The foundation does not authorize application implementation, dependency installation, cloud resources, migrations or production deployment. No fixed stack or domain architecture is assumed. Advanced coordination automation is deferred until real work requires it. The owner can approve an appropriate bounded feature scope after the foundation is accepted. Follow [first-development startup](.ai/core/engineering.md#first-development-startup) and [task lifecycle and foundation transition](.ai/core/workflow.md#task-lifecycle-and-foundation-transition). Do not open a governance-only PR merely to close the historical Phase 0 checkpoint; no new delivery is authorized by this instruction.

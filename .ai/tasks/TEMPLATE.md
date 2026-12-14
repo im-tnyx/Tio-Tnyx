@@ -5,7 +5,7 @@ Copy only for a real approved task under `.ai/tasks/active/`. A brief is a check
 | Field | Record |
 | --- | --- |
 | Task ID / assignment ID | Stable identifiers |
-| Task phase | Discovery / Planning / In progress / Blocked / Review / Complete |
+| Task phase | Discovery / Planning / Ready / In Progress / Self-Review / Independent Review / Owner Acceptance / Merged / Verified & Complete; Blocked overlay (last phase, affected operation, reason, responsible party, next action) |
 | Current implementation owner / coordinator | Actual agent/session or unknown |
 | Previous agent / last implementation commit | Actual role/session, verified SHA or unknown |
 | Owner authority / scope | Verified instruction; bounded allowed paths, non-goals |
@@ -26,7 +26,7 @@ Allowed paths, dependencies, non-goals, smallest useful implementation plan, obs
 
 ## Technical decisions
 
-Relevant approved decisions, options/tradeoffs and rationale; record canonical decision links where applicable. Proposed changes do not authorize themselves.
+Relevant approved decisions, options/tradeoffs and rationale; record canonical decision links, unresolved material decisions and owner evidence where applicable. Follow `.ai/core/engineering.md` for first-development startup and architecture records. Proposed changes do not authorize themselves.
 
 ## Current checkpoint and agent contributions
 
@@ -42,7 +42,7 @@ Preserve open findings, previous/current/pending work and decisions. Historical 
 | --- | --- | --- | --- |
 | Applicable check | PASS / FAIL / PENDING / NOT_RUN / UNAVAILABLE / SKIPPED / N/A | Observed SHA | Command, link or limitation |
 
-Risk-based checks, self-review and corrected findings, unresolved findings (ID/severity/status/evidence), independent reviewer relationship, required versus supplemental checks, exact-head owner merge authorization (or not granted), applicable Definition of Done and remaining operational acceptance.
+Risk-based checks, self-review and corrected findings, unresolved findings (ID/severity/status/evidence), independent reviewer relationship, required versus supplemental checks, exact-head owner merge authorization (or not granted), actual delivery evidence, applicable Definition of Done and remaining operational acceptance. Record N/A for inapplicable lifecycle stages.
 
 ## Handoff
 

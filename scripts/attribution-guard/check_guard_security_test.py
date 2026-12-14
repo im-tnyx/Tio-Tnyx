@@ -165,6 +165,35 @@ class GitSecurityTests(unittest.TestCase):
                 self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 0)
                 self.git("reset", "--hard", self.base)
 
+    def test_agent_override_and_configuration_paths(self):
+        protected = (
+            "AGENTS.override.md", "apps/example/AGENTS.override.md",
+            "CLAUDE.local.md", "apps/example/CLAUDE.local.md",
+            ".github/instructions", ".github/instructions/example.instructions.md",
+            ".github/agents", ".github/agents/reviewer.agent.md",
+            ".github/prompts/setup.prompt.md", ".github/skills/example/SKILL.md",
+            ".claude/rules/example.md", ".claude/settings.local.json",
+            "apps/example/.claude/rules/nested.md", ".codex/config.toml",
+            "apps/example/.codex/config.toml", ".agents/skills/example/SKILL.md",
+            "apps/example/.agents/skills/example/SKILL.md",
+            ".cursor/mcp.json", "apps/example/.cursor/rules/nested.mdc",
+            ".cursorrules", ".cursorignore", ".cursorindexingignore",
+            ".vscode/settings.local.json", "apps/example/.vscode/settings.json",
+            "example.code-workspace", "CODEOWNERS", "docs/CODEOWNERS",
+        )
+        ordinary = (
+            "apps/example/src/index.ts", "docs/architecture/README.md",
+            "docs/decisions/001.md", "apps/example/package.json",
+            ".ai/tasks/active/first-feature.md", ".ai/current.md",
+            ".ai/evidence/first-feature.md", ".vscode/extensions.json",
+            "docs/AGENTS.override.md.example",
+        )
+        for path, expected in [(p, 1) for p in protected] + [(p, 0) for p in ordinary]:
+            with self.subTest(path=path):
+                head = self.change(path)
+                self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), expected)
+                self.git("reset", "--hard", self.base)
+
     def test_governance_policy_rename_and_parent_replacement(self):
         self.base = self.change(".ai/core/engineering.md")
         self.git("mv", ".ai/core/engineering.md", ".ai/tasks-active.md")
