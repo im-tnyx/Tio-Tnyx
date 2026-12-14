@@ -194,6 +194,37 @@ class GitSecurityTests(unittest.TestCase):
                 self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), expected)
                 self.git("reset", "--hard", self.base)
 
+    def test_mcp_configuration_paths_and_mutations(self):
+        protected = (
+            ".mcp.json", "apps/example/.mcp.json",
+            ".vscode/mcp.json", "apps/example/.vscode/mcp.json",
+        )
+        ordinary = (
+            "mcp.json", "apps/example/config/mcp.json",
+            ".mcp.json.example", ".vscode/mcp.json.example",
+            ".vscode/extensions.json", ".ai/tasks/active/task.md",
+        )
+        for path, expected in [(p, 1) for p in protected] + [(p, 0) for p in ordinary]:
+            with self.subTest(path=path):
+                head = self.change(path)
+                self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), expected)
+                self.git("reset", "--hard", self.base)
+
+        self.base = self.change(".mcp.json")
+        for operation in ("modify", "delete", "rename"):
+            with self.subTest(operation=operation):
+                self.git("reset", "--hard", self.base)
+                if operation == "modify":
+                    (self.repo / ".mcp.json").write_text("changed fixture\n")
+                    self.git("add", "--", ".mcp.json")
+                elif operation == "delete":
+                    self.git("rm", "--", ".mcp.json")
+                else:
+                    self.git("mv", ".mcp.json", "mcp.json")
+                self.git("commit", "-q", "-m", "fixture MCP mutation")
+                head = self.git("rev-parse", "HEAD").strip()
+                self.assertEqual(self.checker("check_guard_integrity.sh", self.base, head), 1)
+
     def test_governance_policy_rename_and_parent_replacement(self):
         self.base = self.change(".ai/core/engineering.md")
         self.git("mv", ".ai/core/engineering.md", ".ai/tasks-active.md")

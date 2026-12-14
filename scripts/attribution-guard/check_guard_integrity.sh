@@ -55,6 +55,7 @@ while IFS= read -r -d '' path; do
     .claude|.claude/*|*/.claude|*/.claude/*|\
     .codex|.codex/*|*/.codex|*/.codex/*|.agents|.agents/*|*/.agents|*/.agents/*|\
     .vscode|.vscode/settings.json|.vscode/settings.local.json|*/.vscode|*/.vscode/settings.json|*/.vscode/settings.local.json|*.code-workspace|\
+    .mcp.json|*/.mcp.json|.vscode/mcp.json|*/.vscode/mcp.json|\
     .cursor|.cursor/*|*/.cursor|*/.cursor/*|.cursorrules|*/.cursorrules|\
     .cursorignore|*/.cursorignore|.cursorindexingignore|*/.cursorindexingignore|\
     .githooks|.githooks/*|\
