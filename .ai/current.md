@@ -1,17 +1,20 @@
 # Current task router
 
-Routing only; recheck live PR, refs, checks and owner authorization before writing. No previous conversation is needed to discover the task; this is not authorization for a new one.
+**Purpose:** route an incoming Agent to the authorized task and evidence. **Status:** Phase 1, Stage 1 documentation; application implementation is not authorized.
 
 | Field | Checkpoint |
 | --- | --- |
-| Repository | im-tnyx/Tnyx |
-| Active task | [Phase 0 foundation](tasks/active/phase-0-foundation.md) |
-| Existing PR | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), setup/attribution-guard → main |
-| Observed correction baseline | 31243d938ee749e3f2d99250ac22795e9bca4a3b (pre-ROOT-01; read back live HEAD) |
-| Observed main | 3fc179c094b79512393da14af02b661e3d9f528c (verify live) |
-| Scope | Existing PR #1 only: Owner-authorized P2 ROOT-01 root-inclusive scanning, push/catch-up migration, related workflow/fixtures/security documentation and task evidence; preserve unrelated governance and trusted App enforcement |
-| Next action | Verify ROOT-01 publication and fresh exact-HEAD regressions/hosted CI; obtain independent security, regression/architecture and repository-only reviews; present Owner bootstrap readiness and remaining App configuration gates; stop before merge |
-| Restrictions | No new PR/branch, merge, bypass, ruleset/settings change, application or deployment |
-| Project | No Project assignment verified; do not invent one |
+| Repository | `im-tnyx/Tnyx` — ID `1496080772` |
+| Active task | [Phase 1 mobile foundation](tasks/active/phase-1-mobile-foundation.md) |
+| Task / assignment | `TNYX-MOBILE-01` / `DOC-01` |
+| Delivery | Owner-authorized `feat/mobile-foundation` → `main`, Draft PR #2; verify live creation/head/checks |
+| Verified base | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` — one signed root, 37-file foundation |
+| Scope | Eight named documentation paths; clean candidate, 560 regressions, exact-range attribution/integrity, normal push, genuine App positive evidence and review retries |
+| Previous delivery | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1) merged; [Phase 0 current receipt and historical evidence](tasks/active/phase-0-foundation.md) |
+| Security | Both strict required checks bound to App `5032971`; exact-head positive results must be read back; negative/source/freshness operational gaps remain explicit |
+| Next action | Validate/publish approved docs; read back Draft PR head and genuine App results; stop before negative tests or Stage 2 |
+| Restrictions | No app code/install, negative publication, protected-file edits, extra PR, main write, merge, force push, workflow/Ruleset/resource change or recovery deletion |
+| Project | No authorized assignment; N/A |
 
-When this PR merges, verify its delivery and operational acceptance independently. Do not repeat merged work or mark Phase 0 complete solely from a merged PR. Use [workflow and foundation transition](core/workflow.md#task-lifecycle-and-foundation-transition) and [post-merge guide](../.github/POST-MERGE-SYNC.md). Reconcile the historical pointer only in owner-authorized work or an existing receipt; no separate governance-only PR.
+> [!IMPORTANT]
+> This router is a checkpoint, not authority or a lock. Re-read live refs, task evidence and Owner authorization. Reconcile changes in the same delivery; do not create a governance-only PR. Follow [workflow](core/workflow.md) and [post-merge verification](../.github/POST-MERGE-SYNC.md).

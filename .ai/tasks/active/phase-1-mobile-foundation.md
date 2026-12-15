@@ -1,0 +1,96 @@
+# Phase 1 — Mobile foundation, Stage 1
+
+**Purpose:** own the documentation-first delivery and security evidence. **Status:** In Progress; application implementation and negative tests remain unapproved.
+
+[Router](../../current.md) · [Phase 0 evidence](phase-0-foundation.md) · [Product](../../../docs/product/workout-app.md) · [Architecture](../../../docs/architecture/mobile-foundation.md)
+
+## Assignment and authority
+
+| Field | Record |
+| --- | --- |
+| Task ID / assignment ID | `TNYX-MOBILE-01` / `DOC-01` |
+| Task phase | In Progress — preparation; publication/review outcomes in exact-head PR receipt |
+| Planning agent | Codex `/root`, read-only proposal/live discovery |
+| Current implementation agent | Codex `/root`, sole documentation writer |
+| Coordinator | Codex `/root`; Owner retains implementation/negative-test/merge authority |
+| Previous implementation agent | Phase 0 Codex preparation and Owner root replacement; earlier history in Phase 0 brief |
+| Last commit agent / SHA | Stage 1 commit pending at preparation; base `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` |
+| Review agent | Independent A/B/C retries required; prior proposal-stage authentication errors are not review PASS |
+| Ownership state | Active single writer; clean local main at start; other workspaces UNKNOWN |
+| Owner authority / scope | Explicit Stage 1 approval: eight docs paths, regressions/scans, normal publication, Draft PR, clean App positive evidence |
+| Existing PR / Issue / Project | PR #1 preserved; PR #2 authorized but creation unverified at preparation; no Issue/Project assignment |
+| Observed base / head | Base `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8`; actual candidate SHA belongs in subsequent PR receipt |
+| Context / development / publication / security | Context verified; docs authorized; exact-range publication scans required; operational acceptance distinct |
+| Current / pending work | Docs/validation, commit/publish, App readback and independent-review retry |
+| Next action | Complete exact-candidate validation and clean publication; stop before negative probes/Stage 2 |
+| Project sync | N/A |
+| Local workspace / competing writes | Codespace verified; one starting worktree; recheck before publication; no technical lock claimed |
+
+## Requirement and expected outcome
+
+Establish maintainable product/architecture docs without implementing the app. Approved: React Native/Expo Android/iOS workouts, offline core, local primary data, Auth-only Supabase, encrypted user-controlled Drive/iCloud backup, cloud-only development and initial Expo Go preview.
+
+A real PR event can validate genuine App positive behavior. This stage does not claim full Phase 0 acceptance or authorize application publication ahead of security acceptance. Owner explicitly approved docs-first sequencing in the same eventual delivery; stable transition policy is unchanged.
+
+## Approved scope and acceptance
+
+Allowed paths only:
+
+- `.ai/current.md`
+- `.ai/tasks/active/phase-0-foundation.md`
+- `.ai/tasks/active/phase-1-mobile-foundation.md`
+- `docs/product/workout-app.md`
+- `docs/architecture/mobile-foundation.md`
+- `docs/architecture/data-ownership-and-backup.md`
+- `docs/development/mobile-preview.md`
+- `README.md`
+
+Delivery: `feat/mobile-foundation` from verified main; Draft PR title `feat: establish local-first workout app foundation`. No extra PR, app code/install, protected edits, negative publication, resources, workflow/Ruleset changes, force push/history rewrite, main writes, merge or recovery deletion.
+
+Definition of Ready: explicit scope/base/branch authority, clean start and reviewed contracts. Definition of Done: approved/proposed/deferred docs; eight-path review; 560 regressions and docs validation; actual-range attribution/integrity PASS; normal publication; Draft PR URL/head and genuine App results; independent-review availability/findings and operational gaps disclosed. Application readiness is a later decision.
+
+## Technical decisions
+
+Canonical owners: [product](../../../docs/product/workout-app.md), [architecture ADRs](../../../docs/architecture/mobile-foundation.md), [data boundaries](../../../docs/architecture/data-ownership-and-backup.md), [preview](../../../docs/development/mobile-preview.md).
+
+Only explicit product direction is accepted. Detailed stack, SQLite/Drizzle, guest/account rules, backup-key lifecycle, provider integrations, native builds and MVP flows remain proposed/deferred. No future dependencies or placeholder packages installed.
+
+Design uses consistent purpose/status/navigation, headings, tables, GitHub callouts and meaningful Mermaid. ADRs live in the architecture document, not extra files/frameworks.
+
+## Current checkpoint and agent contributions
+
+| Agent / session | Actual contribution | State | Evidence |
+| --- | --- | --- | --- |
+| Prior Codex / human Owner | Root preparation/validation; Owner replacement/restoration/cleanup | Historical delivery preserved | Phase 0 receipt and linked runs |
+| Codex `/root`, proposal | Read-only evaluation and negative-test/history conflict | Completed planning | Owner Stage 1 approval bounds this work |
+| Codex `/root`, Stage 1 | Docs, checkpoint reconciliation and validation preparation | In Progress | Exact publication/check/review receipt follows in PR |
+
+Automated Codex assistance uses authorized genuine attribution; not a claim of manual human authorship. Only Owner unlocks the signing key; private key/passphrase never enter evidence.
+
+## Validation and review
+
+| Check | Preparation status | Required evidence |
+| --- | --- | --- |
+| Base/protections | Verified at start | Root, both strict App `5032971` contexts, empty bypass list |
+| Main CI/push/catch-up | Historical base PASS, not candidate certification | Phase 0 links |
+| Docs / 560 regressions | Pending candidate run | Exact tested head/logs in PR |
+| Attribution / integrity | Pending actual commit | Non-empty `base..head` scan |
+| App positive | Pending real PR event | Genuine names/App IDs/exact head/conclusions |
+| Independent A/B/C | Retry pending | Same revision, relationship/findings/disposition; auth errors stay UNAVAILABLE |
+| Merge / app / negatives | NOT AUTHORIZED | Separate Owner decisions |
+
+This committed checkpoint describes preparation. Its own SHA and final outcomes belong in subsequent PR metadata, avoiding self-referential hashes or preclaimed results.
+
+## Live security sequence and unresolved gates
+
+1. Validate/scan clean docs, publish non-force, open only the approved Draft PR #2. Trusted `pull_request_target` uses base code and requires current-main ancestry.
+2. Record both required checks from App `5032971`, exact head/base and publisher outcomes. Actions App `15368` is supplemental; never manufacture checks or expose credentials.
+3. Observe pending-check/source binding without a merge attempt. Configuration readback is not complete negative enforcement testing.
+4. Collect App/Environment evidence. Main-only/admin-bypass-disabled is verified; classic protection and credential metadata were inaccessible. Successful publication proves useful runtime behavior, not exhaustive credential isolation.
+5. Stop before negative publication. Prohibited attribution remains in PR history after a forward revert; clean-head restoration is not authorized. Protected-path probing/restoration, wrong-source and stale-base runtime probes also require separate approval. Never advance main/rewrite history to manufacture tests.
+
+Full Phase 0 acceptance remains pending where negative/source/freshness or isolation evidence is absent. Integrity configuration is not live acceptance. Failed/missing required checks block delivery; no workflow/protection workaround authorized.
+
+## Handoff
+
+Preserve main, PR #1, recovery refs and persistent bundles. Do not repeat root finalization. Read live PR head/checks and final receipt before resuming; changes need fresh scans/review. Proposed Stage 2: minimal Expo Home/Router/strict TS, pinned pnpm/Turbo/lint/format and preview, after applicable gates and explicit implementation approval. Merge remains a separate exact-revision decision.
