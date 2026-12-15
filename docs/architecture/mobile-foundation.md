@@ -16,18 +16,24 @@
 
 ```mermaid
 flowchart TD
+    accTitle: Proposed module dependencies and trust boundaries
+    accDescr: Workout processing and primary data stay on the device. Only authentication reaches Supabase and encrypted backup archives reach providers.
+    subgraph DEVICE[Device boundary]
     UI[Expo Router screens] --> UC[Workout use cases]
     UC --> DOMAIN[Domain rules]
     UC --> REPO[Local repository interfaces]
     REPO --> DB[(Device SQLite)]
     UI --> PROFILE[Profile and account boundary]
-    PROFILE --> AUTH[Supabase Auth adapter]
+    PROFILE --> AUTH[Authentication adapter]
     AUTH --> SECURE[SecureStore adapter]
     UI --> BACKUP[Backup and restore use cases]
     DB --> SNAPSHOT[Consistent snapshot]
     SNAPSHOT --> BACKUP
     BACKUP --> CRYPTO[Authenticated encryption]
-    CRYPTO --> PROVIDER[Drive or iCloud adapter]
+    CRYPTO --> PROVIDER[Backup provider adapter]
+    end
+    AUTH -->|Auth requests only| SUPABASE[Supabase Auth]
+    PROVIDER -->|Encrypted archives only| CLOUD[Google Drive or iCloud]
 ```
 
 This is a future boundary map, not installed infrastructure. Workout use cases must not call Supabase/provider APIs. Providers receive encrypted archives only; snapshot consistency, restore and key recovery belong to [data ownership](data-ownership-and-backup.md).

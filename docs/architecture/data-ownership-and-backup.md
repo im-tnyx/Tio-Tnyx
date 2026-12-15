@@ -31,8 +31,31 @@ Use a reviewed secure session-storage adapter when auth is implemented; assess t
 
 ## Proposed local model
 
+The proposed flow separates online identity from offline data availability. Local selection/unlock policy remains unresolved; no arrow grants cross-profile access. Failed writes preserve the last committed data and show recovery guidance.
+
+```mermaid
+flowchart TD
+    accTitle: Proposed offline data and authentication lifecycle
+    accDescr: Local workout access does not wait for online session refresh. Account changes require an explicit profile isolation boundary.
+    OPEN[Open app] --> LOCAL[Select permitted local profile]
+    LOCAL --> WORK[Workout use case]
+    WORK --> TX[Validate and commit SQLite transaction]
+    TX --> UI[Read committed data into UI]
+    OPEN --> NET{Online account operation requested?}
+    NET -->|No| LOCAL
+    NET -->|Yes| AUTH[Sign in or refresh via Supabase Auth]
+    AUTH -->|Success| SESSION[Store session securely]
+    AUTH -->|Offline or failure| RETRY[Explain failure and offer retry]
+    RETRY --> LOCAL
+    SESSION --> SWITCH{Switch or sign out?}
+    SWITCH -->|Yes| ISOLATE[Clear credentials and apply profile boundary]
+    ISOLATE --> LOCAL
+```
+
 ```mermaid
 erDiagram
+    accTitle: Proposed local workout entities
+    accDescr: A profile owns sessions and exercises. Sessions contain ordered exercises; each session exercise contains ordered sets.
     LOCAL_PROFILE ||--o{ WORKOUT_SESSION : owns
     LOCAL_PROFILE ||--o{ EXERCISE : defines
     WORKOUT_SESSION ||--o{ SESSION_EXERCISE : contains
@@ -69,6 +92,8 @@ Use transactions and stable IDs. Persist progress at agreed meaningful boundarie
 
 ```mermaid
 sequenceDiagram
+    accTitle: Proposed encrypted backup and restore
+    accDescr: Encrypt a consistent snapshot before upload. Restore authenticates and validates in temporary storage; failures preserve active data.
     actor User
     participant App
     participant DB as Local database
@@ -86,13 +111,23 @@ sequenceDiagram
     App->>Cloud: Download selected archive
     Cloud-->>App: Encrypted bytes
     App->>Crypto: Authenticate and decrypt
-    Crypto-->>App: Valid content or failure
-    App->>App: Stage database, validate and migrate
-    App-->>User: Confirm replacement scope
-    App->>DB: Replace only after checks pass
+    alt Archive authentication fails
+        Crypto-->>App: Reject archive
+        App-->>User: Explain failure; retain current data
+    else Authentication succeeds
+        Crypto-->>App: Authenticated content
+        App->>App: Stage database, validate and migrate
+        alt Schema, migration or capacity check fails
+            App-->>User: Explain failure; retain current data
+        else All checks pass
+            App-->>User: Request replacement confirmation
+            User->>App: Confirm replacement
+            App->>DB: Replace with rollback copy retained
+        end
+    end
 ```
 
-Only the success path is shown; errors leave active data intact. Never copy an actively written SQLite file without handling transactions/WAL. Select a supported snapshot/export method during implementation. Keep temporary plaintext in app-private storage only as long as needed, clean it up on recovery, and never upload it.
+Errors leave active data intact. Never copy an actively written SQLite file without handling transactions/WAL. Select a supported snapshot/export method during implementation. Keep temporary plaintext in app-private storage only as long as needed, clean it up on recovery, and never upload it.
 
 Proposed archive: format/schema versions, timestamps, bounded manifest, authenticated encrypted payload and cryptographic parameters. Exclude tokens, provider credentials, telemetry and unrelated files. Use maintained authenticated encryption; choose algorithm, KDF and parameter bounds in a later reviewed decision, not custom cryptography.
 

@@ -29,6 +29,15 @@ TNYX is a planned React Native and Expo workout app for Android and iOS. Core wo
 
 ## Working in this repository
 
+### Choose a reading path
+
+- **Owner:** [product decisions](docs/product/workout-app.md#open-product-decisions) → [delivery gates](.ai/tasks/active/phase-1-mobile-foundation.md#live-security-sequence-and-unresolved-gates).
+- **Developer:** [architecture](docs/architecture/mobile-foundation.md) → [preview and validation](docs/development/mobile-preview.md).
+- **Architect:** [decision records](docs/architecture/mobile-foundation.md#architecture-decision-records) → [ownership and recovery](docs/architecture/data-ownership-and-backup.md).
+- **AI Agent:** [operating contract](AGENTS.md) → [current task](.ai/current.md) → exact live PR evidence.
+
+**Status vocabulary:** *Approved* means Owner-accepted direction; *Proposed* awaits a decision; *Implemented* requires source; *Verified* requires named evidence; *Deferred* is outside the active delivery. A diagram never implies implementation.
+
 Start with [AGENTS.md](AGENTS.md), the [task router](.ai/current.md), [engineering guidance](.ai/core/engineering.md) and the [security contract](docs/security/COMMIT-ATTRIBUTION-GUARD.md). Keep approved requirements, proposed decisions and actual validation evidence distinct. AI-assisted development is allowed with truthful provenance and genuine human attribution; automatic AI commit-credit trailers are prohibited.
 
 Documentation uses GitHub-native headings, tables, callouts and meaningful Mermaid diagrams. No external presentation assets, documentation framework or duplicated specification is required. Published checks, independent review, Owner approval and operational acceptance remain separate gates.

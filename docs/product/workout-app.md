@@ -43,6 +43,22 @@ Proposed navigation: **Home → workout session → completion**, **History → 
 
 ## Quality requirements
 
+The journey below is proposed; interruption recovery relies on committed local data, not network availability.
+
+```mermaid
+flowchart TD
+    accTitle: Proposed workout journey
+    accDescr: Start or resume a local workout, persist progress, then finish and review history. Interrupted sessions remain resumable.
+    HOME[Home] --> CHOICE{Unfinished session?}
+    CHOICE -->|Yes| RESUME[Resume local session]
+    CHOICE -->|No| START[Start workout]
+    START --> RECORD[Record and persist sets]
+    RESUME --> RECORD
+    RECORD -->|Interrupted| SAVED[Keep committed progress]
+    SAVED --> RESUME
+    RECORD -->|Finish| HISTORY[History and session detail]
+```
+
 | Area | Proposed acceptance |
 | --- | --- |
 | Offline | Recording, resume and history work offline; online auth/backup expose their own unavailable states |

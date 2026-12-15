@@ -6,6 +6,21 @@
 
 ## Prerequisites after implementation approval
 
+```mermaid
+flowchart TD
+    accTitle: Gated cloud development and delivery
+    accDescr: Documentation and genuine App positive evidence precede security acceptance and separate implementation approval. Preview verification does not authorize merge.
+    DOC[Approved Stage 1 documentation] --> CHECK[Exact-head tests and genuine App checks]
+    CHECK --> GATE{Applicable security acceptance and Owner Stage 2 approval?}
+    GATE -->|Not yet| HOLD[Keep implementation deferred]
+    GATE -->|Approved| BUILD[Implement minimal mobile foundation]
+    BUILD --> VALIDATE[Codespace install and bundle validation]
+    VALIDATE --> TUNNEL[Start Expo tunnel]
+    TUNNEL --> DEVICE[Owner Android and iOS preview]
+    DEVICE --> REVIEW[Record evidence and independent review]
+    REVIEW --> OWNER[Separate exact-revision merge decision]
+```
+
 1. Verify authorized branch/head and preserve existing workspace changes.
 2. Pin Node/pnpm compatible with the selected Expo SDK; use the lockfile.
 3. Install compatible Expo Go on the phone. Each build supports a specific SDK; recheck platform availability at implementation time.
