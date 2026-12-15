@@ -15,6 +15,8 @@
 - [Backup and restore](#backup-and-restore)
 - [Provider strategy](#provider-strategy)
 - [Security and recovery decisions](#security-and-recovery-decisions)
+- [Private account services](#private-account-services)
+- [Local ownership and lifecycles](#local-ownership-and-lifecycles)
 
 ---
 
@@ -26,8 +28,8 @@
 | --- | --- |
 | Workout data | Device SQLite owns sessions/exercises/sets; no workout payload in Supabase requests |
 | Local identity | Opaque local profile ID; evaluate a separate DB per profile for isolation |
-| Supabase identity | Optional association to verified Auth user ID; mutable email is not an ownership key |
-| Guest adoption | Explicit migration/confirmation; never silently merge accounts |
+| Supabase identity | V3 production direction binds to verified immutable Auth UUID; mutable email is not an ownership key |
+| Preview-data adoption | Development-only data stays isolated; production adoption requires explicit approval and a transactional migration, never silent account merge |
 | Offline | Core operations continue without a current network token; online privileges require valid auth |
 | Sign-out/switch | Stop account operations and clear appropriate credentials; local profile locking is separate from deletion |
 | Deletion | Distinguish account, local workout and provider-backup deletion; explicit intent for each |
@@ -116,6 +118,31 @@ Use transactions and stable IDs. Persist progress at agreed meaningful boundarie
 
 ## 03 / Backup and restore
 
+**Proposed experience.** Settings shows provider, last successful backup time/size and explicit Back Up / Restore actions. Android defaults to Google Drive and iOS to iCloud after consent. Keep last-success metadata unchanged after failed attempts; show actual transferred bytes when total size is known, otherwise indeterminate progress. Downloads/uploads need cancellation, retry and safe partial-file cleanup. Manual backup comes first; scheduled backup is a later opt-in proposal subject to OS background limits and connectivity/storage conditions, with no guaranteed execution time.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TD
+    accTitle: Proposed backup encryption pipeline
+    accDescr: Device snapshot and versioned archive are authenticated and encrypted before provider upload. Tokens and encryption recovery material have separate lifecycles.
+    SNAP[Consistent device snapshot] --> FORMAT[Bounded versioned archive]
+    FORMAT --> ENCRYPT[Reviewed authenticated encryption]
+    KEY[User-controlled recovery material] --> ENCRYPT
+    ENCRYPT --> UPLOAD[Encrypted provider upload]
+    UPLOAD --> ACK{Provider confirms complete backup?}
+    ACK -->|Yes| SUCCESS[Record successful time and size]
+    ACK -->|No| KEEP[Retain previous success; retry safely]
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class SNAP,FORMAT,KEEP local
+    class ENCRYPT,KEY,SUCCESS accent
+    class UPLOAD cloud
+    class ACK gate
+```
+
+
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
 sequenceDiagram
@@ -163,6 +190,8 @@ sequenceDiagram
     end
 ```
 
+Fresh-device restore requires accessible provider authorization, a valid compatible archive and its recovery material. Supabase login alone cannot recover the archive key. Validate account ownership before binding restored data; account UUID inside an archive is not proof of current account authorization. Cross-account import requires a separate approved migration policy.
+
 Errors leave active data intact. Never copy an actively written SQLite file without handling transactions/WAL. Select a supported snapshot/export method during implementation. Keep temporary plaintext in app-private storage only as long as needed, clean it up on recovery, and never upload it.
 
 Proposed archive: format/schema versions, timestamps, bounded manifest, authenticated encrypted payload and cryptographic parameters. Exclude tokens, provider credentials, telemetry and unrelated files. Use maintained authenticated encryption; choose algorithm, KDF and parameter bounds in a later reviewed decision, not custom cryptography.
@@ -201,3 +230,158 @@ Backups are user-controlled copies, not a workout backend. Retention, quotas, ne
 | Recovery tests | Wrong key, tamper, oversized/truncated archive, future schema, profile mismatch, interrupted restore, low storage, device loss and provider revocation |
 
 See [Expo SQLite limitations](https://github.com/expo/expo/blob/main/docs/pages/versions/unversioned/sdk/sqlite.mdx) and [SecureStore backup behavior](https://github.com/expo/expo/blob/main/docs/pages/versions/unversioned/sdk/securestore.mdx). These mechanisms, native dependencies and resources are not authorized for PR #2 implementation.
+
+---
+
+<a id="private-account-services"></a>
+
+## 06 / Private account services
+
+> [!WARNING]
+> **Proposed boundary expansion — not accepted infrastructure.** The current approved Supabase boundary is Auth-only. This V3 account schema, private bucket and lifecycle contract require explicit Owner acceptance of ADR-007. No workout or fitness record may be uploaded. Required DOB/sex and optional mobile collection adds personal-data risk; resolve minimization, eligibility, retention and deletion before creating resources.
+
+| Owner | Canonical data |
+| :--- | :--- |
+| Supabase Auth | Immutable User UUID, email, managed password credentials, verification/session state and managed account/auth timestamps |
+| Proposed `public.profiles` | `id` (Auth UUID), `username`, `full_name`, `date_of_birth`, `calculation_sex`, `mobile_number`, `avatar_url`, `created_at`, `updated_at` |
+| Proposed `account_entitlements` | `user_id`, server-controlled `plan_tier` default `FREE`; no billing or premium features |
+| Proposed `account_client_snapshot` | `user_id`, `platform`, `os_version`, `app_version`, `app_build`; replace latest necessary context, no event history |
+| Proposed private avatar bucket | Optional owner-owned image; initials rendered locally by default |
+| Proposed lifecycle authority | Server-owned activation/incomplete state; storage representation and minimal enforcement mechanism require review |
+
+`profiles.id` is an immutable foreign/primary key to the Auth user. Username, Full Name, DOB and calculation sex are required **for completed onboarding**; how incomplete rows represent required-but-not-yet-entered values must be decided before DDL. Mobile and Avatar remain nullable. No email, password, OTP or session token is duplicated in profiles. Mobile is optional contact data, not a verified phone factor. Name initials need no image resource.
+
+Keep `avatar_url` as a private object locator contract, not a permanent public URL or persisted expiring signed URL; finalize naming before schema approval. Downloads use authorized private access or bounded signed access. Validate ownership, MIME/content, size and metadata; use upload-new → verify → update reference → cleanup-old with retry and orphan handling. Client deletion must not remove another account's object. No Google photo import without separate consent/design approval. [Storage access policies](https://supabase.com/docs/guides/storage/security/access-control) are operation-specific; a private bucket alone is not a complete upload/replacement/deletion policy.
+
+Required profile fields are an account subset proposal, not permission to upload local fitness measurements. DOB/calculation sex may be read into a local calculation context only under the accepted minimization design; retain one canonical cloud owner if that extension is approved, and avoid conflicting editable copies. This privacy trade-off is an explicit Owner decision.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+erDiagram
+    accTitle: Proposed private account relationships
+    accDescr: Auth UUID owns optional incomplete profile, entitlement and latest client context. These tables contain no workout records. Avatar is private owner-scoped storage outside the relational model.
+    AUTH_USER ||--o| PROFILE : owns
+    AUTH_USER ||--o| ACCOUNT_ENTITLEMENTS : receives
+    AUTH_USER ||--o| ACCOUNT_CLIENT_SNAPSHOT : reports
+    AUTH_USER {
+        uuid id PK
+        string email
+    }
+    PROFILE {
+        uuid id PK, FK
+        string username
+        string full_name
+        date date_of_birth
+        string calculation_sex
+        string mobile_number "nullable"
+        string avatar_url "nullable private locator"
+        timestamp created_at
+        timestamp updated_at
+    }
+    ACCOUNT_ENTITLEMENTS {
+        uuid user_id PK, FK
+        string plan_tier "server-controlled FREE"
+    }
+    ACCOUNT_CLIENT_SNAPSHOT {
+        uuid user_id PK, FK
+        string platform
+        string os_version
+        string app_version
+        string app_build
+    }
+```
+
+**Access proposal.** Enable owner-scoped RLS and least-privilege grants on every exposed account table; the `public` schema name must not imply public access. Check authenticated identity equals row owner on reads/writes and prevent ownership reassignment. Use protected server permissions for activation and entitlements; neither client-writable metadata nor profile values confer these privileges. Review column grants or narrow operations before implementation. Row policies alone cannot protect a privileged column from its row owner. No service-role or secret API key in the app. [RLS guidance](https://supabase.com/docs/guides/database/postgres/row-level-security) supplies the access model; actual policies remain unimplemented.
+
+Client snapshot is purpose-limited and collected only when necessary in authenticated account flows; no heartbeat, device fingerprint, ad identifier, location or workout telemetry. A single latest row cannot identify multiple devices or manage sessions. Prefer omitting the table if support need is not demonstrated; no new required onboarding input is added.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+stateDiagram-v2
+    accTitle: Proposed server-owned account lifecycle
+    accDescr: Verification, enrollment and incomplete onboarding precede activation. Local progress cannot set server activation. Interrupted onboarding resumes without automated deletion.
+    [*] --> VerificationPending
+    VerificationPending --> EnrollmentPending: Intended email challenge verified
+    EnrollmentPending --> OnboardingIncomplete: Reviewed password enrollment confirmed
+    OnboardingIncomplete --> OnboardingIncomplete: Resume idempotent saves
+    OnboardingIncomplete --> ActivationPending: Required account and local readiness confirmed
+    ActivationPending --> OnboardingIncomplete: Save or validation failure
+    ActivationPending --> Active: Server validates completion contract
+    Active --> Active: Normal login or same-account reopen
+```
+
+Lifecycle state is not client-settable. Local durable readiness cannot be independently proven by a remote server; define a bounded acknowledgement/version contract and validate again locally before Home. On a fresh device an active cloud account still needs local setup or authenticated restore. Registration retries must reconcile partial rows and avoid duplicate accounts. Recovery does not re-run signup activation; sign-out does not delete the account. No automatic deletion of incomplete accounts is proposed.
+
+
+---
+
+<a id="local-ownership-and-lifecycles"></a>
+
+## 07 / Local ownership and lifecycles
+
+The device remains authoritative for the following domains; the existing conceptual session ER model is not a complete migration.
+
+| Local domain | Records and contract |
+| :--- | :--- |
+| Fitness profile | Units, height/current weight, body measurements/weight history, activity level and fitness goal |
+| Training design | Exercise library, programs and routines with stable provenance and versioned definitions |
+| Active training | Workout sessions, sets/reps/load/duration, rest timer and resumable active state |
+| History and progress | Completed sessions, personal records and derived local progress analytics |
+| App state | Preferences, non-secret local onboarding checkpoint, opaque local owner ID and schema version |
+
+Use stable generated IDs before Auth exists; later bind a local owner to one verified Auth UUID through an explicit transaction. Never infer ownership from email or current screen. Bind only after verified authentication and collision/ownership checks; keys, DB paths and cached data must resolve to the same owner. Switching accounts clears memory/cursors and closes the prior database before opening another. Development-preview data is isolated; adopting it requires explicit consent and reviewed migration. Never silently rebind an existing production database.
+
+Evaluate Expo SQLite plus Drizzle versus direct SQL at the persistence slice. Migrations must be versioned and recoverable; keep constraints/transactions in the durable store, not only Zustand/UI. SQLCipher needs a native build and proof that the database is encrypted and opens only with the correct key; test cold reopen, wrong-key failure, migration and WAL/temp/OS-backup behavior. Expo Go cannot certify it. No dependency or encryption mechanism is installed by this document.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TD
+    accTitle: Proposed offline session lifecycle
+    accDescr: A previously bound same-account profile can reopen offline under a separate unlock policy. Missing identity binding and account switching cannot expose another profile.
+    OPEN[Reopen app] --> BOUND{Known account binding and local unlock permitted?}
+    BOUND -->|No| ONLINE[Online authentication or explicit setup required]
+    BOUND -->|Yes| LOCAL[Open only bound database]
+    LOCAL --> NETWORK{Online operation needed?}
+    NETWORK -->|No| WORK[Continue offline workout]
+    NETWORK -->|Yes| AUTH[Verify or refresh managed session]
+    AUTH -->|Failure| RETRY[Keep local state; deny online operation]
+    AUTH -->|Success| MATCH{Verified UUID matches local binding?}
+    MATCH -->|Yes| SERVICE[Allow scoped online operation]
+    MATCH -->|No| LOCK[Close current data; explicit account switch]
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class OPEN,LOCAL,WORK,RETRY,LOCK local
+    class BOUND,NETWORK,MATCH gate
+    class ONLINE,AUTH,SERVICE cloud
+```
+
+The local unlock policy must address expired sessions, sign-out, server revocation while offline, app reinstall and shared-device access. Offline availability cannot prove current remote authorization. This gate must be resolved before production; do not turn a development preview into a production bypass.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TD
+    accTitle: Proposed durable active workout lifecycle
+    accDescr: Committed workout changes survive interruption. Timer state derives from persisted timestamps, and completed workouts enter history only after a successful transaction.
+    READY[Select routine or exercises] --> START[Commit new active session]
+    START --> ACTIVE[Record sets and persist transactions]
+    ACTIVE --> TIMER[Persist rest start and duration]
+    TIMER --> ACTIVE
+    ACTIVE --> INTERRUPT[Background or process interruption]
+    INTERRUPT --> RESUME[Load last committed state and timer timestamps]
+    RESUME --> ACTIVE
+    ACTIVE --> FINISH{Finish or discard?}
+    FINISH -->|Finish| COMMIT[Validate and atomically complete session]
+    COMMIT --> HISTORY[History and derived personal records]
+    FINISH -->|Discard| CONFIRM[Explicit confirmation and durable state change]
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class READY,START,ACTIVE,TIMER,INTERRUPT,RESUME,COMMIT,CONFIRM local
+    class FINISH gate
+    class HISTORY accent
+```
+
+Timers derive from stored timestamps and monotonic timing where applicable, not an assumed always-running background process. Define clock-change behavior and recompute safely after reopen. Completion/derived records must be idempotent; failed commits preserve the resumable session. Never claim a workout was saved from animation alone.

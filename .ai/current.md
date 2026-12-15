@@ -12,7 +12,7 @@
 | Scope | Eight named documentation paths; clean candidate, 560 regressions, exact-range attribution/integrity, normal push, genuine App positive evidence and review retries |
 | Previous delivery | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1) merged; [Phase 0 current receipt and historical evidence](tasks/active/phase-0-foundation.md) |
 | Security | Both strict required checks bound to App `5032971`; exact-head positive results must be read back; negative/source/freshness operational gaps remain explicit |
-| Next action | Validate/publish approved docs; read back Draft PR head and genuine App results; stop before negative tests or Stage 2 |
+| Next action | Prepare V3 documentation against published `5756bd485b39487a3ea5a1be2fa3eecd128145e2`; obtain Owner boundary/document acceptance before publication; no Stage 2 |
 | Restrictions | No app code/install, negative publication, protected-file edits, extra PR, main write, merge, force push, workflow/Ruleset/resource change or recovery deletion |
 | Project | No authorized assignment; N/A |
 

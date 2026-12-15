@@ -29,7 +29,7 @@
 
 | ◈ Train locally | ◇ Own your history |
 | :--- | :--- |
-| **Offline at the core.** Planned workout recording, resume and history use device data. | **Primary data stays on-device.** Supabase is reserved exclusively for Authentication. |
+| **Offline at the core.** Planned workout recording, resume and history use device data. | **Primary data stays on-device.** Supabase remains Auth-only under current approval; narrowly scoped private account services are proposed for review. |
 | **Android + iOS.** React Native and Expo are the approved mobile direction. | **Recovery on your terms.** Planned encrypted Google Drive and iCloud backups are user-controlled. |
 
 These are product requirements and proposals, not shipped features. Detailed MVP behavior belongs to the [product specification](docs/product/workout-app.md).
@@ -82,6 +82,9 @@ flowchart TB
 | **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Proposed Codespaces → Expo Go workflow and device acceptance |
 | **[Current task](.ai/current.md)**<br>Authority & continuity | Authorized work, baseline, evidence and next bounded action |
 
+> [!NOTE]
+> **V3 architecture proposal.** Production onboarding requires an account; local workout development remains app-first and isolated. Private Supabase account metadata and optional avatar storage require explicit boundary acceptance. Workout/fitness records remain local with no automatic synchronization. [Review the decision](docs/architecture/mobile-foundation.md#v3-account-boundary).
+
 ## 04 / Delivery, with evidence
 
 | Milestone | State | Evidence / next gate |
@@ -114,3 +117,17 @@ Documentation uses GitHub-native headings, tables, callouts and meaningful Merma
 
 > [!NOTE]
 > **Documentation identity — proposed.** Charcoal groups local modules, lime marks key outcomes, blue identifies cloud services and amber marks approval gates. Labels carry the same meaning without color. This palette and typographic wordmark are documentation proposals; they do not establish approved app branding. Technology/status chips describe direction and delivery state, not certifications or passing checks.
+
+---
+
+## 06 / Build the workout app first
+
+**Local experience → account integration → recoverable production app.**
+
+| Build | Connect | Harden |
+| :--- | :--- | :--- |
+| Foundation → Design → SQLite → Exercise library → Builder → Active workouts → History | Auth → Profile/onboarding → Secure account binding | Encryption engine → Drive/iCloud → Native security → Release |
+
+[Explore the fourteen-slice roadmap →](docs/product/workout-app.md#app-first-implementation-order) · [Review intended onboarding →](docs/product/workout-app.md#production-onboarding)
+
+Each slice needs bounded approval. Development-only preview is isolated from the account-required production experience. V3 is a working documentation proposal; published checks certify only their recorded revisions.

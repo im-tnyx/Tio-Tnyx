@@ -14,6 +14,7 @@
 - [Proposed startup and validation](#proposed-startup-and-validation)
 - [Physical-device acceptance](#physical-device-acceptance)
 - [Expo Go versus future builds](#expo-go-versus-future-builds)
+- [App-first preview boundary](#app-first-preview-boundary)
 
 ---
 
@@ -111,3 +112,13 @@ Record actual tool versions, tested SHA, results and tunnel startup. Inspect nat
 | Production offline startup, app identity and packaging | Installed application build and device testing |
 
 EAS is a future option, not an authorized resource/deployment. No Supabase project, OAuth client, Apple container, build project or production secret is needed to write these docs.
+
+---
+
+<a id="app-first-preview-boundary"></a>
+
+## 05 / App-first preview boundary
+
+Follow the canonical [implementation order](../product/workout-app.md#app-first-implementation-order). Slices 01–07 may develop a functional local workout experience with synthetic, isolated development profiles after bounded approval. They do not require a completed cloud account backend. Define local ownership and versioned migration contracts at the database slice.
+
+Production requires the intended account onboarding and secure account binding. Development namespaces/configuration must not leak into release builds; no production skip-auth switch is accepted. Before release, prove the build excludes preview entry points and that another account cannot open local data. Auth, iCloud, provider credentials and SQLCipher need their own approved integration/native validation stages. No application or resource work is authorized by V3.
