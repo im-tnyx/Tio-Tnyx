@@ -95,6 +95,8 @@ Sources: [published template 58.0.39](https://registry.npmjs.org/expo-template-d
 
 Records remain here until size/ownership justifies a separately approved ADR file.
 
+Records documented on 2026-12-15. ADR-001 derives from the Owner's Stage 1 approval recorded in the [active task](../../.ai/tasks/active/phase-1-mobile-foundation.md); its approval date was not recorded. ADR-002 through ADR-006 are proposals dated 2026-12-15.
+
 | ADR | Status | Decision / alternatives | Consequences and gate |
 | --- | --- | --- | --- |
 | ADR-001: runtime | **Accepted requirement** | Owner-approved React Native/Expo, local-first Android/iOS, Auth-only Supabase | Does not authorize installation, all libraries or resources |
