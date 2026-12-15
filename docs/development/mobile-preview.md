@@ -1,12 +1,28 @@
+<p><sub><strong>TNYX / DEVELOPMENT / 04</strong></sub></p>
+
 # Cloud mobile preview
+
+<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
 
 **Purpose:** define the future Codespaces-to-phone workflow. **Status:** proposed Stage 2 procedure; no app/dependencies exist and these app commands have not been executed for TNYX.
 
 [Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
-## Prerequisites after implementation approval
+## Contents
+
+- [Prerequisites after implementation approval](#prerequisites-after-implementation-approval)
+- [Proposed startup and validation](#proposed-startup-and-validation)
+- [Physical-device acceptance](#physical-device-acceptance)
+- [Expo Go versus future builds](#expo-go-versus-future-builds)
+
+---
+
+<a id="prerequisites-after-implementation-approval"></a>
+
+## 01 / Prerequisites after implementation approval
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
 flowchart TD
     accTitle: Gated cloud development and delivery
     accDescr: Documentation and genuine App positive evidence precede security acceptance and separate implementation approval. Preview verification does not authorize merge.
@@ -19,6 +35,14 @@ flowchart TD
     TUNNEL --> DEVICE[Owner Android and iOS preview]
     DEVICE --> REVIEW[Record evidence and independent review]
     REVIEW --> OWNER[Separate exact-revision merge decision]
+
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class DOC,CHECK,BUILD,VALIDATE,TUNNEL,DEVICE,REVIEW local
+    class OWNER accent
+    class GATE,HOLD gate
 ```
 
 1. Verify authorized branch/head and preserve existing workspace changes.
@@ -29,7 +53,11 @@ flowchart TD
 
 References: [Expo Go compatibility](https://github.com/expo/expo/blob/main/docs/pages/develop/development-builds/faq.mdx), [iOS account matching](https://github.com/expo/expo/blob/main/docs/pages/troubleshooting/expo-go-sign-in-required.mdx), [CLI tunneling](https://github.com/expo/expo/blob/main/docs/pages/more/expo-cli.mdx).
 
-## Proposed startup and validation
+---
+
+<a id="proposed-startup-and-validation"></a>
+
+## 02 / Proposed startup and validation
 
 These workspace scripts must be implemented/tested in Stage 2 before being called supported TNYX commands:
 
@@ -52,7 +80,11 @@ Record actual tool versions, tested SHA, results and tunnel startup. Inspect nat
 > [!WARNING]
 > A tunnel exposes an Internet-accessible development URL and needs connectivity on Codespace and phone. Treat its QR/link as development access, use no real workout data/secrets, stop it when finished, and do not claim offline cold-start acceptance. Codespaces, builds and provider storage may have usage costs; no new paid service is authorized here.
 
-## Physical-device acceptance
+---
+
+<a id="physical-device-acceptance"></a>
+
+## 03 / Physical-device acceptance
 
 | Check | Required evidence |
 | --- | --- |
@@ -65,7 +97,11 @@ Record actual tool versions, tested SHA, results and tunnel startup. Inspect nat
 > [!TIP]
 > A Linux Codespace does not provide a local iOS simulator. A physical phone is an acceptance device, not a local development-computer dependency.
 
-## Expo Go versus future builds
+---
+
+<a id="expo-go-versus-future-builds"></a>
+
+## 04 / Expo Go versus future builds
 
 | Capability | Acceptance route |
 | --- | --- |

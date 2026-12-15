@@ -1,4 +1,8 @@
+<p><sub><strong>TNYX / PRODUCT / 01</strong></sub></p>
+
 # TNYX product requirements
+
+<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
 
 **Purpose:** define the workout product boundary and acceptance model. **Status:** approved direction; detailed MVP behavior is proposed. **Delivery:** Phase 1 Stage 1 is documentation only.
 
@@ -12,7 +16,11 @@
 - [Delivery roadmap](#delivery-roadmap)
 - [Open product decisions](#open-product-decisions)
 
-## Approved direction
+---
+
+<a id="approved-direction"></a>
+
+## 01 / Approved direction
 
 | Requirement | Boundary |
 | --- | --- |
@@ -26,7 +34,11 @@
 > [!NOTE]
 > “Local-first” describes the primary store. The requested backup feature permits encrypted copies in a user-selected provider; it does not authorize workout synchronization or a server-side workout database. “Similar to WhatsApp” describes the backup experience, not identical APIs, cryptography or cross-platform portability.
 
-## Proposed MVP and journeys
+---
+
+<a id="proposed-mvp-and-journeys"></a>
+
+## 02 / Proposed MVP and journeys
 
 These flows require product approval before implementation. The initial foundation will implement only an honest starter Home Screen, not mock workout functionality.
 
@@ -41,11 +53,16 @@ These flows require product approval before implementation. The initial foundati
 
 Proposed navigation: **Home → workout session → completion**, **History → session detail**, **Settings → profile/account/backup**. This map does not authorize unused screens. Routine templates and exercise-catalog provenance will be resolved in later slices.
 
-## Quality requirements
+---
+
+<a id="quality-requirements"></a>
+
+## 03 / Quality requirements
 
 The journey below is proposed; interruption recovery relies on committed local data, not network availability.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
 flowchart TD
     accTitle: Proposed workout journey
     accDescr: Start or resume a local workout, persist progress, then finish and review history. Interrupted sessions remain resumable.
@@ -57,6 +74,14 @@ flowchart TD
     RECORD -->|Interrupted| SAVED[Keep committed progress]
     SAVED --> RESUME
     RECORD -->|Finish| HISTORY[History and session detail]
+
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class HOME,RESUME,START,RECORD,SAVED local
+    class HISTORY accent
+    class CHOICE gate
 ```
 
 | Area | Proposed acceptance |
@@ -71,7 +96,11 @@ flowchart TD
 
 Production OS-backup behavior, encryption, consent and deletion belong to [data ownership](../architecture/data-ownership-and-backup.md), not Expo Go acceptance.
 
-## Delivery roadmap
+---
+
+<a id="delivery-roadmap"></a>
+
+## 04 / Delivery roadmap
 
 | Stage | Outcome | Gate |
 | --- | --- | --- |
@@ -83,7 +112,11 @@ Production OS-backup behavior, encryption, consent and deletion belong to [data 
 
 No stage automatically authorizes a merge, release, cloud resource or later feature.
 
-## Open product decisions
+---
+
+<a id="open-product-decisions"></a>
+
+## 05 / Open product decisions
 
 | ID | Proposal requiring approval |
 | --- | --- |

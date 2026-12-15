@@ -1,33 +1,103 @@
-# TNYX
+<div align="center">
 
-**Local-first workouts. Your device, your data.**
+<p><strong>T N Y X</strong><br><sub>WORKOUTS · OWNERSHIP · MOMENTUM</sub></p>
 
-TNYX is a planned React Native and Expo workout app for Android and iOS. Core workouts will work offline, primary workout data will stay on the device, and users will control encrypted Google Drive and iCloud backups. Supabase is reserved exclusively for authentication.
+<h1>Your training.<br>Your device. Your data.</h1>
+
+<p>A local-first workout app for Android and iOS.<br>Built around offline training and user-controlled recovery.</p>
+
+<p>
+<kbd>React Native</kbd> &nbsp; <kbd>Expo</kbd> &nbsp; <kbd>Android + iOS</kbd><br>
+<kbd>STAGE 1 · DOCUMENTATION</kbd> &nbsp; <kbd>APP · PLANNED</kbd>
+</p>
+
+<p>
+<a href="docs/product/workout-app.md">Product</a> &nbsp; / &nbsp;
+<a href="docs/architecture/mobile-foundation.md">Architecture</a> &nbsp; / &nbsp;
+<a href="docs/development/mobile-preview.md">Preview plan</a> &nbsp; / &nbsp;
+<a href="https://github.com/im-tnyx/Tnyx/pull/2">Draft PR #2</a>
+</p>
+
+</div>
+
+---
 
 > [!IMPORTANT]
-> **Current delivery: Phase 1, Stage 1 — documentation only.** Product direction is approved; the app is not implemented. No installation, mobile preview, backup or production-readiness claim is made yet.
+> **Current delivery — documentation only.** Product direction is approved; the app is not implemented. Installation, mobile preview, backup and production acceptance remain future gates. Owner reports the scoped Actions policy configured. Genuine App positive acceptance requires successful checks on the current PR head; consult [PR #2](https://github.com/im-tnyx/Tnyx/pull/2) for current evidence.
 
-## Explore
+## 01 / Built around your training
 
-| Document | Purpose |
-| --- | --- |
-| [Product requirements](docs/product/workout-app.md) | Approved direction, proposed MVP and user journeys |
-| [Mobile architecture](docs/architecture/mobile-foundation.md) | Module boundaries, stack evaluation and decision records |
-| [Data ownership and backup](docs/architecture/data-ownership-and-backup.md) | Local profiles, authentication, encryption and recovery proposals |
-| [Cloud mobile preview](docs/development/mobile-preview.md) | Future Codespaces and Expo Go workflow, validation limits |
-| [Current task](.ai/current.md) | Authorized work, exact baseline and next action |
+| ◈ Train locally | ◇ Own your history |
+| :--- | :--- |
+| **Offline at the core.** Planned workout recording, resume and history use device data. | **Primary data stays on-device.** Supabase is reserved exclusively for Authentication. |
+| **Android + iOS.** React Native and Expo are the approved mobile direction. | **Recovery on your terms.** Planned encrypted Google Drive and iCloud backups are user-controlled. |
 
-## Delivery status
+These are product requirements and proposals, not shipped features. Detailed MVP behavior belongs to the [product specification](docs/product/workout-app.md).
 
-| Milestone | Status |
-| --- | --- |
-| [PR #1 foundation](https://github.com/im-tnyx/Tnyx/pull/1) | Merged; Owner finalized the same-tree signed root |
-| Root, main CI, push and hosted catch-up audits | Verified; [Phase 0 evidence](.ai/tasks/active/phase-0-foundation.md) |
-| Phase 1 docs and genuine App positive acceptance | Authorized in proposed Draft PR #2; exact-head outcomes belong in its receipt |
-| Negative live enforcement tests | Not authorized; unresolved recovery constraints |
-| Mobile implementation and physical-device preview | Require separate Stage 2 approval and applicable security acceptance |
+---
 
-## Working in this repository
+## 02 / The architecture at a glance
+
+**Proposed system boundaries** · local workouts, separate authentication, encrypted recovery.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TB
+    accTitle: TNYX proposed device and cloud boundaries
+    accDescr: Workout records remain in the device database. Supabase receives authentication requests only. User-selected cloud providers receive encrypted backups.
+    subgraph DEVICE[DEVICE · primary workout data]
+        APP[Workout app] --> DATA[(Local workout database)]
+        APP --> AUTH[Authentication adapter]
+        DATA --> ENC[Encrypted backup archive]
+    end
+    subgraph REMOTE[CLOUD · limited purposes]
+        SUPA[Supabase Auth]
+        BACKUP[Google Drive / iCloud]
+    end
+    AUTH -->|Authentication only| SUPA
+    ENC -->|User-controlled upload| BACKUP
+
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class APP,DATA,AUTH local
+    class ENC accent
+    class SUPA,BACKUP cloud
+    style DEVICE fill:#18181b,stroke:#bef264,color:#fafafa
+    style REMOTE fill:#172554,stroke:#93c5fd,color:#fafafa
+```
+
+[Explore module boundaries and ADRs →](docs/architecture/mobile-foundation.md) · [Review ownership and recovery →](docs/architecture/data-ownership-and-backup.md)
+
+---
+
+## 03 / Find your route
+
+| Start here | What you will find |
+| :--- | :--- |
+| **[Product](docs/product/workout-app.md)**<br>Scope & experience | Approved requirements, proposed MVP journeys and open product decisions |
+| **[Architecture](docs/architecture/mobile-foundation.md)**<br>Structure & decisions | Module map, technology evaluation, version evidence and ADRs |
+| **[Data ownership](docs/architecture/data-ownership-and-backup.md)**<br>Privacy & recovery | Profile isolation, local model, encryption and restore failure handling |
+| **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Proposed Codespaces → Expo Go workflow and device acceptance |
+| **[Current task](.ai/current.md)**<br>Authority & continuity | Authorized work, baseline, evidence and next bounded action |
+
+## 04 / Delivery, with evidence
+
+| Milestone | State | Evidence / next gate |
+| :--- | :--- | :--- |
+| Security foundation | **DELIVERED** | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), same-tree signed root and [Phase 0 receipt](.ai/tasks/active/phase-0-foundation.md) |
+| Main CI, push and catch-up audits | **VERIFIED** | Historical runs linked in the Phase 0 receipt |
+| Stage 1 documentation | **IN REVIEW** | [Draft PR #2](https://github.com/im-tnyx/Tnyx/pull/2); original candidate has 560 hosted regressions PASS |
+| Genuine App positive acceptance | **VERIFY CURRENT HEAD** | Owner-configured policy; actual App `5032971` outcomes belong in [PR #2](https://github.com/im-tnyx/Tnyx/pull/2) |
+| Negative live enforcement tests | **UNAPPROVED** | Separate authorization and recovery constraints |
+| Mobile implementation / device preview | **PROPOSED** | Applicable security acceptance and separate Stage 2 approval |
+
+---
+
+<a id="working-in-this-repository"></a>
+
+## 05 / Working in this repository
 
 ### Choose a reading path
 
@@ -41,3 +111,6 @@ TNYX is a planned React Native and Expo workout app for Android and iOS. Core wo
 Start with [AGENTS.md](AGENTS.md), the [task router](.ai/current.md), [engineering guidance](.ai/core/engineering.md) and the [security contract](docs/security/COMMIT-ATTRIBUTION-GUARD.md). Keep approved requirements, proposed decisions and actual validation evidence distinct. AI-assisted development is allowed with truthful provenance and genuine human attribution; automatic AI commit-credit trailers are prohibited.
 
 Documentation uses GitHub-native headings, tables, callouts and meaningful Mermaid diagrams. No external presentation assets, documentation framework or duplicated specification is required. Published checks, independent review, Owner approval and operational acceptance remain separate gates.
+
+> [!NOTE]
+> **Documentation identity — proposed.** Charcoal groups local modules, lime marks key outcomes, blue identifies cloud services and amber marks approval gates. Labels carry the same meaning without color. This palette and typographic wordmark are documentation proposals; they do not establish approved app branding. Technology/status chips describe direction and delivery state, not certifications or passing checks.

@@ -1,4 +1,8 @@
+<p><sub><strong>TNYX / ARCHITECTURE / 02</strong></sub></p>
+
 # Mobile foundation architecture
+
+<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
 
 **Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** React Native/Expo direction approved; detailed stack and implementation proposed. **Scope:** Stage 1 documentation only.
 
@@ -12,9 +16,14 @@
 - [Architecture decision records](#architecture-decision-records)
 - [Validation strategy](#validation-strategy)
 
-## Boundaries
+---
+
+<a id="boundaries"></a>
+
+## 01 / Boundaries
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
 flowchart TD
     accTitle: Proposed module dependencies and trust boundaries
     accDescr: Workout processing and primary data stay on the device. Only authentication reaches Supabase and encrypted backup archives reach providers.
@@ -32,8 +41,22 @@ flowchart TD
     BACKUP --> CRYPTO[Authenticated encryption]
     CRYPTO --> PROVIDER[Backup provider adapter]
     end
-    AUTH -->|Auth requests only| SUPABASE[Supabase Auth]
-    PROVIDER -->|Encrypted archives only| CLOUD[Google Drive or iCloud]
+    subgraph REMOTE[CLOUD · limited purposes]
+    SUPABASE[Supabase Auth]
+    CLOUD[Google Drive or iCloud]
+    end
+    AUTH -->|Auth requests only| SUPABASE
+    PROVIDER -->|Encrypted archives only| CLOUD
+
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class UI,UC,DOMAIN,REPO,DB,PROFILE,AUTH,SECURE,SNAPSHOT,BACKUP,PROVIDER local
+    class CRYPTO accent
+    class SUPABASE,CLOUD cloud
+    style REMOTE fill:#172554,stroke:#93c5fd,color:#fafafa
+    style DEVICE fill:#18181b,stroke:#bef264,color:#fafafa
 ```
 
 This is a future boundary map, not installed infrastructure. Workout use cases must not call Supabase/provider APIs. Providers receive encrypted archives only; snapshot consistency, restore and key recovery belong to [data ownership](data-ownership-and-backup.md).
@@ -56,7 +79,11 @@ turbo.json
 
 Extract `packages/` only for real shared code. Keep routes thin once use cases exist. Avoid unused repositories/stores/adapters; Stage 2 must not scaffold complete auth, persistence or backup to match the diagram.
 
-## Technology evaluation
+---
+
+<a id="technology-evaluation"></a>
+
+## 02 / Technology evaluation
 
 | Technology | Proposed disposition | Alternative / reason |
 | --- | --- | --- |
@@ -74,7 +101,11 @@ Extract `packages/` only for real shared code. Keep routes thin once use cases e
 
 Expo's [monorepo guide](https://github.com/expo/expo/blob/main/docs/pages/guides/monorepos.mdx) supports workspace discovery and modern pnpm isolated installs. Use Metro defaults; alter hoisting only for demonstrated failures. Avoid duplicate React/RN versions. [Turborepo](https://turborepo.com/docs/getting-started/add-to-existing-repository) orchestrates tasks, not an app backend.
 
-## Version evidence
+---
+
+<a id="version-evidence"></a>
+
+## 03 / Version evidence
 
 Read-only planning snapshot, **2026-12-15 UTC**; not a tested lockfile:
 
@@ -91,7 +122,11 @@ Sources: [published template 58.0.39](https://registry.npmjs.org/expo-template-d
 > [!IMPORTANT]
 > At implementation approval, recheck official support and the Owner's Expo Go SDK. Select one compatible set, pin tools, create the lockfile, then run compatibility/bundle checks. Do not independently upgrade React Native or TypeScript to registry `latest`. No dependency is installed by this document.
 
-## Architecture decision records
+---
+
+<a id="architecture-decision-records"></a>
+
+## 04 / Architecture decision records
 
 Records remain here until size/ownership justifies a separately approved ADR file.
 
@@ -106,7 +141,11 @@ Records documented on 2026-12-15. ADR-001 derives from the Owner's Stage 1 appro
 | ADR-005: recovery | **Proposed / deferred** | Encrypted versioned archives; keys independent of Auth tokens | Key-loss/rotation design and provider feasibility; login alone cannot restore |
 | ADR-006: preview | **Proposed** | Expo Go Home now; development builds for native needs | Tunnel does not prove offline cold-start or production encryption |
 
-## Validation strategy
+---
+
+<a id="validation-strategy"></a>
+
+## 05 / Validation strategy
 
 Stage 1: existing 560 regressions, governance/links/whitespace, eight-path review, exact-range attribution/integrity, genuine App source/head verification and independent read-only review retries.
 

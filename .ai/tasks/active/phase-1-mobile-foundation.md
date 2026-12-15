@@ -94,3 +94,17 @@ Full Phase 0 acceptance remains pending where negative/source/freshness or isola
 ## Handoff
 
 Preserve main, PR #1, recovery refs and persistent bundles. Do not repeat root finalization. Read live PR head/checks and final receipt before resuming; changes need fresh scans/review. Proposed Stage 2: minimal Expo Home/Router/strict TS, pinned pnpm/Turbo/lint/format and preview, after applicable gates and explicit implementation approval. Merge remains a separate exact-revision decision.
+
+## Visual redesign checkpoint
+
+Owner authorized a visual documentation redesign within the same eight paths and Draft PR #2. Previous published head is `8d54f1107ac9cb98f1e50960b4dbf310497467de`. Codex `/root` remains the sole writer. The working candidate updates five reader-facing pages with a centered text hero, native technology/status chips, numbered sections with preserved legacy anchors, navigation tables and a shared semantic Mermaid palette. No external assets or dependencies are used. Proposed documentation styling does not approve app branding.
+
+The existing [publication receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7741558423) records the previous signed candidate and 560 hosted tests. Those results do not certify this new working candidate. The Actions policy blocker remains unresolved; no policy or workflow change is part of this redesign. Next action is scoped documentation validation and Owner visual review. Rendered diagrams, mobile layout and light/dark appearance require actual evidence. Preparation, publication, independent review and visual acceptance remain distinct.
+
+Redesign validation: eight governance self-tests PASS; supported working-tree Markdown/HTML paths and anchors PASS; whitespace PASS. GitHub Markdown API returned sanitized HTML for all five redesigned reader pages, retaining the centered hero, native chips, tables and Mermaid fences. This verifies server-side Markdown conversion only. Actual browser layout and Mermaid SVG rendering remain UNVERIFIED. Independent non-implementing reviewer `visual_redesign_review` inspected the working diff against the previous published head, found one LOW duplicate-separator issue, and the writer removed it. No technical source or regression test changed; the previous 560 hosted tests remain historical evidence. Redesign remains an uncommitted Owner-review candidate.
+
+## Authorized visual delivery and activation
+
+Owner authorized signed publication of the redesign to the existing PR #2 and genuine workflow activation. Prior visual preparation statements above are historical. Owner reports the narrowly scoped event policy configured. Direct policy inventory remains UNAVAILABLE (403); Environment readback confirms main-only and admin bypass disabled, and Ruleset readback confirms strict App5032971 checks with no bypass actors. A supported PR edited event was triggered after the zero-job run rerun API returned403. Final run/check evidence belongs in the subsequent PR receipt. Negative/source/freshness and full credential-isolation acceptance remain pending.
+
+The final candidate retains the proposed documentation identity and approved technical requirements. All560 regressions are required for this publication. Independent documentation/security review, exact-range scans and a compliant signed forward commit precede normal non-force publication. Actual browser/Mermaid/mobile/light-dark acceptance remains unavailable in this environment; GitHub sanitized Markdown conversion is recorded separately. No application work or merge is authorized.
