@@ -1,7 +1,7 @@
 name: Commit attribution push audit
 
 # Detection, not a pre-receive hook or independent required App check.
-# Push scans introduced commits; scheduled/manual runs rescan the reviewed main history.
+# Fast-forward push scans introduced commits; new/replaced history and catch-up include roots.
 on:
   push:
     branches: ['**']
@@ -35,9 +35,8 @@ jobs:
         env:
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.event.after }}
-          BOOTSTRAP_SHA: 3fc179c094b79512393da14af02b661e3d9f528c
           ATTRIBUTION_CI_REPORT: '1'
-        run: bash scripts/attribution-guard/scan_push.sh "$BEFORE_SHA" "$AFTER_SHA" "$BOOTSTRAP_SHA"
+        run: bash scripts/attribution-guard/scan_push.sh "$BEFORE_SHA" "$AFTER_SHA"
 
   catchup:
     name: Attribution / main catch-up audit
@@ -60,10 +59,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           submodules: false
-      - name: Rescan main since reviewed bootstrap
+      - name: Rescan all main history including roots
         env:
           EVENT_REF: ${{ github.ref }}
           HEAD_SHA: ${{ github.sha }}
-          BOOTSTRAP_SHA: 3fc179c094b79512393da14af02b661e3d9f528c
           ATTRIBUTION_CI_REPORT: '1'
-        run: bash scripts/attribution-guard/scan_main_catchup.sh "$EVENT_REF" "$BOOTSTRAP_SHA" "$HEAD_SHA"
+        run: bash scripts/attribution-guard/scan_main_catchup.sh "$EVENT_REF" "$HEAD_SHA"

@@ -4,20 +4,20 @@
 | --- | --- |
 | Task ID / assignment | TNYX-FOUNDATION-01 / GOV-01 |
 | Existing delivery | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), setup/attribution-guard → main |
-| Owner scope | Existing PR #1 only: preserve prior foundation; final integrity coverage, first-development startup, architecture decisions, task lifecycle, context growth, repository-only acceptance and exact-head review; owner-approved explicit Agent role fields in existing template and repository rename reconciliation; no application implementation or new PR/branch |
-| Planning agent | ChatGPT, owner-authorized repository identity reconciliation |
-| Current implementation agent | ChatGPT, connector-assisted identity reconciliation; existing GOV-01 assignment |
-| Coordinator | Human repository owner; no exclusive technical lock claimed |
-| Previous implementation agent | Prior recorded ChatGPT connector-assisted implementation; exact prior session UNKNOWN |
-| Last commit agent | Prior connector-assisted implementation; exact session UNKNOWN |
-| Last commit SHA | `28bb809e2651724c6e67f9adad1242352f9aa429` (verified pre-reconciliation revision; recheck published HEAD) |
-| Review agent | Rename reconciliation: self-review by implementer; independent reviewer NOT_ASSIGNED |
-| Ownership state | Active for bounded repository identity reconciliation; remote baseline verified; other workspaces UNKNOWN |
+| Owner scope | Existing PR #1 only: preserve foundation and implement explicitly authorized P2 ROOT-01 audit compatibility, related workflow, fixtures, security documentation and task evidence; no application, new PR/branch, merge, force push, protection change or bypass |
+| Planning agent | Codex Cloud `/root`, Owner-authorized ROOT-01 correction |
+| Current implementation agent | Codex Cloud `/root`; existing GOV-01 assignment, ROOT-01 correction |
+| Coordinator | Codex `/root` coordinates bounded implementation and read-only reviews; human Owner retains merge/exception authority; no exclusive technical lock claimed |
+| Previous implementation agent | Prior ChatGPT connector-assisted rename implementation; exact prior session UNKNOWN |
+| Last commit agent | Prior connector-assisted rename implementation; recheck correction publication |
+| Last commit SHA | `31243d938ee749e3f2d99250ac22795e9bca4a3b` (verified pre-correction HEAD; read back published correction) |
+| Review agent | Prior exact-HEAD independent A/B/C reviews passed source/continuity; ROOT-01 correction requires fresh independent read-only review |
+| Ownership state | Single implementation writer in Cloud detached checkout; reviewed baseline clean; no competing remote change observed; other workspaces UNKNOWN |
 | Previous contribution | Attribution prevention, scanner, trusted publisher, push/catch-up, fixtures and compact governance delivered to existing candidate; prior workspace UNKNOWN |
 | Observed pre-finalization HEAD | 9eae341074e3448c41743c47ef411d53e5b3cda8 (historical anchor; read back publication) |
 | Observed main | 3fc179c094b79512393da14af02b661e3d9f528c |
 | Context / development | Repository and approved scope verified; candidate extends governance without application assumptions |
-| Publication / security | Connector-only implementation; local clone unavailable (DNS). Competing workspace state UNKNOWN; no technical lock claimed. Verify expected HEAD, clean candidate metadata/message, exact delta and fresh hosted CI. Independent review, repository-only receiving-Agent acceptance and live bootstrap/App acceptance remain pending |
+| Publication / security | Full Cloud checkout now available; historical DNS limitations below remain historical. Verify non-force expected-HEAD publication, attribution and fresh hosted CI. Other workspaces UNKNOWN. Missing trusted App bootstrap check and live activation remain separate Owner gates |
 | Project | No linked Project verified; N/A until explicitly assigned |
 
 ## Requirement and expected outcome
@@ -36,7 +36,8 @@ Update the existing governance docs, root operating contract, task template, rev
 | Prior governance implementation | Compact routing, workflow, templates, tool adapters | Published `c7ea2053065b8b5930cfa1e5b5fc3a1da10677a9`; earlier exact-head evidence in PR |
 | Prior ChatGPT session | Engineering execution, task contract, validation and expanded integrity candidate | Historical preparation receipt; verify exact published revision in PR/Git history |
 | Prior ChatGPT session (role refinement) | Split Agent roles, last commit agent/SHA, ownership state and next action into explicit fields; preserve contribution history | Prepared role refinement against `1896dc0084d5c1b6fde67832ffcb35847050af3b`; publication readback and fresh CI required |
-| Current ChatGPT session | Reconcile canonical repository name, links, trusted App token target, publisher identity and matching security fixture | Owner-authorized rename-only candidate; verify published revision and fresh CI |
+| Prior ChatGPT rename session | Reconcile canonical repository name, links, trusted App token target, publisher identity and matching security fixture | Published `31243d938ee749e3f2d99250ac22795e9bca4a3b`; independently reviewed before ROOT-01 correction |
+| Current Codex Cloud `/root` | Root-inclusive scanning and main/push audit migration, fixtures, security contract and current task correction | Explicit Owner authorization for ROOT-01 in PR #1; fresh exact-HEAD tests, hosted CI and independent reviews required |
 
 Keep one canonical root contract and load only relevant guidance. The checker is a narrow candidate regression signal, not a required independent gate, live ownership lock or full Markdown parser. Template references use repository-root code paths to remain valid when copied. No new product or domain architecture is approved.
 
@@ -80,3 +81,17 @@ Observed baseline `1896dc0084d5c1b6fde67832ffcb35847050af3b`; main `3fc179c094b7
 The owner renamed the same repository to `im-tnyx/Tnyx` (immutable repository ID `1496080772`); GitHub resolves the previous URL to the same repository. Observed pre-reconciliation HEAD `28bb809e2651724c6e67f9adad1242352f9aa429`, main `3fc179c094b79512393da14af02b661e3d9f528c`, existing Draft PR #1 and `setup/attribution-guard` preserved. Ruleset `29462643` remains active, with strict App-owned `Commit attribution guard` and no bypass actors. Prior exact-head [fixture evidence](https://github.com/im-tnyx/Tnyx/actions/runs/49373742922/job/151953271168) recorded 519 attribution, 21 security and 8 governance tests passing; not evidence for this candidate.
 
 Scope is limited to repository name/link reconciliation in governance records, Cursor description, the trusted workflow's token target, publisher identity constant and matching fixture. The original attribution policy, App ID, required check names, permissions, environment, integrity boundaries and application scope are unchanged. Historical checkpoints remain historical. Connector-only publication; local full checkout and prepublication exact-range scan UNAVAILABLE, competing local workspace evidence UNKNOWN. Verify candidate parent, actual metadata, exact eight-file delta, non-force expected-HEAD update and fresh hosted checks. Independent review, repository-only acceptance, owner bootstrap and live App/landed/catch-up acceptance remain pending. No new PR/branch, merge, bypass, ruleset/settings/secret changes or application work.
+
+## ROOT-01 — current authorized correction
+
+Owner explicitly authorized the bounded P2 ROOT-01 correction in existing PR #1 at observed HEAD `31243d938ee749e3f2d99250ac22795e9bca4a3b`, base `3fc179c094b79512393da14af02b661e3d9f528c`. This current scope supersedes earlier scanner/workflow freeze statements for their historical tasks only. Previous independent reviews found source/governance/continuity acceptable, but demonstrated that the fixed bootstrap ancestry check rejects a same-tree parentless replacement root. Main still has one empty commit; no squash or real root finalization has occurred.
+
+Definition of Ready: Owner scope, exact refs, clean Cloud checkout, affected consumers and fail-closed requirements verified. Allowed paths: attribution scanner, `scan_main_catchup.sh`, `scan_push.sh`, existing security fixtures, push workflow, security contract, this brief and current router. Preserve detection policy, trusted publisher/PR workflow, integrity classifier, client settings and unrelated governance. No additional dependency or application implementation.
+
+Decision: add an explicit `--root-inclusive <head-ref>` scanner mode over every reachable commit, including every root and merged ancestry. Catch-up always uses that mode. Push keeps before..after for fast-forward events, scans all resulting history for new branches and detected non-fast-forward replacements/rewinds, and fails if previous-event history cannot be recovered or ancestry cannot be determined. No fixed root SHA, automatic rewrite or authorization bypass. A clean audit of replacement history does not authorize its publication. Deleted branches remain an explicit non-audit event.
+
+Acceptance covers original bootstrap history; clean parentless same-tree root; prohibited root author/committer/message; subsequent and side-history violations; human credits; fresh clone/new branch without old bootstrap; normal push ranges and history replacement; missing commit objects, invalid inputs, wrong ref/head, shallow history and replacement-ref masking. Run the existing full attribution/security/governance suites, shell/workflow validation, exact proposed-commit attribution and complete diff review. Updated security contract permits only the separately Owner-approved and Owner-executed one-time root finalization before application development, with unchanged merged tree, recovery/lease, rollback/restoration and fresh new-SHA runtime evidence.
+
+Lifecycle: In Progress (implementation/self-review), with activation Blocked. Actual test/publication/review outcomes belong in the subsequent exact-HEAD receipt; no preclaimed PASS. Owner-associated noreply publication records automated Codex work, not a claim of human authorship. Next: publish only a locally validated non-force correction to the existing branch after rechecking expected HEAD; assign three independent read-only reviews and verify fresh hosted CI; report bootstrap readiness and stop before merge. App installation/permissions and environment credential metadata remain unverified where inaccessible; main-only Environment and squash-only repository settings were previously read back and must be rechecked. No protection/secret change, merge, probe branch/PR, force push or Agent bypass is authorized.
+
+Prepared-tree self-review: 519 attribution fixtures, 33 security tests and 8 governance self-tests passed; the 17-document contract, Bash syntax, actionlint and whitespace checks passed. The full eight-path diff is within scope; trusted PR/publisher workflows, App publisher, integrity classifier, client settings and detection patterns are unchanged. These are local pre-publication results, not hosted or independent acceptance. Re-read published SHA and fresh exact-HEAD CI/reviewer verdicts in the existing PR receipt. Environment was rechecked main-only with admin bypass disabled; repository squash-only and strict App-bound ruleset unchanged. Secret/variable/classic-protection metadata remain inaccessible (403), App slug lookup 404 is inconclusive; Owner verification remains necessary.

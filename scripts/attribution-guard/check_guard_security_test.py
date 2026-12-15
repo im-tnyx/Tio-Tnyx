@@ -1,6 +1,7 @@
 """Offline adversarial tests; disposable Git fixtures never touch caller history."""
 import copy
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -121,9 +122,9 @@ class GitSecurityTests(unittest.TestCase):
         self.base = self.git("rev-parse", "HEAD").strip()
         self.git("remote", "add", "origin", str(self.repo))
 
-    def git(self, *args, cwd=None):
+    def git(self, *args, cwd=None, env=None, input=None):
         return subprocess.check_output(["git", *args], cwd=cwd or self.repo, text=True,
-                                       stderr=subprocess.PIPE)
+                                       stderr=subprocess.PIPE, env=env, input=input)
 
     def checker(self, script, base, head):
         return subprocess.run(["bash", str(ROOT / script), base, head], cwd=self.repo,
@@ -267,14 +268,26 @@ class GitSecurityTests(unittest.TestCase):
             self.assertEqual(self.checker(script, self.base, "f" * 40), 2)
             self.assertEqual(self.checker(script, self.base, "bad"), 2)
 
-    def catchup(self, ref, anchor, head, cwd=None):
+    def audit(self, script, *args, cwd=None):
         return subprocess.run(
-            ["bash", str(ROOT / "scan_main_catchup.sh"), ref, anchor, head],
+            ["bash", str(ROOT / script), *args],
             cwd=cwd or self.repo, capture_output=True, text=True)
 
-    def test_main_catchup_clean_range(self):
+    def catchup(self, ref, head, cwd=None):
+        return self.audit("scan_main_catchup.sh", ref, head, cwd=cwd)
+
+    def parentless(self, message="clean root", **identity):
+        # Disposable fixture object, not a real repository finalization.
+        env = dict(os.environ, **identity)
+        tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        root = self.git("commit-tree", tree, input=message + "\n", env=env).strip()
+        self.git("checkout", "-q", "--detach", root)
+        self.assertEqual(self.git("rev-list", "--count", root).strip(), "1")
+        return root
+
+    def test_main_catchup_supports_original_bootstrap_history(self):
         head = self.change("ordinary.txt")
-        result = self.catchup("refs/heads/main", self.base, head)
+        result = self.catchup("refs/heads/main", head)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_main_catchup_finds_missed_violation_before_clean_tip(self):
@@ -282,36 +295,190 @@ class GitSecurityTests(unittest.TestCase):
         bad_head = self.git("rev-parse", "HEAD").strip()
         head = self.change("ordinary.txt")
         self.assertEqual(self.checker("check_commit_attribution.sh", bad_head, head), 0)
-        result = self.catchup("refs/heads/main", self.base, head)
+        result = self.catchup("refs/heads/main", head)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn(bad_head, result.stdout)
 
-    def test_main_catchup_rejects_wrong_ref_head_and_missing_anchor(self):
+    def test_main_catchup_rejects_wrong_ref_head_and_invalid_input(self):
         head = self.change("ordinary.txt")
-        for ref, anchor, candidate in (
-            ("refs/heads/feature", self.base, head),
-            ("refs/heads/main", self.base, self.base),
-            ("refs/heads/main", "f" * 40, head),
-            ("refs/heads/main", "invalid", head),
+        for ref, candidate in (
+            ("refs/heads/feature", head),
+            ("refs/heads/main", self.base),
+            ("refs/heads/main", "f" * 40),
+            ("refs/heads/main", "invalid"),
+            ("refs/heads/main", "0" * 40),
         ):
-            with self.subTest(ref=ref, anchor=anchor, head=candidate):
-                self.assertEqual(self.catchup(ref, anchor, candidate).returncode, 2)
+            with self.subTest(ref=ref, head=candidate):
+                self.assertEqual(self.catchup(ref, candidate).returncode, 2)
+        for args in ((), ("refs/heads/main",), ("refs/heads/main", self.base, head)):
+            self.assertEqual(self.audit("scan_main_catchup.sh", *args).returncode, 2)
 
-    def test_main_catchup_rejects_unrelated_anchor(self):
-        head = self.change("ordinary.txt")
-        self.git("checkout", "-q", "--orphan", "unrelated")
-        self.git("rm", "-q", "-rf", ".")
-        self.git("commit", "-q", "--allow-empty", "-m", "unrelated root")
-        unrelated = self.git("rev-parse", "HEAD").strip()
+    def test_parentless_same_tree_root_passes_without_bootstrap_ancestry(self):
+        old_tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        root = self.parentless()
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}").strip(), old_tree)
+        self.assertEqual(self.audit("check_commit_attribution.sh", "--root-inclusive", root).returncode, 0)
+        self.assertEqual(self.catchup("refs/heads/main", root).returncode, 0)
+        # The old object exists here but is not an ancestor; no anchor exclusion.
+        result = self.audit("scan_push.sh", self.base, root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Non-fast-forward history replacement detected", result.stdout)
+
+    def test_root_author_committer_and_message_are_scanned(self):
+        cases = (
+            ("root message\n\nMade-with: Cursor", {}),
+            ("root author", dict(GIT_AUTHOR_NAME="cursor[bot]",
+                                 GIT_AUTHOR_EMAIL="bot@example.invalid")),
+            ("root committer", dict(GIT_COMMITTER_NAME="cursor[bot]",
+                                    GIT_COMMITTER_EMAIL="bot@example.invalid")),
+        )
+        for message, identity in cases:
+            with self.subTest(message=message):
+                root = self.parentless(message, **identity)
+                for script, args in (
+                    ("check_commit_attribution.sh", ("--root-inclusive", root)),
+                    ("scan_main_catchup.sh", ("refs/heads/main", root)),
+                    ("scan_push.sh", ("0" * 40, root)),
+                    ("scan_push.sh", (self.base, root)),
+                ):
+                    result = self.audit(script, *args)
+                    self.assertEqual(result.returncode, 1, (script, result.stderr))
+                    self.assertIn(root, result.stdout)
+
+    def test_root_human_credits_and_technical_mentions_are_preserved(self):
+        root = self.parentless("Document Cursor settings\n\nCo-authored-by: Jane Developer <jane@example.com>")
+        self.assertEqual(self.catchup("refs/heads/main", root).returncode, 0)
+
+    def test_root_violation_survives_clean_descendant_and_replace_ref(self):
+        root = self.parentless("root\n\nMade-with: Cursor")
+        head = self.change("clean.txt")
+        self.assertEqual(self.checker("check_commit_attribution.sh", root, head), 0)
+        self.assertEqual(self.catchup("refs/heads/main", head).returncode, 1)
+        clean = self.git("commit-tree", self.git("rev-parse", "HEAD^{tree}").strip(),
+                         input="clean replacement\n").strip()
+        self.git("replace", root, clean)
+        self.assertEqual(self.catchup("refs/heads/main", head).returncode, 1)
+        self.assertEqual(self.audit("scan_push.sh", "0" * 40, head).returncode, 1)
+
+    def test_clean_root_descendant_violation_is_detected(self):
+        root = self.parentless()
+        self.git("commit", "-q", "--allow-empty", "-m", "later\n\nMade-with: Cursor")
+        head = self.git("rev-parse", "HEAD").strip()
+        for script, args in (
+            ("scan_main_catchup.sh", ("refs/heads/main", head)),
+            ("scan_push.sh", ("0" * 40, head)),
+            ("scan_push.sh", (root, head)),
+            ("scan_push.sh", (self.base, head)),
+        ):
+            self.assertEqual(self.audit(script, *args).returncode, 1, script)
+
+    def test_all_roots_and_merged_side_history_are_scanned(self):
+        bad = self.parentless("side root\n\nMade-with: Cursor")
+        tree = self.git("rev-parse", "HEAD^{tree}").strip()
+        merged = self.git("commit-tree", tree, "-p", self.base, "-p", bad,
+                          input="clean merge message\n").strip()
+        self.git("checkout", "-q", "--detach", merged)
+        for script, args in (
+            ("check_commit_attribution.sh", ("--root-inclusive", merged)),
+            ("scan_main_catchup.sh", ("refs/heads/main", merged)),
+            ("scan_push.sh", ("0" * 40, merged)),
+            ("scan_push.sh", (self.base, merged)),
+        ):
+            result = self.audit(script, *args)
+            self.assertEqual(result.returncode, 1, script)
+            self.assertIn(bad, result.stdout)
+
+    def test_fresh_clone_after_rewrite_needs_no_old_bootstrap_object(self):
+        root = self.parentless()
+        self.git("branch", "-f", "main", root)
         self.git("checkout", "-q", "main")
-        self.assertEqual(self.catchup("refs/heads/main", unrelated, head).returncode, 2)
+        fresh = Path(self.tmp.name) / "rewritten-clone"
+        self.git("clone", "-q", "--single-branch", "--branch", "main",
+                 self.repo.as_uri(), str(fresh), cwd=self.tmp.name)
+        self.assertNotEqual(subprocess.run(
+            ["git", "cat-file", "-e", self.base], cwd=fresh,
+            capture_output=True).returncode, 0)
+        self.assertEqual(self.catchup("refs/heads/main", root, cwd=fresh).returncode, 0)
+        result = self.audit("scan_push.sh", "0" * 40, root, cwd=fresh)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # A new branch with an actual descendant must also work in this clone.
+        self.git("-c", "user.name=Fixture Human", "-c", "user.email=human@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "new feature", cwd=fresh)
+        head = self.git("rev-parse", "HEAD", cwd=fresh).strip()
+        self.assertEqual(self.audit("scan_push.sh", "0" * 40, head, cwd=fresh).returncode, 0)
+
+    def test_fast_forward_push_only_scans_introduced_commits(self):
+        self.git("commit", "-q", "--allow-empty", "-m", "old violation\n\nMade-with: Cursor")
+        before = self.git("rev-parse", "HEAD").strip()
+        head = self.change("ordinary.txt")
+        result = self.audit("scan_push.sh", before, head)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Fast-forward push", result.stdout)
+        self.assertEqual(self.catchup("refs/heads/main", head).returncode, 1)
+        self.git("commit", "-q", "--allow-empty", "-m", "new violation\n\nMade-with: Cursor")
+        bad = self.git("rev-parse", "HEAD").strip()
+        self.assertEqual(self.audit("scan_push.sh", head, bad).returncode, 1)
+        clean_tip = self.change("later.txt")
+        self.assertEqual(self.audit("scan_push.sh", head, clean_tip).returncode, 1)
+
+    def test_rewind_is_detected_and_entire_remaining_history_is_audited(self):
+        root = self.parentless("root\n\nMade-with: Cursor")
+        before = self.change("ordinary.txt")
+        self.git("checkout", "-q", "--detach", root)
+        result = self.audit("scan_push.sh", before, root)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Non-fast-forward history replacement detected", result.stdout)
+        self.assertIn(root, result.stdout)
+
+    def test_push_fetches_missing_before_and_fails_if_unavailable(self):
+        head = self.change("ordinary.txt")
+        fresh = Path(self.tmp.name) / "push-clone"
+        self.git("clone", "-q", self.repo.as_uri(), str(fresh), cwd=self.tmp.name)
+        # Create a previous-event object only in origin, after cloning.
+        previous = self.git("commit-tree", self.git("rev-parse", "HEAD^{tree}").strip(),
+                            input="previous event root\n").strip()
+        self.assertNotEqual(subprocess.run(["git", "cat-file", "-e", previous],
+                                          cwd=fresh, capture_output=True).returncode, 0)
+        result = self.audit("scan_push.sh", previous, head, cwd=fresh)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Non-fast-forward history replacement detected", result.stdout)
+        self.assertEqual(self.audit("scan_push.sh", "f" * 40, head, cwd=fresh).returncode, 2)
+
+    def test_missing_parent_objects_fail_closed(self):
+        head = self.change("ordinary.txt")
+        (self.repo / ".git" / "objects" / self.base[:2] / self.base[2:]).unlink()
+        for script, args in (
+            ("check_commit_attribution.sh", ("--root-inclusive", head)),
+            ("scan_main_catchup.sh", ("refs/heads/main", head)),
+            ("scan_push.sh", ("0" * 40, head)),
+            ("scan_push.sh", (self.base, head)),
+        ):
+            self.assertEqual(self.audit(script, *args).returncode, 2, script)
+
+    def test_push_and_full_history_invalid_inputs_fail_closed(self):
+        head = self.change("ordinary.txt")
+        for args in ((), (self.base,), (self.base, head, self.base),
+                     ("bad", head), (self.base, "bad"), ("0" * 40, "0" * 40),
+                     (self.base, self.base), (self.base, "f" * 40)):
+            with self.subTest(args=args):
+                self.assertEqual(self.audit("scan_push.sh", *args).returncode, 2)
+        for candidate in ("bad", "f" * 40, "0" * 40, "--all"):
+            self.assertEqual(self.audit("check_commit_attribution.sh", "--root-inclusive", candidate).returncode, 2)
+
+    def test_branch_deletion_is_explicitly_not_an_audit(self):
+        result = self.audit("scan_push.sh", self.base, "0" * 40)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Deleted branch: no introduced commits to scan", result.stdout)
 
     def test_main_catchup_rejects_shallow_history(self):
         head = self.change("ordinary.txt")
         shallow = Path(self.tmp.name) / "shallow"
         self.git("clone", "-q", "--depth=1", self.repo.as_uri(), str(shallow),
                  cwd=self.tmp.name)
-        self.assertEqual(self.catchup("refs/heads/main", self.base, head, cwd=shallow).returncode, 2)
+        self.assertEqual(self.catchup("refs/heads/main", head, cwd=shallow).returncode, 2)
+        self.assertEqual(self.audit("check_commit_attribution.sh", "--root-inclusive", head, cwd=shallow).returncode, 2)
+        for before in (self.base, "0" * 40):
+            self.assertEqual(self.audit("scan_push.sh", before, head, cwd=shallow).returncode, 2)
 
 
 if __name__ == "__main__":

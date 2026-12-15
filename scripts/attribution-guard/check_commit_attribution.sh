@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Check Git author and committer metadata and explicit AI credits in every
-# commit in base..head. Exit 0 when clean, 1 for a detected violation and
+# commit in base..head, or every ancestor including roots with --root-inclusive.
+# Exit 0 when clean, 1 for a detected violation and
 # 2 for an invalid invocation or Git inspection failure.
 
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
-  echo "Usage: $0 <base-ref> <head-ref> | --message-file <path>" >&2
+  echo "Usage: $0 <base-ref> <head-ref> | --root-inclusive <head-ref> | --message-file <path>" >&2
   exit 2
 fi
 
 export GIT_NO_REPLACE_OBJECTS=1
 message_file=""
+root_inclusive=false
 if [[ "$1" == --message-file ]]; then
   message_file="$2"
   if [[ ! -f "$message_file" || ! -r "$message_file" ]]; then
@@ -20,16 +22,24 @@ if [[ "$1" == --message-file ]]; then
   fi
   scan_scope="candidate message"
 else
-  if ! base_sha="$(git rev-parse --verify --end-of-options "$1^{commit}" 2>/dev/null)" ||
-     ! head_sha="$(git rev-parse --verify --end-of-options "$2^{commit}" 2>/dev/null)"; then
-    echo "check_commit_attribution: base and head must resolve to commits." >&2
+  if ! head_sha="$(git rev-parse --verify --end-of-options "$2^{commit}" 2>/dev/null)"; then
+    echo "check_commit_attribution: head must resolve to a commit." >&2
     exit 2
+  fi
+  if [[ "$1" == --root-inclusive ]]; then
+    root_inclusive=true
+    scan_scope="full history through ${head_sha} (including roots)"
+  else
+    if ! base_sha="$(git rev-parse --verify --end-of-options "$1^{commit}" 2>/dev/null)"; then
+      echo "check_commit_attribution: base must resolve to a commit." >&2
+      exit 2
+    fi
+    scan_scope="${base_sha}..${head_sha}"
   fi
   if [[ "$(git rev-parse --is-shallow-repository)" != false ]]; then
     echo "check_commit_attribution: full commit history is required." >&2
     exit 2
   fi
-  scan_scope="${base_sha}..${head_sha}"
 fi
 
 # Only controlled categories and immutable SHAs are emitted, never raw credits.
@@ -755,6 +765,11 @@ normalize_wrapped_credit_field() {
 
 if [[ -n "$message_file" ]]; then
   commit_list=message-file
+elif [[ "$root_inclusive" == true ]]; then
+  if ! commit_list="$(git rev-list --reverse "$head_sha")"; then
+    echo "check_commit_attribution: cannot enumerate full history including roots." >&2
+    exit 2
+  fi
 elif ! commit_list="$(git rev-list --reverse "${base_sha}..${head_sha}")"; then
   echo "check_commit_attribution: cannot enumerate commits in the requested range." >&2
   exit 2

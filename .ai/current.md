@@ -7,10 +7,10 @@ Routing only; recheck live PR, refs, checks and owner authorization before writi
 | Repository | im-tnyx/Tnyx |
 | Active task | [Phase 0 foundation](tasks/active/phase-0-foundation.md) |
 | Existing PR | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), setup/attribution-guard → main |
-| Observed pre-finalization head | 9eae341074e3448c41743c47ef411d53e5b3cda8 (historical baseline; read back live HEAD) |
+| Observed correction baseline | 31243d938ee749e3f2d99250ac22795e9bca4a3b (pre-ROOT-01; read back live HEAD) |
 | Observed main | 3fc179c094b79512393da14af02b661e3d9f528c (verify live) |
-| Scope | Existing Phase 0 foundation plus owner-approved final integrity coverage, first-development startup, decision records, lifecycle, context growth and repository-only acceptance in PR #1 only; owner-approved repository rename reconciliation |
-| Next action | Verify rename-only publication against pre-rename HEAD `28bb809e2651724c6e67f9adad1242352f9aa429` and fresh exact-head fixtures/push/advisory; complete independent security review and repository-only Agent acceptance; obtain owner bootstrap decision and verify operational guard acceptance |
+| Scope | Existing PR #1 only: Owner-authorized P2 ROOT-01 root-inclusive scanning, push/catch-up migration, related workflow/fixtures/security documentation and task evidence; preserve unrelated governance and trusted App enforcement |
+| Next action | Verify ROOT-01 publication and fresh exact-HEAD regressions/hosted CI; obtain independent security, regression/architecture and repository-only reviews; present Owner bootstrap readiness and remaining App configuration gates; stop before merge |
 | Restrictions | No new PR/branch, merge, bypass, ruleset/settings change, application or deployment |
 | Project | No Project assignment verified; do not invent one |
 
