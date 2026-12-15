@@ -1,0 +1,66 @@
+name: Commit attribution fixture tests
+
+# Advisory/bootstrap CI; the dedicated App is the independently trusted gate.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    name: Commit attribution fixture tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact tested candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Run deterministic attribution fixtures
+        run: |
+          set -euo pipefail
+          for script in scripts/attribution-guard/*.sh .githooks/commit-msg; do bash -n "$script"; done
+          bash scripts/attribution-guard/check_commit_attribution_test.sh
+          python3 -I -B scripts/attribution-guard/check_guard_security_test.py
+      - name: Validate lightweight governance contract
+        run: |
+          set -euo pipefail
+          python3 -I -B scripts/governance/check.py --self-test
+          python3 -I -B scripts/governance/check.py
+      - name: Scan actual PR commit range (bootstrap evidence)
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/check_commit_attribution.sh "$BASE_SHA" "$HEAD_SHA"
+
+  candidate:
+    name: Attribution / squash message advisory
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Inspect PR title and body if reused as a squash message
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          ATTRIBUTION_CI_REPORT: '1'
+        run: |
+          set -euo pipefail
+          message="$(mktemp)"
+          trap 'rm -f "$message"' EXIT
+          printf '%s\n\n%s\n' "$TITLE" "$BODY" > "$message"
+          bash scripts/attribution-guard/check_commit_attribution.sh --message-file "$message"

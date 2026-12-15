@@ -1,0 +1,67 @@
+name: Commit attribution push audit
+
+# Detection, not a pre-receive hook or independent required App check.
+# Fast-forward push scans introduced commits; new/replaced history and catch-up include roots.
+on:
+  push:
+    branches: ['**']
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Attribution / push audit
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deleted branch notice
+        if: ${{ github.event.deleted }}
+        run: echo "Deleted branch; no commits introduced."
+      - name: Checkout actual pushed commit
+        if: ${{ !github.event.deleted }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.after }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Audit all introduced commits (including actual main squash)
+        if: ${{ !github.event.deleted }}
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.event.after }}
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/scan_push.sh "$BEFORE_SHA" "$AFTER_SHA"
+
+  catchup:
+    name: Attribution / main catch-up audit
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require main for catch-up
+        env:
+          EVENT_REF: ${{ github.ref }}
+        run: |
+          if [[ "$EVENT_REF" != refs/heads/main ]]; then
+            echo "Catch-up audit must be run on main." >&2
+            exit 2
+          fi
+      - name: Checkout exact main event SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Rescan all main history including roots
+        env:
+          EVENT_REF: ${{ github.ref }}
+          HEAD_SHA: ${{ github.sha }}
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/scan_main_catchup.sh "$EVENT_REF" "$HEAD_SHA"

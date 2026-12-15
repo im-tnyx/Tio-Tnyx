@@ -1,0 +1,107 @@
+name: Commit attribution guard
+
+# Only trusted base source executes; PR commits are fetched as Git data.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: commit-attribution-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Attribution / trusted validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      head_sha: ${{ steps.fetch_head.outputs.head_sha }}
+      freshness: ${{ steps.freshness.outcome }}
+      regression: ${{ steps.regression.outcome }}
+      attribution: ${{ steps.attribution.outcome }}
+      integrity: ${{ steps.integrity.outcome }}
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check out trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Run trusted-base regression tests
+        id: regression
+        run: |
+          set -euo pipefail
+          bash scripts/attribution-guard/check_commit_attribution_test.sh
+          python3 -I -B scripts/attribution-guard/check_guard_security_test.py
+      - name: Fetch exact PR head as data
+        id: fetch_head
+        if: ${{ !cancelled() && steps.regression.outcome != 'skipped' }}
+        run: bash scripts/attribution-guard/fetch_pr_head.sh "$PR_NUMBER" "$BASE_SHA" "$HEAD_SHA"
+      - name: Require current main and an up-to-date PR head
+        id: freshness
+        if: ${{ !cancelled() && steps.fetch_head.outcome == 'success' }}
+        run: bash scripts/attribution-guard/check_attribution_base_freshness.sh "$BASE_SHA" "$HEAD_SHA"
+      - name: Scan PR commits
+        id: attribution
+        if: ${{ !cancelled() && steps.freshness.outcome == 'success' }}
+        env:
+          ATTRIBUTION_CI_REPORT: '1'
+        run: bash scripts/attribution-guard/check_commit_attribution.sh "$BASE_SHA" "$HEAD_SHA"
+      - name: Check protected paths
+        id: integrity
+        if: ${{ !cancelled() && steps.freshness.outcome == 'success' }}
+        run: bash scripts/attribution-guard/check_guard_integrity.sh "$BASE_SHA" "$HEAD_SHA"
+
+  publish:
+    name: Attribution / trusted App publisher
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.outputs.freshness == 'success' && needs.validate.outputs.head_sha == github.event.pull_request.head.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: attribution-guard-trusted
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check out trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - name: Re-fetch and revalidate exact refs
+        run: |
+          set -euo pipefail
+          bash scripts/attribution-guard/fetch_pr_head.sh "$PR_NUMBER" "$BASE_SHA" "$HEAD_SHA"
+          bash scripts/attribution-guard/check_attribution_base_freshness.sh "$BASE_SHA" "$HEAD_SHA"
+      - name: Mint repository-scoped App token
+        id: app_token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.ATTRIBUTION_GUARD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ATTRIBUTION_GUARD_APP_PRIVATE_KEY }}
+          repositories: Tnyx
+          permission-checks: write
+      - name: Publish independent App results on exact head
+        env:
+          APP_SLUG: ${{ steps.app_token.outputs.app-slug }}
+          GH_TOKEN: ${{ github.token }}
+          CHECKS_TOKEN: ${{ steps.app_token.outputs.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          INTEGRITY: ${{ needs.validate.outputs.integrity }}
+          ATTRIBUTION: ${{ needs.validate.outputs.attribution }}
+          REGRESSION: ${{ needs.validate.outputs.regression }}
+        run: python3 -I -B scripts/attribution-guard/publish_guard_checks.py

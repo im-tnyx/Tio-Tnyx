@@ -1,0 +1,5 @@
+---
+description: Follow the canonical Tnyx governance and task context
+alwaysApply: true
+---
+Read AGENTS.md, .ai/current.md and the matching task brief before acting. Verify the live repository, scope and exact head. Follow the existing attribution rule; do not duplicate or weaken it. Continue the authorized existing PR, preserve other work, and request explicit owner confirmation before any new PR or delivery branch. Record actual validation and handoff evidence. Never bypass failed or missing required checks. Verify instruction loading in the actual client.
