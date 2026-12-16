@@ -8,7 +8,7 @@
 
 <p>
 <kbd>React Native</kbd> &nbsp; <kbd>Expo</kbd> &nbsp; <kbd>Android + iOS</kbd><br>
-<kbd>STAGE 1 · DOCUMENTATION</kbd> &nbsp; <kbd>APP · PLANNED</kbd>
+<kbd>STAGE 2 · DEVELOPMENT</kbd> &nbsp; <kbd>LOCAL CANDIDATE</kbd>
 </p>
 
 <p>
@@ -23,7 +23,7 @@
 ---
 
 > [!IMPORTANT]
-> **Current delivery — documentation only.** Product direction is approved; the app is not implemented. Installation, mobile preview, backup and production acceptance remain future gates. Owner reports the scoped Actions policy configured. Genuine App positive acceptance requires successful checks on the current PR head; consult [PR #2](https://github.com/im-tnyx/Tnyx/pull/2) for current evidence.
+> **Current delivery — development-only mobile foundation.** Stage 2 local implementation is Owner-authorized. The uncommitted candidate adds Expo Router and a minimal Home; workouts, authentication and persistence remain deferred. Commits, push and PR metadata require separate Owner authorization. Existing hosted checks certify their exact published revisions only. [Startup and validation](docs/development/mobile-preview.md) · [Current evidence and boundaries](.ai/tasks/active/phase-1-mobile-foundation.md).
 
 ## 01 / Built around your training
 
@@ -79,11 +79,11 @@ flowchart TB
 | **[Product](docs/product/workout-app.md)**<br>Scope & experience | Approved requirements, proposed MVP journeys and open product decisions |
 | **[Architecture](docs/architecture/mobile-foundation.md)**<br>Structure & decisions | Module map, technology evaluation, version evidence and ADRs |
 | **[Data ownership](docs/architecture/data-ownership-and-backup.md)**<br>Privacy & recovery | Profile isolation, local model, encryption and restore failure handling |
-| **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Proposed Codespaces → Expo Go workflow and device acceptance |
+| **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Codespaces → Expo Go startup, validation and pending device acceptance |
 | **[Current task](.ai/current.md)**<br>Authority & continuity | Authorized work, baseline, evidence and next bounded action |
 
 > [!NOTE]
-> **V3 architecture proposal.** Production onboarding requires an account; local workout development remains app-first and isolated. Private Supabase account metadata and optional avatar storage require explicit boundary acceptance. Workout/fitness records remain local with no automatic synchronization. [Review the decision](docs/architecture/mobile-foundation.md#v3-account-boundary).
+> **V3 Owner disposition.** The minimal mobile baseline and account-required production direction are accepted. Development preview is isolated. Supabase remains Auth-only; ADR-007 private account services and sensitive enrollment/binding/recovery decisions remain proposed or deferred. No cloud resources or workout implementation are included. [Review the decision](docs/architecture/mobile-foundation.md#v3-account-boundary).
 
 ## 04 / Delivery, with evidence
 
@@ -91,10 +91,10 @@ flowchart TB
 | :--- | :--- | :--- |
 | Security foundation | **DELIVERED** | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), same-tree signed root and [Phase 0 receipt](.ai/tasks/active/phase-0-foundation.md) |
 | Main CI, push and catch-up audits | **VERIFIED** | Historical runs linked in the Phase 0 receipt |
-| Stage 1 documentation | **IN REVIEW** | [Draft PR #2](https://github.com/im-tnyx/Tnyx/pull/2); original candidate has 560 hosted regressions PASS |
-| Genuine App positive acceptance | **VERIFY CURRENT HEAD** | Owner-configured policy; actual App `5032971` outcomes belong in [PR #2](https://github.com/im-tnyx/Tnyx/pull/2) |
-| Negative live enforcement tests | **UNAPPROVED** | Separate authorization and recovery constraints |
-| Mobile implementation / device preview | **PROPOSED** | Applicable security acceptance and separate Stage 2 approval |
+| Stage 1 / V3 documentation | **BOUNDED BASELINE ACCEPTED** | Owner accepts minimal Stage 2 direction; deferred decisions and documentation visual acceptance remain explicit |
+| Genuine App positive evidence | **STARTING HEAD PASS** | Both App `5032971` contexts succeed on `d9c4eb7`; local candidate has no hosted checks |
+| Full operational security acceptance | **DEFERRED FOR LIMITED DEVELOPMENT** | Owner risk disposition, not test PASS; negative publication and bypass remain prohibited |
+| Mobile foundation | **LOCAL CANDIDATE** | [Preview guide](docs/development/mobile-preview.md); publication and Owner physical-device acceptance pending |
 
 ---
 
@@ -130,4 +130,19 @@ Documentation uses GitHub-native headings, tables, callouts and meaningful Merma
 
 [Explore the fourteen-slice roadmap →](docs/product/workout-app.md#app-first-implementation-order) · [Review intended onboarding →](docs/product/workout-app.md#production-onboarding)
 
-Each slice needs bounded approval. Development-only preview is isolated from the account-required production experience. V3 is a working documentation proposal; published checks certify only their recorded revisions.
+Each slice needs bounded approval. Development-only preview is isolated from the account-required production experience. The Owner accepts the bounded Stage 2 baseline, not all V3 proposals; published checks certify only their recorded revisions.
+
+
+## 07 / Run the development preview
+
+Use Node 24 LTS (tested with 24.22.3) and pinned pnpm 10.34.10. From the repository root:
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm format:check
+corepack pnpm dev:tunnel
+```
+
+Scan the Expo Go QR on Android/iOS using a client compatible with SDK 58. No local native toolchain or cloud project is needed. The tunnel needs network access; [full startup instructions and acceptance limits](docs/development/mobile-preview.md) explain account matching, diagnostics and troubleshooting. This preview has no training data or account connection and does not establish approved production branding.

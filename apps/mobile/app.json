@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "TNYX Preview",
+    "slug": "tnyx-development-preview",
+    "version": "0.0.0",
+    "scheme": "tnyx-preview",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "ios": {
+      "bundleIdentifier": "dev.tnyx.preview",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.tnyx.preview"
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

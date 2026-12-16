@@ -2,11 +2,11 @@
 
 # Cloud mobile preview
 
-<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
+<kbd>STAGE 2</kbd> &nbsp; <kbd>DEVELOPMENT ONLY</kbd> &nbsp; <kbd>LOCAL CANDIDATE</kbd>
 
-**Purpose:** define the future Codespaces-to-phone workflow. **Status:** proposed Stage 2 procedure; no app/dependencies exist and these app commands have not been executed for TNYX.
+**Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** local implementation authorized; publication and Owner physical-device acceptance are separate gates.
 
-[Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
+[Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Task and validation receipt](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
 ## Contents
 
@@ -16,89 +16,108 @@
 - [Expo Go versus future builds](#expo-go-versus-future-builds)
 - [App-first preview boundary](#app-first-preview-boundary)
 
----
-
 <a id="prerequisites-after-implementation-approval"></a>
 
 ## 01 / Prerequisites after implementation approval
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
-flowchart TD
-    accTitle: Gated cloud development and delivery
-    accDescr: Documentation and genuine App positive evidence precede security acceptance and separate implementation approval. Preview verification does not authorize merge.
-    DOC[Approved Stage 1 documentation] --> CHECK[Exact-head tests and genuine App checks]
-    CHECK --> GATE{Applicable security acceptance and Owner Stage 2 approval?}
-    GATE -->|Not yet| HOLD[Keep implementation deferred]
-    GATE -->|Approved| BUILD[Implement minimal mobile foundation]
-    BUILD --> VALIDATE[Codespace install and bundle validation]
-    VALIDATE --> TUNNEL[Start Expo tunnel]
-    TUNNEL --> DEVICE[Owner Android and iOS preview]
-    DEVICE --> REVIEW[Record evidence and independent review]
-    REVIEW --> OWNER[Separate exact-revision merge decision]
+1. Use the existing `feat/mobile-foundation` branch. Preserve local work and verify the [active assignment](../../.ai/tasks/active/phase-1-mobile-foundation.md) before editing. No extra branch/PR or publication is authorized.
+2. Use Node 24 LTS; this candidate is validated with Node 24.22.3. Expo 58 supports Node `^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0`. Root `packageManager` pins pnpm 10.34.10. Use Corepack if available; `corepack pnpm --version` must report that version. If Corepack is unavailable, use `npx --yes pnpm@10.34.10` in place of `corepack pnpm`; no global installation is required.
+3. Install Expo Go compatible with **SDK 58** on the physical phone. Recheck the current [Expo Go compatibility guidance](https://docs.expo.dev/get-started/set-up-your-environment/) if the store client or SDK changes. Android and iOS compatibility is not inferred from a successful bundle.
+4. For iOS physical-device previews, follow [Expo account matching](https://github.com/expo/expo/blob/main/docs/pages/troubleshooting/expo-go-sign-in-required.mdx): Expo CLI and Expo Go may need the same Owner account. Use `corepack pnpm --filter @tnyx/mobile exec expo login` interactively if required; never put credentials in source, logs or chat. No EAS project is provisioned.
+5. `@expo/ngrok` is a pinned development dependency. Its platform binary is an optional package selected by pnpm. Do not accept CLI prompts to install a global helper or upgrade dependencies automatically.
 
-    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
-    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
-    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
-    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
-    class DOC,CHECK,BUILD,VALIDATE,TUNNEL,DEVICE,REVIEW local
-    class OWNER accent
-    class GATE,HOLD gate
-```
-
-1. Verify authorized branch/head and preserve existing workspace changes.
-2. Pin Node/pnpm compatible with the selected Expo SDK; use the lockfile.
-3. Install compatible Expo Go on the phone. Each build supports a specific SDK; recheck platform availability at implementation time.
-4. For physical iOS development-server preview, follow current account-matching guidance: Expo CLI and Expo Go signed into the same Owner account. Do not paste credentials into chat.
-5. Review/install the tunnel prerequisite (`@expo/ngrok`) through a reproducible development setup; no silent global install or credential exposure.
-
-References: [Expo Go compatibility](https://github.com/expo/expo/blob/main/docs/pages/develop/development-builds/faq.mdx), [iOS account matching](https://github.com/expo/expo/blob/main/docs/pages/troubleshooting/expo-go-sign-in-required.mdx), [CLI tunneling](https://github.com/expo/expo/blob/main/docs/pages/more/expo-cli.mdx).
-
----
+Official selection sources: [published Expo 58.1.3 package](https://www.npmjs.com/package/expo/v/58.1.3), its `bundledNativeModules.json`, [Router installation](https://docs.expo.dev/router/installation/), [monorepo guidance](https://docs.expo.dev/guides/monorepos/) and [Expo TypeScript template](https://www.npmjs.com/package/expo-template-blank-typescript/v/58.0.39). The exact manifest and lockfile own the installed dependency set. SDK 54+ supports isolated pnpm installations; there is no custom Metro resolver, hoisting override or Babel configuration.
 
 <a id="proposed-startup-and-validation"></a>
 
 ## 02 / Proposed startup and validation
 
-These workspace scripts must be implemented/tested in Stage 2 before being called supported TNYX commands:
+The legacy anchor is retained; these are the implemented candidate commands. Start at the repository root:
 
-```bash
-# Repository root, after approved app and lockfile exist
-pnpm install --frozen-lockfile
-pnpm lint
-pnpm typecheck
-pnpm format:check
-
-cd apps/mobile
-npx expo install --check
-# Use a reviewed, pinned Expo Doctor version in the final setup
-npx expo-doctor
-npx expo start --tunnel
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm format:check
+corepack pnpm check:expo
+corepack pnpm expo:doctor
 ```
 
-Record actual tool versions, tested SHA, results and tunnel startup. Inspect native peer dependencies and pnpm resolution. Verify Android/iOS JS exports separately; bundle checks do not build/test native binaries. Do not automatically install missing packages to hide compatibility failures.
+`lint` and `typecheck` use Turbo. Formatting checks only the new root workspace/configuration files and mobile application; historical evidence is not reformatted. Documentation links/whitespace and governance are checked separately.
+
+For a physical phone connecting to a Codespace:
+
+```sh
+corepack pnpm dev:tunnel
+```
+
+This runs `expo start --go --tunnel ngrok --port 8084` from `apps/mobile`. Wait for **Tunnel ready**, then scan the QR with Expo Go on Android or Camera on iOS. On the same reachable network you can instead use `corepack pnpm dev` for LAN Metro. Codespace port forwarding alone does not make an Expo LAN QR reachable from your phone. Port 8084 avoids Cloud system ports including reserved 8081; if occupied, identify its owner rather than killing unrelated services. Stop Metro with Ctrl+C after testing.
+
+SDK 58’s default signed Expo tunnel requires an Expo login; this script explicitly selects the supported ngrok tunnel and its pinned helper. The tunnel needs outbound access to Expo/ngrok services. A network-restricted Cloud machine may start Metro successfully while tunnel startup fails. Record those outcomes separately. Do not change network policy, provision infrastructure or claim a device connection to work around a failed tunnel. If an account sign-in is needed, the Owner completes it interactively.
 
 > [!WARNING]
-> A tunnel exposes an Internet-accessible development URL and needs connectivity on Codespace and phone. Treat its QR/link as development access, use no real workout data/secrets, stop it when finished, and do not claim offline cold-start acceptance. Codespaces, builds and provider storage may have usage costs; no new paid service is authorized here.
+> A tunnel exposes a public development server. Use synthetic development content only, keep credentials and real data out, and stop it when finished. The application itself has no account, workout storage, analytics or backend. Expo CLI and the tunnel are development tooling with their own network activity; do not infer production privacy or offline startup from this shell.
 
----
+To validate both native JavaScript bundles without native builds:
+
+```sh
+corepack pnpm --filter @tnyx/mobile exec expo export --platform android --platform ios --output-dir dist
+```
+
+This is local bundling, not publishing, deployment, native compilation or physical-device acceptance. The release render shows only an unavailable-development message via `__DEV__`; there is no release login bypass. Metro must still be checked with a development Android/iOS bundle request; a listening port alone is insufficient.
+
+### Troubleshooting
+
+- SDK mismatch: verify the phone's Expo Go SDK support before changing the pinned app dependencies.
+- Port busy: choose a free non-system port explicitly with `corepack pnpm --filter @tnyx/mobile exec expo start --go --tunnel ngrok --port PORT`.
+- Stale Metro cache: stop your own server and restart with `--clear`.
+- Tunnel error: preserve a redacted error and check connectivity/provider status. Metro startup, tunnel connection and device render remain separate evidence.
+- `expo-doctor` network failure: distinguish unavailable remote checks from local compatibility checks; do not mark diagnostics fully passed.
+
+
+### Selected exact versions
+
+| Package | Installed version |
+| --- | --- |
+| Node / pnpm | 24.22.3 / 10.34.10 |
+| `prettier` | `3.10.3` |
+| `turbo` | `2.11.15` |
+| `expo` | `58.1.3` |
+| `expo-router` | `58.1.0` |
+| `expo-constants` | `58.0.16` |
+| `expo-linking` | `58.0.17` |
+| `expo-status-bar` | `58.0.6` |
+| `react` | `19.3.0` |
+| `react-native` | `0.88.2` |
+| `react-native-safe-area-context` | `5.11.1` |
+| `react-native-screens` | `4.31.0` |
+| `react-dom` | `19.3.0` |
+| `react-native-gesture-handler` | `3.3.0` |
+| `react-native-reanimated` | `4.7.1` |
+| `react-native-worklets` | `0.13.0` |
+| `@expo/ngrok` | `4.1.3` |
+| `@types/react` | `19.3.4` |
+| `eslint` | `9.39.5` |
+| `eslint-config-expo` | `58.0.4` |
+| `expo-doctor` | `1.21.9` |
+| `typescript` | `6.0.3` |
+| `@react-native/metro-config` | `0.88.2` |
+
+React DOM, gesture-handler, Reanimated, Worklets and React Native Metro config satisfy current transitive Router/CLI peers under strict pnpm validation. They add no implemented features or web target. ESLint9 is required by the current React plugin peer range; its deprecation warning and transitive ngrok `uuid@3.4.0` warning are disclosed maintenance limitations.
 
 <a id="physical-device-acceptance"></a>
 
 ## 03 / Physical-device acceptance
 
-| Check | Required evidence |
+| Check | Required Owner evidence |
 | --- | --- |
-| Android QR opens | Owner device/OS/Expo Go version, exact SHA and result |
+| Android QR opens | Device/OS/Expo Go version, exact candidate identity and result |
 | iOS QR opens | Device/OS/Expo Go version, matching account/SDK and result |
-| Starter Home | TNYX renders without redbox; safe areas, text scaling and basic accessibility |
+| Starter Home | TNYX renders without redbox; safe areas, portrait/tablet layout, text scaling, screen-reader headings and contrast |
 | Development cycle | Reload/reconnect and tunnel interruption behavior |
-| Offline workout | Deferred until persisted workout functionality and appropriate installed build |
+| Offline workout | Deferred; no workout persistence exists |
 
-> [!TIP]
-> A Linux Codespace does not provide a local iOS simulator. A physical phone is an acceptance device, not a local development-computer dependency.
-
----
+Owner physical-device acceptance is **PENDING**. A Linux workspace has no local iOS simulator. Source-level accessibility decisions and Metro exports do not certify actual device layout, screen readers, native behavior or offline cold start.
 
 <a id="expo-go-versus-future-builds"></a>
 
@@ -106,19 +125,30 @@ Record actual tool versions, tested SHA, results and tunnel startup. Inspect nat
 
 | Capability | Acceptance route |
 | --- | --- |
-| Starter Home and supported Router/native modules | Expo Go |
-| Custom native modules, iCloud entitlements, SQLCipher | Later development build and approved configuration/dependencies |
-| Native OAuth callbacks | Validate chosen provider/runtime; do not assume Expo Go parity |
-| Production offline startup, app identity and packaging | Installed application build and device testing |
+| Starter Home and supported Router/native modules | SDK-compatible Expo Go on Owner device |
+| Custom native modules, iCloud entitlements, SQLCipher | Later approved development build/configuration |
+| Native OAuth callbacks | Later provider/runtime validation |
+| Production offline startup, identity and packaging | Separately approved installed application build and device testing |
 
-EAS is a future option, not an authorized resource/deployment. No Supabase project, OAuth client, Apple container, build project or production secret is needed to write these docs.
-
----
+No EAS project, Supabase resource, OAuth client, Apple container, build service or production secret is needed or authorized.
 
 <a id="app-first-preview-boundary"></a>
 
 ## 05 / App-first preview boundary
 
-Follow the canonical [implementation order](../product/workout-app.md#app-first-implementation-order). Slices 01–07 may develop a functional local workout experience with synthetic, isolated development profiles after bounded approval. They do not require a completed cloud account backend. Define local ownership and versioned migration contracts at the database slice.
+The Owner accepts only the bounded Stage 2 baseline from the [implementation order](../product/workout-app.md#app-first-implementation-order). Current Supabase authority remains **Auth-only**; ADR-007 private services and sensitive enrollment/binding/recovery decisions are proposed or deferred. SQLite is a future authoritative workout database, with no schema or database package in this foundation.
 
-Production requires the intended account onboarding and secure account binding. Development namespaces/configuration must not leak into release builds; no production skip-auth switch is accepted. Before release, prove the build excludes preview entry points and that another account cannot open local data. Auth, iCloud, provider credentials and SQLCipher need their own approved integration/native validation stages. No application or resource work is authorized by V3.
+The app uses a distinct development name, scheme and native identifiers (`TNYX Preview`, `tnyx-preview`, `dev.tnyx.preview`), a visible development label and a release-render guard. There is no production account entry point, preview-data adoption or skip-auth flag. No persistence exists. These boundaries do not establish a production release security model. The restrained Home styling is an original development direction, not accepted production branding.
+
+The Owner explicitly defers remaining live negative/source/freshness/credential-isolation tests for limited local development. Those tests have not passed; all security protections remain mandatory. No commits, push, PR metadata, negative publication, settings/credential changes, merge or deployment is authorized. Historical receipts are retained in the task brief. Documentation Mermaid SVG, viewport and light/dark acceptance remains pending.
+
+
+## 06 / Candidate validation receipt
+
+On the uncommitted candidate based on `d9c4eb7c2ba838a242ebcd1b938d882e55879858`: lint, strict TypeScript, formatting and all560 existing regressions passed. Local Metro on8084 returned full Android/iOS development bundles HTTP200, and local Hermes exports passed for both platforms. This is startup/bundling evidence, not actual device rendering.
+
+Online Expo compatibility failed through the proxy. Offline bundled-metadata compatibility reported dependencies up to date with an offline warning. Expo Doctor passed18/20; config-schema and React Native Directory checks failed on unavailable remote services. Full diagnostic acceptance remains pending. The default signed tunnel required login; the explicit ngrok fallback timed out. There is no usable tunnel or Owner device acceptance from this environment.
+
+Sandbox validation redirected Expo state to a writable scratch directory with `__UNSAFE_EXPO_HOME_DIRECTORY` and disabled CLI telemetry with `EXPO_NO_TELEMETRY=1`. Offline local startup additionally used `EXPO_OFFLINE=1`. Turbo passes these explicit environment variables through. These overrides are unnecessary in a normal Codespace with a writable user home. An optional React Native DevTools download fell back after a read-only cache warning; bundle responses succeeded.
+
+Root generated directories are excluded locally via `.git/info/exclude`; the existing tracked `.gitignore` is unchanged because it is outside authorized paths. On a fresh clone, keep generated `node_modules` and `.turbo` directories out of commits. No credentials or generated files belong in the candidate. Exact clean-install, candidate identity and independent review results belong in the [active brief](../../.ai/tasks/active/phase-1-mobile-foundation.md).

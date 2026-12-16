@@ -1,4 +1,101 @@
-# Phase 1 — Mobile foundation, Stage 1
+# Phase 1 — Stage 2 mobile foundation
+
+**Purpose:** deliver a minimal reproducible development-only Expo app. **Status:** Owner Acceptance — local candidate ready for publication review; no publication authorized.
+
+[Router](../../current.md) · [Preview instructions](../../../docs/development/mobile-preview.md) · [Product](../../../docs/product/workout-app.md) · [Architecture](../../../docs/architecture/mobile-foundation.md)
+
+## Assignment and authority
+
+| Field | Record |
+| --- | --- |
+| Task ID / assignment ID | `TNYX-MOBILE-01` / `MOBILE-02` |
+| Task phase | Owner Acceptance; local preparation/review complete, publication blocked pending separate Owner authority |
+| Planning agent / Current implementation agent / Coordinator | Codex `/root`, this session; sole implementation writer |
+| Previous implementation agent | Prior Codex `/root` sessions; Stage 1 contributions and receipts preserved below |
+| Last commit agent / Last commit SHA | V3 preparation agent per historical checkpoint; observed published HEAD `d9c4eb7c2ba838a242ebcd1b938d882e55879858`; no Stage 2 commit authorized |
+| Review agent | Codex `/root/engineering_review` and `/root/security_review`, independent non-implementers; source review PASS with limitations below |
+| Ownership state | Active in `/workspace/Tnyx`; clean fresh checkout before edits; one local worktree, no observed competing writer; other machines UNKNOWN |
+| Owner authority / scope | Owner Decision & Stage 2 Development Authorization in this session; local implementation, installs, validation and independent review only |
+| Existing PR / Issue / Project | Existing open Draft [PR #2](https://github.com/im-tnyx/Tnyx/pull/2), `feat/mobile-foundation`; no new branch/PR; Issue/Project N/A |
+| Observed base / head | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` / `d9c4eb7c2ba838a242ebcd1b938d882e55879858` |
+| Context / development / publication / security | Context and local development authorized; commits/push/PR metadata NOT authorized; scoped security deferral, controls mandatory |
+| Current / pending work | Local shell/validation/independent review complete; Owner publication review, remote diagnostics, usable tunnel and device acceptance pending |
+| Next action | Owner reviews the local candidate and limitations before deciding separate commit/publication authority |
+| Project sync | N/A |
+| Local workspace / competing writes | Empty unrelated `/workspace/Tio-Tnyx` preserved; fresh checkout from exact remote branch; no technical lock or global credential isolation claimed |
+
+## Requirement and expected outcome
+
+Starting revision contains documentation and governance only. Provide a strict TypeScript Expo Router Home, pnpm lockfile, minimal Turbo tasks, lint/format/typecheck and reproducible Codespaces-to-Expo-Go instructions. Startup, tunnel availability and Owner device acceptance are separate outcomes.
+
+## Approved scope and acceptance
+
+Allowed paths: `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `apps/mobile/**`, `.ai/current.md`, this brief, `README.md`, `docs/development/mobile-preview.md`. No other tracked file modification is authorized.
+
+No authentication, cloud account resources, workout schemas/features, Drizzle, SQLCipher, backups, subscriptions, nutrition or AI coaching. No empty packages or future dependencies. No protected edits, new branch/PR, main write, negative publication, history rewrite, force push, policies/Rulesets/credentials/workflows, merge, deployment or cloud resource provisioning. Signed commits, push and PR metadata need separate explicit Owner authority after candidate review.
+
+Definition of Ready: exact repository/base/head/PR, clean checkout, single local writer, contracts and Owner scope verified. Definition of Done for local preparation: frozen install, versions/Expo compatibility, lint/format/strict types, diagnostics, actual Metro startup, tunnel attempt where supported, all 560 regressions, links/whitespace/range integrity and independent engineering/security review with exact working-candidate identity. Report unavailable device/network/native evidence. Stop at `READY FOR OWNER STAGE 2 PUBLICATION REVIEW`.
+
+## Technical decisions
+
+Owner accepts V3 only as this minimal Stage 2 baseline: Expo/React Native Android/iOS, strict TypeScript, pnpm/minimal Turbo, Router, future local/offline-first SQLite workouts, account-required production, isolated development preview and future encrypted user-controlled backups. **Supabase remains Auth-only.** ADR-007 private services/profiles/entitlements/client snapshots/avatar storage remain proposed. OTP-first enrollment, sensitive account data, offline account binding, recovery keys, Drizzle, SQLCipher and native backups remain deferred. Product/architecture documents outside this write scope retain proposal text; this explicit disposition controls Stage 2.
+
+Owner defers live negative attribution/protected-path/wrong-or-missing-source/stale-base/complete credential-isolation acceptance for this limited local development stage. This is risk disposition, never PASS, bypass or full operational acceptance. Rules remain mandatory. Workflow transition permits safe isolated work and forbids publishing as though full acceptance occurred; no explicit prohibition of this bounded Owner disposition was found. Documentation SVG, desktop/mobile and light/dark visual acceptance remains pending.
+
+Official compatibility selection: registry metadata and published Expo 58.1.3 `bundledNativeModules.json`, Expo SDK 58 blank TypeScript template, official Router installation and monorepo guides. Exact SDK-compatible packages; TypeScript 6.0.3 from template, ESLint 9 because eslint-plugin-react excludes ESLint 10. Native-only target. Strict peer validation required React DOM, gesture-handler, Reanimated and Worklets through Router, plus React Native Metro config through Worklets/CLI; these are current framework peers, not future feature packages. No web target or react-native-web is installed. Default isolated pnpm layout; no custom Metro/Babel config needed. Root formatting scopes new application/configuration files rather than reformatting historical evidence. Port 8084 avoids Cloud system ports (including 8081). Development identity `dev.tnyx.preview`; release render is blocked by `__DEV__`, not an account bypass. No account, persistence or real user data.
+
+## Current checkpoint and agent contributions
+
+| Agent / session | Actual contribution | State | Evidence |
+| --- | --- | --- | --- |
+| Prior Codex / Owner | Stage 1, V3, signed published docs and historical security evidence | Preserved | Starting HEAD and historical receipts below |
+| Codex `/root`, this session | Preflight, Owner-decision reconstruction, minimal local implementation, tests/startup and receipt | Prepared and self-reviewed | Uncommitted working candidate on starting HEAD |
+| Codex `/root/engineering_review` | Read-only engineering review; no actionable findings | PASS, source/check scope only | Initial snapshot below; final receipt review in handoff |
+| Codex `/root/security_review` | Read-only security/governance review; no actionable findings | PASS, scoped local-development review only | Initial snapshot below; final receipt review in handoff |
+
+## Validation and review
+
+All six existing reachable commits (root through starting HEAD): GitHub signatures verified=true/reason=valid; root-inclusive attribution scan PASS. Both exact-head required checks succeeded from App5032971 in [run49595069898](https://github.com/im-tnyx/Tnyx/actions/runs/49595069898). These certify the published starting HEAD only. Active ruleset29462643 readback: strict required contexts bound to App5032971, signatures required, empty bypass list. Supplemental fixture/advisory/push audit succeeded on starting HEAD. No current local candidate hosted checks or signature exists.
+
+Local validation (uncommitted working files based on the starting HEAD):
+
+| Check | Result / evidence |
+| --- | --- |
+| Existing regressions | PASS: 519 attribution + 33 security + 8 governance = 560; original scripts unchanged |
+| Published range attribution/integrity | PASS: exact `4b0dd78..d9c4eb7`; this is existing history, not a Stage 2 commit scan |
+| Committed governance | PASS: 18 committed documents; working documents checked separately |
+| Working governance/links/anchors/scope/whitespace | PASS: 23 Markdown/MDC documents, supported Markdown/HTML relative links and anchors; regular-file/allowed-path checks; `git diff --check` |
+| Lint / strict TypeScript / formatting | PASS: `pnpm lint`, `pnpm typecheck`, `pnpm format:check` |
+| Expo compatibility | Online API failed (HTTP proxy Forbidden); `EXPO_OFFLINE=1 pnpm check:expo` PASS against bundled compatibility metadata with Expo's offline reliability warning |
+| Expo Doctor | 18/20 PASS; remote config-schema and React Native Directory checks UNAVAILABLE due network failure (`exp.host` DNS/proxy, metadata fetch). Overall command exit1; not a full diagnostic PASS |
+| Metro | PASS: `EXPO_OFFLINE=1 pnpm dev` via Turbo on8084; status200 `packager-status:running`; full non-lazy Android/iOS development bundles HTTP200 containing Home and development label |
+| Native JS exports | PASS: Android/iOS local Hermes exports, 1131/1137 modules; no native compilation or publication |
+| Tunnel | UNAVAILABLE: default signed tunnel requires Expo login; explicit supported `--tunnel ngrok` timed out. No ready tunnel or Owner connection claimed |
+| Device / visual acceptance | PENDING: Android/iOS Owner testing, safe areas/text scaling/screen readers; documentation Mermaid SVG/viewport/light-dark still pending |
+| Commit / publication / hosted candidate checks | NOT AUTHORIZED / N/A: no Stage 2 commit/signature or hosted candidate checks |
+
+Cloud validation uses Node24.22.3, pnpm10.34.10. Expo state is redirected with `__UNSAFE_EXPO_HOME_DIRECTORY=/workspace/work/expo` and telemetry disabled using `EXPO_NO_TELEMETRY=1`, passed through Turbo explicitly. These are process-local sandbox settings, not credentials or production flags. Expo's optional latest React Native DevTools download fell back after a read-only home-cache error; native bundle responses succeeded. No home-directory changes, credentials, security settings or external resources were created. Root generated `node_modules`/`.turbo` exclusions are local `.git/info/exclude` only; tracked root ignore policy is outside allowed scope.
+
+Clean frozen installation PASS: removed generated module trees from this checkout, used a fresh empty store, installed751 packages with `pnpm install --frozen-lockfile`; no resolution changes and lockfile SHA256 unchanged. Every direct installed version matches its exact manifest pin. Lint/format/strict types and offline compatibility rechecked after reinstall. Independent initial payload reviews PASS as recorded below; candidate identity is recorded in the external working manifest (not a commit SHA). No physical-device acceptance, production readiness or full security acceptance is claimed.
+
+
+### Independent review receipt
+
+Codex `/root/engineering_review` and `/root/security_review` are separate, non-implementing reviewers; neither changed files or hosted state. Both independently verified all16 changed-file hashes and initial aggregate SHA256 `4f59e63712c48283ba25f1085c0844a30a17f9712c6f09daf558aee616d3ae7b` against baseline `d9c4eb7c2ba838a242ebcd1b938d882e55879858`. Both returned PASS, no actionable findings. Engineering independently reran direct non-caching ESLint/types/format checks and inspected Expo compatibility plus saved native development bundles. Security verified scope/regular files, unchanged governance/Phase0/security evidence, preserved historical task body, credential-pattern source scan, pins/strict peers, Auth-only disposition and release-render guard. A later final receipt/router update is reviewed separately in the handoff; no self-referential commit identity is claimed.
+
+Review limits: source/local-check review only; no independent physical device, tunnel success, dependency vulnerability audit, native binary execution or complete operational security acceptance. Security reviewer did not independently repeat live GitHub readback. Doctor’s two network-dependent failures remain unavailable, not waived or passed. ESLint9 deprecation and transitive ngrok uuid maintenance warnings remain disclosed. Self-review confirmed the full16-file delta is in authorized paths; protected policies/workflows/guard source, main, Phase0 and historical evidence are unchanged.
+
+## Handoff
+
+Keep this same branch/PR; preserve policies, main and historical evidence. Owner reviews the local candidate before any separate commit/publication authority. Fresh exact-head pre-publication scans, signatures and genuine hosted checks remain later gates. Do not treat prior green results as candidate certification.
+
+---
+
+## Historical evidence — superseded preparation instructions
+
+The following snapshots preserve previous contributions and open security evidence. Their no-app/preparation/uncommitted-V3 statements describe earlier stages, not current authority. V3 is actually published at the starting HEAD; current acceptance and partial deferrals are recorded above. Do not repeat historical publication actions.
+
+# Historical Stage 1 preparation and receipts
 
 **Purpose:** own the documentation-first delivery and security evidence. **Status:** In Progress; application implementation and negative tests remain unapproved.
 
