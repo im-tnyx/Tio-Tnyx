@@ -1,6 +1,6 @@
 # TNYX visual design contract
 
-**Purpose:** own the mobile visual contract. **Status:** Stage 3 Owner-approved direction; local implementation pending publication and native acceptance. Numerical scales and geometry below are development candidates, not finalized production branding.
+**Purpose:** own the mobile visual contract. **Status:** Stage 3 Owner-approved direction; Core Theme implementation published at `3ac11f3`; native/device/visual acceptance pending. Numerical scales and geometry below are development candidates, not finalized production branding.
 
 [Repository](../../README.md) · [Parent ADR-011](../architecture/mobile-foundation.md#application-design-system) · [Technical contract](../../apps/mobile/src/theme/README.md) · [Preview and acceptance](../development/mobile-preview.md)
 
@@ -26,4 +26,19 @@ Buttons use visible labels and selected, disabled, pressed, loading and focus st
 
 Normal text and action text require4.5:1 contrast; large text3:1, meaningful control borders/focus3:1. Automated tests measure all semantic pairs on neutral surfaces in both modes, including every accent; transparent native compositing still needs device validation. Touch targets are at least48 logical units. Text scales without fixed text heights. ScreenScaffold owns safe areas and scrolling; no duplicated feature insets. No text inputs exist, so no keyboard-obscured control is introduced; future forms require keyboard avoidance tests.
 
-Before production acceptance: Android/iOS large text and screen readers; narrow/wide layouts; OS/System/explicit theme switches; focus visibility and selected-state announcements; native font glyphs/weights and fallback; reduced transparency and Glass availability; cold reopen, persistence failure and recovery. App branding/geometry, native glass/font correctness and physical-device acceptance remain pending. This document authorizes no account, workout, backup or production release behavior.
+Before production acceptance: Android/iOS large text and screen readers; narrow/wide layouts; OS/System/explicit theme switches; focus visibility and selected-state announcements; native font glyphs/weights and fallback; reduced transparency and Glass availability; cold reopen, persistence failure and recovery. Numerical geometry, native glass/font correctness and physical-device acceptance remain pending. This document authorizes no account, workout, backup or production release behavior.
+
+
+## Visual acceptance matrix
+
+All native/Owner results below remain UNVERIFIED. Use the [device QA matrix and evidence template](../development/mobile-preview.md#stage3-device-qa) for steps and records; this visual contract owns expected design outcomes, not a duplicate test log.
+
+| Dimension | Visual expectation |
+| --- | --- |
+| Modes / accents | Neutral core across System/Light/Dark and all accents; selected/focus cues remain visible |
+| Typography | System recovery stays readable; Inter/Nunito400/600 glyphs, hierarchy and large text verified per platform |
+| Materials | Solid always usable; supported Glass readable and compositing verified; Reduce Transparency forces Solid |
+| Controls / layout | Labels, selected/loading states, focus borders, touch targets and narrow/wide scrolling remain usable |
+| Motion | No custom animation today; future custom transitions require Reduce Motion acceptance |
+
+The [documentation authority contract](../../README.md#documentation-authority) separates this approved visual direction from runtime implementation, technical usage, delivery evidence and historical checkpoints.

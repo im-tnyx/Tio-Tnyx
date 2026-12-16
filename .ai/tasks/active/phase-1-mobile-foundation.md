@@ -1,3 +1,38 @@
+# DOC-03 — Documentation reconciliation
+
+**Status:** local candidate preparation; Stage 3 publication is complete. **Purpose:** reconcile current facts and documentation authority without application changes.
+
+| Field | Record |
+| --- | --- |
+| Task / assignment | TNYX-MOBILE-01 / DOC-03 |
+| Writer / coordinator | Codex `/root`, sole writer; prior contribution history preserved verbatim below |
+| Starting HEAD / parent | `3ac11f3949ca6d23652139904c9f54f8ea056a97` / `e591750f2137c976c7b21bde992c31360b0810ec` |
+| Delivery / main | Existing feat/mobile-foundation, open Draft PR2; main `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` unchanged |
+| Owner scope | Exactly current router, this brief, root README, mobile-preview, DESIGN and Theme README; six existing files only |
+| Ownership evidence | Clean matching local/remote HEAD/parent verified; no competing local edits; other machines UNKNOWN |
+| Review | Two independent non-implementing documentation/architecture and security reviewers; exact outcomes in handoff |
+| Authority / next gate | Local edits/checks/review only; new Owner publication approval needed before any commit, push or PR metadata change |
+
+## Published facts and evidence
+
+Stage3 Core Theme/shared UI/Appearance controls are implemented and published, including device-local versioned appearance preferences, fonts/material fallbacks and fail-closed release root. No workout/account/health/nutrition persistence is implemented. [Stage3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) is the publication authority for delivery evidence, not production readiness. Verified via live GitHub/source readback: signed HEAD verified:true/reason:valid;18-file Stage3 payload digest `3774e9c5c457271a8c34f664b64c2902c114b2215f2a248c786b8d61d7216edd`;560 hosted regressions PASS run49730626933/job153195625131; required App5032971 checks153196074174/153196078081 SUCCESS. Nine focused Theme tests remain local Stage3 evidence, not hosted Theme CI or new DOC-03 app evidence.
+
+## DOC-03 validation and handoff
+
+Definition of Ready: expected clean checkout, live identity/refs, governance and actual Theme/UI source read. Definition of Done for local review: exact six-file scope, accurate API examples, consistent current/historical states and authority, supported links/anchors, available Markdown rendering, whitespace, all560 existing regressions and independent reviews. Do not rerun native app testing as if required for a documentation-only change. No source, package, lockfile, protected policy, workflow or GitHub publication state may change. Next action is Owner publication review after exact local candidate validation.
+
+Numerical geometry, native Font/Glass/persistence/accessibility and Owner device/visual acceptance remain pending. Stage3 Doctor18/20 with2 unavailable remote checks, offline warnings, earlier ngrok timeout and full operational security/negative enforcement gates remain open. Documentation cannot approve new Supabase private services, workouts/schemas/backups/AI/nutrition or production release. Source-of-truth and conflict resolution follow the [authority contract](../../../README.md#documentation-authority).
+
+## DOC-03 local validation receipt
+
+Fresh519 attribution +33 security +8 governance regressions PASS; committed-governance baseline and working-doc supported links/anchors/whitespace PASS across25 documents. Quick Start TSX typechecked against actual published API types through virtual compiler input: no example route/source file created. Current six-file inventory and all other tracked bytes are validated independently; no package, lockfile, protected file or runtime source changed.
+
+Available Chromium/Marked/bundled Mermaid local preview rendered the six modified documents in desktop/mobile Light/Dark profiles. This checks documentation layout/parsing, not native app behavior or GitHub-renderer fidelity. Initial independent reviews identified two LOW persistence/Stage2-only wording issues, corrected within scope. Final exact-candidate reviews and digest belong in handoff; no new hosted/native results are claimed. Earlier Stage3 local9 tests and hosted560/App evidence remain identified by their original published revision.
+
+## Historical Stage 3 preparation and earlier checkpoints
+
+Everything below is preserved verbatim as earlier preparation/history. Its “local candidate”, “publication unauthorized” and pending-review instructions were superseded by the signed Stage3 receipt above; they do not describe live Stage3 delivery or grant DOC-03 publication authority. Historical test/review evidence retains its original scope and revision.
+
 # Stage 3 — Core Theme local implementation
 
 **Status:** Owner publication-review preparation; local implementation only. Owner Stage 3 request in this session authorizes bounded core appearance implementation, needed dependencies, canonical documents and tests. No commit/push/PR metadata/merge/deployment is authorized.

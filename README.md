@@ -8,7 +8,7 @@
 
 <p>
 <kbd>React Native</kbd> &nbsp; <kbd>Expo</kbd> &nbsp; <kbd>Android + iOS</kbd><br>
-<kbd>STAGE 2 · DEVELOPMENT</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
+<kbd>STAGE 3 · DEVELOPMENT</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
 </p>
 
 <p>
@@ -23,7 +23,7 @@
 ---
 
 > [!IMPORTANT]
-> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript and pnpm/Turbo are implemented. Workouts, authentication, persistence and backups remain deferred. The [signed Stage 2 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496) records startup, hosted checks and unresolved tunnel/device acceptance. This refinement changes documentation only; proposed architecture does not imply shipped features.
+> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript, pnpm/Turbo and the Core Theme/shared UI/Appearance controls are implemented and published. Appearance preferences persist device-locally; workout/account data does not. Workouts, authentication, workout/account persistence and backups remain deferred. The [signed Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records startup, hosted checks and unresolved tunnel/device acceptance. DOC-03 is documentation-only reconciliation; future architecture does not imply shipped features.
 
 ## 01 / Built around your training
 
@@ -81,6 +81,9 @@ flowchart TB
 | **[Product](docs/product/workout-app.md)**<br>Scope & experience | Approved requirements, proposed MVP journeys and open product decisions |
 | **[Architecture](docs/architecture/mobile-foundation.md)**<br>Structure & decisions | [Feature boundaries](docs/architecture/mobile-foundation.md#feature-architecture), [Design System contracts](docs/architecture/mobile-foundation.md#application-design-system), technology and ADRs |
 | **[Data ownership](docs/architecture/data-ownership-and-backup.md)**<br>Privacy & recovery | Profile isolation, local model, encryption and restore failure handling |
+| **[Visual Design Contract](docs/design/DESIGN.md)** | Approved monochrome direction, development geometry and visual acceptance |
+| **[Technical Theme Contract](apps/mobile/src/theme/README.md)** | Existing APIs, token ownership, preferences and fallbacks |
+| **[ADR-011](docs/architecture/mobile-foundation.md#application-design-system)** | Accepted Core Theme direction versus deferred future capabilities |
 | **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Codespaces → Expo Go startup, validation and pending device acceptance |
 | **[Current task](.ai/current.md)**<br>Authority & continuity | Authorized work, baseline, evidence and next bounded action |
 
@@ -94,9 +97,9 @@ flowchart TB
 | Security foundation | **DELIVERED** | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), same-tree signed root and [Phase 0 receipt](.ai/tasks/active/phase-0-foundation.md) |
 | Main CI, push and catch-up audits | **VERIFIED** | Historical runs linked in the Phase 0 receipt |
 | Stage 1 / V3 documentation | **BOUNDED BASELINE ACCEPTED** | Owner accepts minimal Stage 2 direction; deferred decisions and documentation visual acceptance remain explicit |
-| Genuine App positive evidence | **PUBLISHED STAGE 2 PASS** | Both App `5032971` contexts and 560 hosted regressions pass on `31ccc7f`; new documentation needs fresh checks |
+| Genuine App positive evidence | **PUBLISHED STAGE 3 PASS** | Both App `5032971` contexts and560 hosted regressions pass on `3ac11f3`;9 Theme tests are local evidence; DOC-03 edits need separate validation |
 | Full operational security acceptance | **DEFERRED FOR LIMITED DEVELOPMENT** | Owner risk disposition, not test PASS; negative publication and bypass remain prohibited |
-| Mobile foundation | **PUBLISHED DEVELOPMENT SHELL** | [Signed receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496); usable tunnel and Owner physical-device acceptance pending |
+| Mobile foundation | **PUBLISHED DEVELOPMENT SHELL** | [Stage3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114); usable tunnel and Owner physical-device acceptance pending |
 
 ---
 
@@ -132,7 +135,7 @@ Documentation uses GitHub-native headings, tables, callouts and meaningful Merma
 
 [Explore the fourteen-slice roadmap →](docs/product/workout-app.md#app-first-implementation-order) · [Review intended onboarding →](docs/product/workout-app.md#production-onboarding)
 
-Each slice needs bounded approval. Development-only preview is isolated from the account-required production experience. The Owner accepts the bounded Stage 2 baseline, not all V3 proposals; published checks certify only their recorded revisions.
+Each slice needs bounded approval. Development-only preview is isolated from the account-required production experience. The Owner accepts the bounded Stage 2 foundation and Stage 3 Core Theme direction, not all V3 proposals; published checks certify only their recorded revisions.
 
 
 ## 07 / Run the development preview
@@ -175,9 +178,25 @@ Main-document anatomy: identity → title → purpose/scope/status → related n
 | Data ownership | Identity/data boundaries, threats and recovery |
 | Development | Reproduction, future testing strategy and device evidence |
 
-The target information architecture is an evolution plan, not a file checklist. Keep feature/Design System ADRs in the existing architecture page, threats in data ownership, and testing in the preview guide. Dedicated `docs/design/`, feature/testing pages, standards pages and an ADR directory need demonstrated size/ownership benefit and explicit path approval. No empty catalogs, mirrored specifications or copied third-party template are needed.
+The target information architecture is an evolution plan, not a file checklist. Keep feature/Design System ADRs in the existing architecture page, threats in data ownership, and testing in the preview guide. The existing `docs/design/DESIGN.md` is the canonical visual contract. Further design pages, dedicated feature/testing/standards pages and an ADR directory need demonstrated size/ownership benefit and explicit path approval. No empty catalogs, mirrored specifications or copied third-party template are needed.
 
 
 ## 09 / Core appearance foundation
 
-Stage 3 local candidate: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Publication and native visual acceptance are pending. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.
+Stage 3 implemented and published: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Native/device/visual acceptance remains pending; publication is recorded in the Stage3 receipt. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.
+
+
+<a id="documentation-authority"></a>
+
+## 10 / Documentation authority
+
+| Question | Authoritative owner |
+| --- | --- |
+| What is implemented? | Runtime TypeScript/configuration, installed dependency pins and verified runtime evidence |
+| What direction/rules are approved? | Canonical docs/ product, visual design, architecture and acceptance requirements |
+| What architecture was accepted? | ADR-011 records accepted Core Theme direction and separates future proposals; it is not a second usage manual |
+| How should a feature use Theme/UI? | Theme README owns public API usage, token ownership, preferences, fallback behavior and shared UI integration |
+| What was delivered/tested, and what is blocked? | Current task checkpoints and exact-head GitHub receipts/checks |
+| What happened earlier? | Historical preparation/audit records, retaining their original revision and limits |
+
+When statements conflict, identify the question and conflicting text, consult its authoritative owner/source and reconcile the stale current document or label it historical. Never silently combine incompatible statuses. Publication is not production readiness; successful App checks do not close all operational security gates. Appearance preference persistence exists; workout, account, health and nutrition persistence do not. Approved monochrome direction, implemented code, proposed numerical geometry, deferred features and UNVERIFIED native/device acceptance remain distinct. No new file or competing specification is created by this contract.

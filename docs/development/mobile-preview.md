@@ -2,9 +2,9 @@
 
 # Cloud mobile preview
 
-<kbd>STAGE 2</kbd> &nbsp; <kbd>DEVELOPMENT ONLY</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
+<kbd>STAGE 3</kbd> &nbsp; <kbd>DEVELOPMENT ONLY</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
 
-**Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** Stage 2 shell published with [exact-head evidence](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496); Owner physical-device acceptance remains pending. This refinement changes documentation only.
+**Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** Stage 3 Core Theme/shared UI and development Appearance controls published with [exact-head evidence](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114); Owner physical-device acceptance remains pending. This refinement changes documentation only.
 
 [Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Task and validation receipt](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -57,7 +57,7 @@ This runs `expo start --go --tunnel ngrok --port 8084` from `apps/mobile`. Wait 
 SDK 58’s default signed Expo tunnel requires an Expo login; this script explicitly selects the supported ngrok tunnel and its pinned helper. The tunnel needs outbound access to Expo/ngrok services. A network-restricted Cloud machine may start Metro successfully while tunnel startup fails. Record those outcomes separately. Do not change network policy, provision infrastructure or claim a device connection to work around a failed tunnel. If an account sign-in is needed, the Owner completes it interactively.
 
 > [!WARNING]
-> A tunnel exposes a public development server. Use synthetic development content only, keep credentials and real data out, and stop it when finished. The application itself has no account, workout storage, analytics or backend. Expo CLI and the tunnel are development tooling with their own network activity; do not infer production privacy or offline startup from this shell.
+> A tunnel exposes a public development server. Use synthetic development content only, keep credentials and real data out, and stop it when finished. The application persists only device-local appearance preferences; it has no account, workout storage, analytics or backend. Expo CLI and the tunnel are development tooling with their own network activity; do not infer production privacy or offline startup from this shell.
 
 To validate both native JavaScript bundles without native builds:
 
@@ -137,14 +137,14 @@ No EAS project, Supabase resource, OAuth client, Apple container, build service 
 
 ## 05 / App-first preview boundary
 
-The Owner accepts only the bounded Stage 2 baseline from the [implementation order](../product/workout-app.md#app-first-implementation-order). Current Supabase authority remains **Auth-only**; ADR-007 private services and sensitive enrollment/binding/recovery decisions are proposed or deferred. SQLite is a future authoritative workout database, with no schema or database package in this foundation.
+The Owner accepts the bounded Stage 2 foundation and Stage 3 Core Theme direction from the [implementation order](../product/workout-app.md#app-first-implementation-order). Current Supabase authority remains **Auth-only**; ADR-007 private services and sensitive enrollment/binding/recovery decisions are proposed or deferred. SQLite is a future authoritative workout database, with no schema or database package in this foundation.
 
-The app uses a distinct development name, scheme and native identifiers (`TNYX Preview`, `tnyx-preview`, `dev.tnyx.preview`), a visible development label and a release-render guard. There is no production account entry point, preview-data adoption or skip-auth flag. No persistence exists. These boundaries do not establish a production release security model. The restrained Home styling is an original development direction, not accepted production branding.
+The app uses a distinct development name, scheme and native identifiers (`TNYX Preview`, `tnyx-preview`, `dev.tnyx.preview`), a visible development label and a release-render guard. There is no production account entry point, preview-data adoption or skip-auth flag. Device-local appearance preference persistence exists; workout/account/health/nutrition data persistence does not. These boundaries do not establish a production release security model. The restrained Home styling is an original development direction, not accepted production branding.
 
 The Owner explicitly defers remaining live negative/source/freshness/credential-isolation tests for limited local development. Those tests have not passed; all security protections remain mandatory. Scoped signed publication was authorized; negative publication, settings/credential changes, merge and deployment remain unauthorized. Historical receipts are retained in the task brief. Documentation Mermaid SVG, viewport and light/dark acceptance remains pending.
 
 
-## 06 / Candidate validation receipt
+## 06 / Historical Stage 2 validation receipt
 
 Historical Stage 2 preparation and subsequent signed publication at `31ccc7f4bb4a961195d0646b333d1b9dd1246f95` (not a new test run for this documentation refinement): lint, strict TypeScript, formatting and all560 existing regressions passed. Local Metro on8084 returned full Android/iOS development bundles HTTP200, and local Hermes exports passed for both platforms. This is startup/bundling evidence, not actual device rendering.
 
@@ -159,7 +159,7 @@ Root generated directories are excluded locally via `.git/info/exclude`; the exi
 
 ## 07 / Testing strategy
 
-**Proposed future enforcement, not implemented tests/CI.** Existing root scripts cover the current shell only. Stage 2's hosted560-test suite checks repository governance/security; it does not certify workout behavior or mobile accessibility. This refinement adds no application tests, guards or workflows.
+**Proposed future enforcement, not implemented tests/CI.** Existing root scripts cover the current shell only. The hosted560-test repository suite, most recently recorded in the Stage3 receipt, checks governance/security; it does not certify workout behavior or mobile accessibility. This refinement adds no application tests, guards or workflows.
 
 | Contract | Owning future check | Acceptance boundary |
 | --- | --- | --- |
@@ -202,6 +202,34 @@ flowchart TD
 
 ## 08 / Stage 3 appearance acceptance
 
-Current local candidate adds theme/accent/font/surface controls to the existing development-only Home. Run `pnpm --filter @tnyx/mobile test` for focused JavaScript/component tests, then existing lint/types/format/Expo checks. No Stage 3 commit or publication is authorized.
+Published Stage3 adds theme/accent/font/surface controls to the existing development-only Home. Run `pnpm --filter @tnyx/mobile test` for focused JavaScript/component tests, then existing lint/types/format/Expo checks. Stage3 signed publication is complete; DOC-03 edits have no commit/push/PR-update authority.
 
 On Android and iOS verify all mode/accent/font/surface choices, cold reopen, large text, screen readers, focus, reduced transparency, custom-font timeout/retry and Solid fallback. Glass must be labeled available only when native capability checks succeed. System Font recovery and Reset to Monochrome stay accessible. JavaScript/mock tests and exports cannot certify native fonts/glass. Existing Doctor network errors, ngrok timeout and Project7 permission limitation remain unresolved unless freshly verified.
+
+
+<a id="stage3-device-qa"></a>
+
+## 09 / Stage 3 device QA matrix
+
+No physical-device acceptance is established. Every row must be executed separately on Android and iOS; current native results are UNVERIFIED, not inferred from source, mocks or bundles. Use the supported startup commands above. Glass capability is platform-dependent; unsupported Glass resolves Solid rather than counting as native Glass acceptance.
+
+| Test / steps | Expected result |
+| --- | --- |
+| Start via compatible Expo Go/development build | Development Home/Appearance opens without redbox; release guard remains outside this preview |
+| Select System, Light, Dark; change OS appearance in each | System follows OS; explicit modes remain selected; StatusBar/text stay readable |
+| Select Neutral, Green, Blue, Violet, Teal, Red | Selected controls/focus/actions change; canvas, neutral surfaces and primary text remain neutral |
+| Select System, Inter, Nunito; inspect body/title/label and representative glyphs | System uses platform default; custom400/600 weights/glyphs are correct and readable; no asset-load-only acceptance |
+| Select Solid, then Glass on supported/unsupported devices | Solid usable everywhere; Liquid Glass label only with capability support, native compositing/contrast/performance inspected |
+| Toggle iOS Reduce Transparency | Glass falls back to Solid; selected preference preserved; unknown capability fails closed |
+| Change all preferences; terminate/reopen app | Device-local choices restore; resolved System/material remain derived from OS/capability |
+| Reproduce storage rejection/delay only in a safe controlled test harness | In-memory choice stays active, visible error/delay; retry serialized, no false success; permanently hung write may need restart |
+| Reproduce font load rejection/timeout safely in a controlled harness; retry/use System | System remains readable; retry works and stale results do not replace newer choice; no corrupting real assets |
+| Reset to Monochrome; cold reopen | System mode, neutral accent, System Font and Solid persist after successful save |
+| Increase OS text size; inspect narrow/wide layout and scroll | Labels/actions readable, reachable and not clipped; no duplicated safe insets |
+| Use TalkBack/VoiceOver and available keyboard/focus navigation | Labels, selected/disabled/loading states announced; focus borders visible on filled and unfilled controls |
+| Interrupt network/reconnect and restart Metro | Record connection/recovery behavior separately from offline app reliability; bundled fonts do not imply offline cold-start acceptance |
+| Test future custom motion with Reduce Motion | No custom transition currently exists; add acceptance when one is introduced, not a fabricated current motion result |
+
+For **each** platform/test record: device model; OS version; Expo Go or development-build version; exact Git commit; test steps; expected result; actual result; PASS / FAIL / BLOCKED / UNVERIFIED; screenshot/video evidence reference where appropriate. Missing device/session evidence stays UNVERIFIED. Unsafe/unavailable fault injection is BLOCKED with its reason, not simulated device PASS. Do not edit production storage or damage fonts to manufacture failures.
+
+Stage3 [publication receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records Doctor18/20 local checks, two unavailable remote schema/Directory checks, offline compatibility and manifest warnings, successful Metro HTTP200/bundles and Hermes exports. Earlier ngrok timeout remains unresolved. These are historical exact-Stage3 evidence, not fresh DOC-03 native tests; exports/HTTP200 do not prove font, Glass, persistence or accessibility behavior. Nine Theme tests were local mocked-native/JavaScript evidence, not hosted Theme CI. Full operational security acceptance remains pending.
