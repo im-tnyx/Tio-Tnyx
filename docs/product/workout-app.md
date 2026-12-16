@@ -2,9 +2,9 @@
 
 # TNYX product requirements
 
-<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
+<kbd>PRODUCT DIRECTION</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE FEATURES DEFERRED</kbd>
 
-**Purpose:** define the workout product boundary and acceptance model. **Status:** approved direction; detailed MVP behavior is proposed. **Delivery:** Phase 1 Stage 1 is documentation only.
+**Purpose:** define the workout product boundary and acceptance model. **Status:** approved direction; detailed MVP behavior is proposed. **Delivery:** Stage 2 development Home is implemented; workout/account/backup functionality remains deferred. This refinement is documentation only.
 
 [Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Data ownership](../architecture/data-ownership-and-backup.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -18,11 +18,12 @@
 - [Open product decisions](#open-product-decisions)
 - [Production onboarding](#production-onboarding)
 - [App-first implementation order](#app-first-implementation-order)
+- [Product acceptance ownership](#08--product-acceptance-ownership)
 
 <a id="v3-decision-boundary"></a>
 
 > [!IMPORTANT]
-> **V3 direction and approval boundary.** The Owner requests account-required production onboarding, TypeScript and authoritative local SQLite. These refine earlier product proposals. Supabase private profiles, entitlements, client context and avatar storage are **proposed boundary expansion**, awaiting separate Owner acceptance. The existing accepted Supabase boundary remains Auth-only until that decision. All implementation remains deferred.
+> **V3 direction and approval boundary.** The Owner requests account-required production onboarding, TypeScript and authoritative local SQLite. These refine earlier product proposals. Supabase private profiles, entitlements, client context and avatar storage are **proposed boundary expansion**, awaiting separate Owner acceptance. The existing accepted Supabase boundary remains Auth-only until that decision. Only the minimal Stage 2 shell is implemented. SQLite persistence, production Auth and all private account resources remain deferred.
 
 ---
 
@@ -112,8 +113,8 @@ Production OS-backup behavior, encryption, consent and deletion belong to [data 
 
 | Stage | Outcome | Gate |
 | --- | --- | --- |
-| 1 — current | Docs and clean PR-based App positive evidence | Authorized; no app coding/install |
-| 2 — proposed | pnpm/Turbo, Router, strict TS, starter Home and preview | Applicable Phase 0 acceptance/disposition and explicit implementation approval |
+| 1 — historical | Docs and clean PR-based App positive evidence | Authorized; no app coding/install |
+| 2 — implemented development shell | pnpm/Turbo, Router, strict TS and starter Home | Signed publication verified; usable tunnel and Owner device acceptance pending |
 | Later: workout slice | SQLite-backed recording/resume/history | Separate product/persistence approval |
 | Later: identity | Auth, profile isolation and session management | Account lifecycle, offline unlock and secure binding decisions |
 | Later: recovery | Encrypted backups and provider-specific builds | Key lifecycle, migration/corruption/device tests |
@@ -240,3 +241,18 @@ flowchart TD
 ```
 
 Define opaque local owner IDs and versioned migration contracts in slice 03. Development-only profiles use synthetic data in an isolated build/storage namespace. Never ship a production skip-login flag; validate release configuration and fail closed. Production onboarding fitness inputs remain required even though earlier development slices can be tested without accounts.
+
+
+## 08 / Product acceptance ownership
+
+Next proposed implementation is Design System and navigation after Owner approval of ADR-011 and visual decisions. Persistence follows as a separate slice with ownership/migrations; it is not implicit in this refinement. Screen order is an intended experience, while OTP-first enrollment, required sensitive fields and private account storage remain feasibility/privacy decisions. No proposal overrides Auth-only authority.
+
+| Product state | Required future evidence |
+| --- | --- |
+| Empty training history | Honest empty state and meaningful next action, no fabricated workouts |
+| Invalid or interrupted recording | Validation feedback, last durable state and retry; no duplicate completion |
+| Offline reopen | Same-owner access under the separately accepted unlock policy; no privilege inferred from cached screen state |
+| Account switch / restore | Correct owner isolation, explicit confirmation and safe rollback |
+| Appearance / access | Light/Dark/System, screen reader, large text, reduced motion and small-screen review on Android/iOS |
+
+Detailed test ownership belongs to the [testing strategy](../development/mobile-preview.md#testing-strategy), feature responsibilities to [ADR-010](../architecture/mobile-foundation.md#feature-architecture), and failure/security boundaries to [data ownership](../architecture/data-ownership-and-backup.md#application-threat-model).

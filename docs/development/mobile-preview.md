@@ -2,9 +2,9 @@
 
 # Cloud mobile preview
 
-<kbd>STAGE 2</kbd> &nbsp; <kbd>DEVELOPMENT ONLY</kbd> &nbsp; <kbd>LOCAL CANDIDATE</kbd>
+<kbd>STAGE 2</kbd> &nbsp; <kbd>DEVELOPMENT ONLY</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
 
-**Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** local implementation authorized; publication and Owner physical-device acceptance are separate gates.
+**Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** Stage 2 shell published with [exact-head evidence](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496); Owner physical-device acceptance remains pending. This refinement changes documentation only.
 
 [Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Task and validation receipt](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -15,12 +15,13 @@
 - [Physical-device acceptance](#physical-device-acceptance)
 - [Expo Go versus future builds](#expo-go-versus-future-builds)
 - [App-first preview boundary](#app-first-preview-boundary)
+- [Testing strategy](#testing-strategy)
 
 <a id="prerequisites-after-implementation-approval"></a>
 
 ## 01 / Prerequisites after implementation approval
 
-1. Use the existing `feat/mobile-foundation` branch. Preserve local work and verify the [active assignment](../../.ai/tasks/active/phase-1-mobile-foundation.md) before editing. No extra branch/PR or publication is authorized.
+1. Use the existing `feat/mobile-foundation` branch. Preserve local work and verify the [active assignment](../../.ai/tasks/active/phase-1-mobile-foundation.md) before editing. Use only the existing PR; publication requires current Owner authority and exact-candidate checks.
 2. Use Node 24 LTS; this candidate is validated with Node 24.22.3. Expo 58 supports Node `^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0`. Root `packageManager` pins pnpm 10.34.10. Use Corepack if available; `corepack pnpm --version` must report that version. If Corepack is unavailable, use `npx --yes pnpm@10.34.10` in place of `corepack pnpm`; no global installation is required.
 3. Install Expo Go compatible with **SDK 58** on the physical phone. Recheck the current [Expo Go compatibility guidance](https://docs.expo.dev/get-started/set-up-your-environment/) if the store client or SDK changes. Android and iOS compatibility is not inferred from a successful bundle.
 4. For iOS physical-device previews, follow [Expo account matching](https://github.com/expo/expo/blob/main/docs/pages/troubleshooting/expo-go-sign-in-required.mdx): Expo CLI and Expo Go may need the same Owner account. Use `corepack pnpm --filter @tnyx/mobile exec expo login` interactively if required; never put credentials in source, logs or chat. No EAS project is provisioned.
@@ -140,15 +141,60 @@ The Owner accepts only the bounded Stage 2 baseline from the [implementation ord
 
 The app uses a distinct development name, scheme and native identifiers (`TNYX Preview`, `tnyx-preview`, `dev.tnyx.preview`), a visible development label and a release-render guard. There is no production account entry point, preview-data adoption or skip-auth flag. No persistence exists. These boundaries do not establish a production release security model. The restrained Home styling is an original development direction, not accepted production branding.
 
-The Owner explicitly defers remaining live negative/source/freshness/credential-isolation tests for limited local development. Those tests have not passed; all security protections remain mandatory. No commits, push, PR metadata, negative publication, settings/credential changes, merge or deployment is authorized. Historical receipts are retained in the task brief. Documentation Mermaid SVG, viewport and light/dark acceptance remains pending.
+The Owner explicitly defers remaining live negative/source/freshness/credential-isolation tests for limited local development. Those tests have not passed; all security protections remain mandatory. Scoped signed publication was authorized; negative publication, settings/credential changes, merge and deployment remain unauthorized. Historical receipts are retained in the task brief. Documentation Mermaid SVG, viewport and light/dark acceptance remains pending.
 
 
 ## 06 / Candidate validation receipt
 
-On the uncommitted candidate based on `d9c4eb7c2ba838a242ebcd1b938d882e55879858`: lint, strict TypeScript, formatting and all560 existing regressions passed. Local Metro on8084 returned full Android/iOS development bundles HTTP200, and local Hermes exports passed for both platforms. This is startup/bundling evidence, not actual device rendering.
+Historical Stage 2 preparation and subsequent signed publication at `31ccc7f4bb4a961195d0646b333d1b9dd1246f95` (not a new test run for this documentation refinement): lint, strict TypeScript, formatting and all560 existing regressions passed. Local Metro on8084 returned full Android/iOS development bundles HTTP200, and local Hermes exports passed for both platforms. This is startup/bundling evidence, not actual device rendering.
 
 Online Expo compatibility failed through the proxy. Offline bundled-metadata compatibility reported dependencies up to date with an offline warning. Expo Doctor passed18/20; config-schema and React Native Directory checks failed on unavailable remote services. Full diagnostic acceptance remains pending. The default signed tunnel required login; the explicit ngrok fallback timed out. There is no usable tunnel or Owner device acceptance from this environment.
 
 Sandbox validation redirected Expo state to a writable scratch directory with `__UNSAFE_EXPO_HOME_DIRECTORY` and disabled CLI telemetry with `EXPO_NO_TELEMETRY=1`. Offline local startup additionally used `EXPO_OFFLINE=1`. Turbo passes these explicit environment variables through. These overrides are unnecessary in a normal Codespace with a writable user home. An optional React Native DevTools download fell back after a read-only cache warning; bundle responses succeeded.
 
 Root generated directories are excluded locally via `.git/info/exclude`; the existing tracked `.gitignore` is unchanged because it is outside authorized paths. On a fresh clone, keep generated `node_modules` and `.turbo` directories out of commits. No credentials or generated files belong in the candidate. Exact clean-install, candidate identity and independent review results belong in the [active brief](../../.ai/tasks/active/phase-1-mobile-foundation.md).
+
+
+<a id="testing-strategy"></a>
+
+## 07 / Testing strategy
+
+**Proposed future enforcement, not implemented tests/CI.** Existing root scripts cover the current shell only. Stage 2's hosted560-test suite checks repository governance/security; it does not certify workout behavior or mobile accessibility. This refinement adds no application tests, guards or workflows.
+
+| Contract | Owning future check | Acceptance boundary |
+| --- | --- | --- |
+| Design Token boundary | Import/literal checks with explicit reviewed layout exceptions | Features consume semantic variants; component state/style fixtures in both themes |
+| Dumb Screen boundary | Import and hook review; event-prop component tests | No storage/SDK/domain decisions in presentation; controller handles cancellation/error mapping |
+| Dependency direction | Feature public exports and import-graph checks | Domain has no React/native SDK imports; use cases depend on ports; UI never imports features |
+| Domain / use cases | Deterministic unit tests and fake repository ports | Invalid values, units, typed failures, cancellation and idempotent retries |
+| Persistence / adapters | Real temporary database integration and migration tests | Round trip, constraints, owner isolation, transaction failure and corrupt/older data |
+| Offline reliability | Process/background/network/clock fault scenarios | Durable state after interruption, no duplicate finish and explicit online-privilege denial |
+| Accessible shared UI | Roles/state/focus tests plus native screen readers | Touch targets, large text, keyboard, safe areas, reduced motion and modal focus restoration |
+| Appearance | Component state matrix and device captures | System changes and explicit Light/Dark, narrow/wide, long/localized text, loading/empty/error |
+| Native security / providers | Approved development build on Android/iOS | Key storage, SQLCipher, OS backups, callbacks, provider consent and restore failures |
+
+Record candidate SHA, device/OS/runtime, scenario, expected/actual result and redacted evidence. Static review, JavaScript exports, native execution and Owner acceptance are separate levels. Use synthetic owner-isolated fixtures. A mock provider cannot establish real consent, quotas or key recovery. Failures should identify a responsible module and reproducible case rather than an unexplained screenshot.
+
+Documentation validation: supported relative Markdown/HTML paths and anchors, semantic consistency, Mermaid parser/rendering where available, and desktop/mobile Light/Dark layout review. Local preview CSS is a rendering aid, not GitHub fidelity. Source checks cannot establish viewport or screen-reader acceptance. Report unavailable checks as UNVERIFIED and retain historical receipts with their original revision.
+
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TD
+    accTitle: Documentation and development delivery gates
+    accDescr: A scoped candidate is reviewed and signed before normal publication. Exact-head checks precede Owner acceptance. Neither publication nor device testing authorizes merge or release.
+    SCOPE[Owner bounded scope] --> DOC[Source and documentation validation]
+    DOC --> REVIEW[Independent review]
+    REVIEW --> SIGN[Signed forward commit and range scans]
+    SIGN --> PUSH[Normal push to existing Draft PR]
+    PUSH --> CHECK{Fresh exact-head App and CI success?}
+    CHECK -->|No| HOLD[Investigate without bypass]
+    CHECK -->|Yes| OWNER[Owner review and applicable device acceptance]
+    OWNER --> GATE[Separate merge or release decision]
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
+    class SCOPE,DOC,REVIEW,SIGN,PUSH local
+    class CHECK,HOLD,GATE gate
+    class OWNER accent
+```

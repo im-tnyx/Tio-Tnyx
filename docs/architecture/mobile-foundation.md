@@ -2,9 +2,9 @@
 
 # Mobile foundation architecture
 
-<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
+<kbd>STAGE 2 BASELINE</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE CONTRACTS PROPOSED</kbd>
 
-**Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** React Native/Expo direction approved; detailed stack and implementation proposed. **Scope:** Stage 1 documentation only.
+**Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** minimal Expo/Router/strict TypeScript/pnpm/Turbo shell implemented; future feature and Design System contracts proposed. **Scope:** this refinement is documentation only; no app modules or dependencies added.
 
 [Product](../product/workout-app.md) · [Data ownership](data-ownership-and-backup.md) · [Preview](../development/mobile-preview.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -17,6 +17,8 @@
 - [Validation strategy](#validation-strategy)
 - [V3 account boundary](#v3-account-boundary)
 - [Authentication security feasibility](#authentication-security-feasibility)
+- [Feature architecture](#feature-architecture)
+- [Application Design System](#application-design-system)
 
 ---
 
@@ -65,16 +67,16 @@ flowchart TD
 
 This is a future boundary map, not installed infrastructure. Workout use cases must not call Supabase/provider APIs. Providers receive encrypted archives only; snapshot consistency, restore and key recovery belong to [data ownership](data-ownership-and-backup.md).
 
-Proposed Stage 2 layout:
+Implemented foundation layout (future feature directories are not scaffolded):
 
 ```text
 apps/mobile/
-  app/                 # Router layout and Home only initially
-  src/                 # Components/features only as implemented
-  assets/              # Required local app assets
+  src/app/             # Thin Router layout and development Home
+  app.json
+  eslint.config.js
   package.json
   tsconfig.json
-docs/                  # Canonical product/architecture/development docs
+docs/                  # Existing canonical specifications
 package.json
 pnpm-workspace.yaml
 pnpm-lock.yaml
@@ -93,7 +95,7 @@ Extract `packages/` only for real shared code. Keep routes thin once use cases e
 | --- | --- | --- |
 | React Native + Expo | Approved product foundation | Bare RN adds native setup without current benefit |
 | TypeScript + Expo Router | Stage 2 strict types/minimal routing | Manual navigation viable; Router follows Expo's supported path |
-| pnpm Workspaces | Stage 2 one lockfile, pinned manager | npm workspaces viable; pnpm is the requested proposal |
+| pnpm Workspaces | Stage 2 one lockfile, pinned manager | npm workspaces viable; pnpm is the accepted Stage 2 direction |
 | Turborepo | Stage 2 small local task graph; no remote cache | pnpm-only scripts simpler for one app; keep Turbo minimal |
 | Expo SQLite | Deferred to persistence slice | Custom DB bridge unnecessary without measured need |
 | Drizzle ORM | Typed schema/migrations proposed; deferred | Direct SQLite SQL is a simpler alternative to evaluate |
@@ -111,7 +113,7 @@ Expo's [monorepo guide](https://github.com/expo/expo/blob/main/docs/pages/guides
 
 ## 03 / Version evidence
 
-Read-only planning snapshot, **2026-12-15 UTC**; not a tested lockfile:
+Historical read-only planning snapshot, **2026-12-15 UTC**; superseded for installed versions by the [exact version table](../development/mobile-preview.md#selected-exact-versions). The signed Stage 2 lockfile uses pnpm10.34.10 and Node24.22.3; the historical tool observations below are not current requirements:
 
 | Component | Observed template baseline |
 | --- | --- |
@@ -134,16 +136,16 @@ Sources: [published template 58.0.39](https://registry.npmjs.org/expo-template-d
 
 Records remain here until size/ownership justifies a separately approved ADR file.
 
-Records documented on 2026-12-15. ADR-001 derives from the Owner's Stage 1 approval recorded in the [active task](../../.ai/tasks/active/phase-1-mobile-foundation.md); its approval date was not recorded. ADR-002 through ADR-006 are proposals dated 2026-12-15.
+Records documented on 2026-12-15. ADR-001 derives from the Owner's Stage 1 approval recorded in the [active task](../../.ai/tasks/active/phase-1-mobile-foundation.md); its approval date was not recorded. ADR-002 through ADR-006 were proposed on 2026-12-15. Their current dispositions below incorporate the subsequent Owner Stage 2 decision; proposal dates are not approval dates.
 
 | ADR | Status | Decision / alternatives | Consequences and gate |
 | --- | --- | --- | --- |
 | ADR-001: runtime | **Accepted requirement** | Owner-approved React Native/Expo, local-first Android/iOS, Auth-only Supabase | Does not authorize installation, all libraries or resources |
-| ADR-002: workspace | **Proposed** | pnpm + minimal Turbo versus pnpm-only scripts | Reproducibility first; one app, no empty packages/remote cache |
-| ADR-003: persistence | **Proposed / deferred** | SQLite; Drizzle versus direct SQL | Real schema, migration and encryption validation required |
+| ADR-002: workspace | **Accepted for minimal Stage 2 / implemented** | pnpm + minimal Turbo versus pnpm-only scripts | Reproducibility first; one app, no empty packages/remote cache |
+| ADR-003: persistence | **SQLite direction accepted; mechanisms deferred** | Future authoritative SQLite; Drizzle versus direct SQL remains proposed | Real schema, migration and encryption validation required |
 | ADR-004: identity | **Superseded proposal / deferred** | Earlier guest-first proposal replaced by V3 production account requirement | Retain independent local owner IDs; decide preview migration, offline unlock and deletion |
 | ADR-005: recovery | **Proposed / deferred** | Encrypted versioned archives; keys independent of Auth tokens | Key-loss/rotation design and provider feasibility; login alone cannot restore |
-| ADR-006: preview | **Proposed** | Expo Go Home now; development builds for native needs | Tunnel does not prove offline cold-start or production encryption |
+| ADR-006: preview | **Development shell implemented; device acceptance pending** | Expo Go Home now; development builds for native needs | Tunnel does not prove offline cold-start or production encryption |
 
 ---
 
@@ -153,7 +155,7 @@ Records documented on 2026-12-15. ADR-001 derives from the Owner's Stage 1 appro
 
 Stage 1: existing 560 regressions, governance/links/whitespace, eight-path review, exact-range attribution/integrity, genuine App source/head verification and independent read-only review retries.
 
-Stage 2 proposal: frozen install, strict typecheck, lint/format, `expo install --check`, pinned Expo Doctor, Android/iOS JS exports, actual tunnel and meaningful Home checks. Owner device verification is separate. Later slices need interruption, isolation, invalid-data, migration, corruption and key-loss tests.
+Stage 2 validation contract: frozen install, strict typecheck, lint/format, `expo install --check`, pinned Expo Doctor, Android/iOS JS exports, actual tunnel and meaningful Home checks. Owner device verification is separate. Later slices need interruption, isolation, invalid-data, migration, corruption and key-loss tests.
 
 All `.github/workflows/**` are protected; no new app workflow is authorized. Existing foundation CI does not validate future app code. Report Codespace app checks explicitly until a separately approved hosted app CI path exists. Green docs do not authorize implementation or merge.
 
@@ -209,7 +211,7 @@ flowchart TD
     style BACKUP fill:#172554,stroke:#93c5fd,color:#fafafa
 ```
 
-**Proposed ADR-008 · 2026-12-15.** Account-required production, isolated app-first development. No production local-access bypass. Alternative guest-first product is superseded as a proposal; secure same-account offline reopen still requires a separate unlock/revocation policy.
+**ADR-008 · proposed 2026-12-15; direction accepted in Owner Stage 2 decision.** Account-required production, isolated app-first development. Detailed binding/unlock mechanisms remain deferred. No production local-access bypass. Alternative guest-first product is superseded as a proposal; secure same-account offline reopen still requires a separate unlock/revocation policy.
 
 **Proposed ADR-009 · 2026-12-15.** Managed OTP-first enrollment with explicit signup/recovery purpose and server-owned activation. Feasibility is unresolved. Prefer supported provider capabilities before a custom service. If strong purpose/enrollment enforcement requires a small trusted endpoint, obtain a separate boundary/abuse review; do not build custom Auth or account-deletion automation as a default.
 
@@ -241,31 +243,100 @@ Sources: [OTP behavior](https://supabase.com/docs/guides/auth/auth-email-passwor
 
 [verifyOtp](https://supabase.com/docs/reference/javascript/auth-verifyotp), [updateUser](https://supabase.com/docs/reference/javascript/auth-updateuser) and [password recovery](https://supabase.com/docs/guides/auth/passwords) document the primitives; their composition into the requested ceremony remains unverified. Use recovery-specific verification, then a guarded password update; afterward enforce the intended return to Sign In and review session invalidation. Generic email verification is insufficient evidence of recovery-purpose isolation.
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
-sequenceDiagram
-    accTitle: Proposed signup ceremony and activation gate
-    accDescr: Email OTP creates a provider session, but password enrollment and activation require a reviewed purpose and lifecycle boundary. Durable local and remote completion precede Home.
-    actor User
-    participant App
-    participant Auth as Managed Auth
-    participant Gate as Proposed lifecycle boundary
-    participant Local as Local database
-    User->>App: Email and signup intent
-    App->>Auth: Request signup-compatible OTP
-    User->>App: Six-digit code
-    App->>Auth: Verify intended challenge
-    Auth-->>App: Session or rejection
-    Note over App,Gate: Purpose enforcement and direct-API mutation remain review gates
-    App->>Gate: Confirm enrollment eligibility
-    Gate-->>App: Permit or deny enrollment
-    App->>Auth: Reviewed managed password enrollment
-    App->>Gate: Required private account saves, if approved
-    App->>Local: Commit required fitness profile and checkpoint
-    Local-->>App: Durable acknowledgement
-    App->>Gate: Request idempotent activation
-    Gate-->>App: Verified lifecycle state
-    App-->>User: Completion checkmark only after all required saves
-```
+The canonical [production onboarding](../product/workout-app.md#production-onboarding) and [account lifecycle](data-ownership-and-backup.md#private-account-services) diagrams own screen order and activation respectively; the feasibility table above owns provider constraints.
+
 
 The Gate is a logical required enforcement boundary, **not an approved custom backend**. Select supported provider configuration or propose the smallest missing mechanism at the Auth implementation stage. Failed/expired/replayed OTP, resend races, wrong-purpose token, cross-user session, direct password API requests, missing lifecycle rows and partial activation must all receive negative tests before production acceptance. Rate-limit UI alone never prevents direct API abuse.
+
+
+<a id="feature-architecture"></a>
+
+## 08 / Feature architecture
+
+**ADR-010 — Proposed, 2026-12-16; Owner acceptance pending.** Organize by implemented feature with explicit inward dependencies. Alternative: a flat screen/service structure is simpler for the current Home but mixes ownership as persistence grows. Adopt boundaries incrementally when a feature needs them; do not create all layers, packages or generic base classes now.
+
+| Boundary | Owns | Must not own |
+| --- | --- | --- |
+| Thin Expo Router composition | Route params, dependency wiring, navigation destination mapping | Domain decisions, SQL, provider SDK calls |
+| Presentational screen | Typed view state and event callbacks; accessible layout | Fetching/storage, account authorization, business calculations |
+| Controller hook | UI state, cancellation, mapping use-case results to view state | SQL, crypto, duplicated domain validation |
+| Application use case | One operation, repository ports, transaction/cancellation contract | React hooks, route names, native widgets |
+| Pure TypeScript domain | Invariants, units, calculations and typed errors | React, clocks/randomness without injection, platform SDKs |
+| Repository interface | Owner-scoped domain operations and typed failures | Driver rows, provider response types or UI state |
+| Local persistence adapter | Schema mapping, durable constraints and transactions | Navigation, theme or cross-account policy invention |
+| Platform adapter | Clock, secure storage, provider and OS capabilities | Deciding domain rules or leaking secrets through diagnostics |
+| Shared UI | Semantic tokens, interaction/accessibility primitives | Feature persistence or importing a feature |
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TD
+    accTitle: Proposed inward feature dependencies
+    accDescr: Router wires a controller and presentational screen. Use cases depend on domain rules and ports. Concrete adapters implement ports and are injected at composition.
+    ROUTER[Thin Router composition] --> CTRL[Controller hook]
+    ROUTER --> SCREEN[Presentational screen]
+    CTRL --> USE[Application use case]
+    SCREEN --> UI[Shared UI]
+    USE --> DOMAIN[Pure TypeScript domain]
+    USE --> PORT[Repository interface]
+    ADAPTER[Local or platform adapter] -. implements .-> PORT
+    ROUTER -. injects .-> ADAPTER
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    class ROUTER,CTRL,SCREEN,UI,USE,DOMAIN,PORT,ADAPTER local
+```
+
+Arrows mean imports except labeled implementation/injection edges. Domain imports no outer layer; use cases import ports, not adapters. Shared UI cannot import features; features expose narrow public entry points rather than reaching into sibling internals. Route names stay at composition. Keep feature-only components local until real reuse exists. A repository is introduced for a persistence need, not to wrap every function. pnpm and Turbo remain one app/one lockfile; extract a workspace package only for actual shared ownership.
+
+Use explicit dependency injection at composition, not a global service locator. Validate route input at the boundary. Pass opaque owner IDs through use cases and enforce them again in storage; a controller is not an authorization boundary. Async operations model idle/loading/success/empty/error, cancellation and retry; stale requests must not overwrite a switched account or unmounted screen. Domain failures are typed and mapped to actionable UI, never raw provider errors. Transactions and idempotency belong to the owning use case/adapter contract.
+
+Acceptance before feature adoption: deterministic domain tests, fake-port use-case tests, real-adapter integration tests, import-direction review and accessible screen-state checks. These are [future enforcement contracts](../development/mobile-preview.md#testing-strategy), not implemented guards. The existing starter Home may use local style values until an approved Design System migration; no retroactive compliance claim.
+
+<a id="application-design-system"></a>
+
+## 09 / Application Design System
+
+**ADR-011 — Proposed, 2026-12-16; Owner acceptance pending.** Introduce tokens and shared components within the app as real screens arrive. Alternative: per-screen styles remain simplest for a shell but drift across features. A separate design package is deferred until there is a real second consumer. App colors, fonts, scales and geometry are not finalized by this document or the documentation palette.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
+flowchart TD
+    accTitle: Proposed token dependency hierarchy
+    accDescr: Primitive values feed foundations, semantic roles, component tokens, reusable UI and feature screens. Theme ownership resolves appearance once at the application root.
+    P[Primitive tokens] --> F[Foundation tokens]
+    F --> S[Semantic tokens]
+    S --> C[Component tokens]
+    C --> UI[Shared UI components]
+    UI --> SCREEN[Feature screens]
+    THEME[Root ThemeProvider] -. resolves appearance .-> S
+    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
+    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
+    class P,F,S,C,UI,SCREEN local
+    class THEME gate
+```
+
+Arrows mean value derivation/composition, not reverse imports. Primitives are raw palette/units; foundations name type/spacing/sizing/surface scales; semantics describe meaning such as text-primary, surface-raised, action-primary and feedback-error; component tokens bind those roles to states. Features consume shared component variants, not primitive values. Component tokens cannot import screens. Avoid a second parallel theme or feature-specific token copies.
+
+| Contract | Proposed owner and acceptance |
+| --- | --- |
+| System / Light / Dark | Root ThemeProvider owns explicit preference and resolves System from OS changes; persist preference separately from resolved appearance; deterministic startup fallback and no theme flash |
+| Semantic colors | Paired text/background, borders, focus, disabled and feedback roles in both themes; never encode success/error only by hue; normal text contrast at least4.5:1, large text3:1, meaningful UI boundaries3:1 |
+| Typography | Named display/title/body/label/caption roles with weight and line-height; system font initially unless Owner approves a licensed asset; font scaling and locale expansion without clipped fixed-height text |
+| Spacing / sizing / geometry | Named density/space/control scales; screen layout may calculate responsive dimensions, but cannot introduce ad hoc palette/type/radius constants; numeric scales and breakpoints need approval |
+| Radius / borders / surfaces | Named radius, divider and surface levels; platform-specific elevation maps to the same semantic hierarchy; avoid nested cards without information purpose |
+| Iconography | Consistent approved icon family/stroke/optical sizing; labeled controls or accessible names; decorative icons hidden from assistive technology; no color-only action meaning |
+| Motion | Named duration/easing and interruption semantics; honor Reduce Motion with immediate or reduced transitions; no essential information or saved-state promise conveyed by animation |
+| Accessibility | Roles, labels, state, focus order and screen-reader announcements; minimum44pt iOS/48dp Android interaction targets, keyboard support and text scaling; validate on devices, not source alone |
+| Safe areas / keyboard | ScreenScaffold owns inset policy and keyboard avoidance; scrolling content and focused inputs stay reachable; avoid duplicate safe-area padding or keyboard offsets in features |
+| ThemeProvider | One app-root owner; expose typed resolved tokens and appearance actions; shared components do not read OS appearance independently or contain business state |
+
+| Shared component | Responsibility and required states |
+| --- | --- |
+| Button | Action/variant, loading and disabled semantics; prevent unintended repeated submission without hiding failures |
+| Card | Semantic surface and optional labeled action; no implicit press target on every card |
+| InputField | Visible label, value, help/error association, secure entry where needed and keyboard metadata; domain validation stays outside |
+| TopBar / BottomTabBar | Accessible navigation labels, selected state and safe insets; destinations supplied by composition, never a feature SDK call |
+| BottomSheet / Dialog | Modal semantics, focus capture/restore, dismissal/back behavior, reachable actions and explicit destructive confirmation |
+| Toggle / SelectionRow | Controlled value, selected/disabled state, accessible group and touch target; no preference persistence inside UI |
+| ScreenScaffold | Surface, insets, keyboard and scroll policy; explicit status bar/overlay ownership |
+| Loading / Empty / Error | Honest operation state, actionable retry and non-sensitive message; no fabricated data or success |
+
+Components receive typed props/events and semantic variants. Keep one implementation per shared interaction pattern, while retaining genuinely feature-specific composition locally. Unit tests cover state/interaction; visual/device review covers themes, text scaling, focus and reduced motion. Future token/import checks should allow reviewed layout calculations and platform adapters rather than banning every numeric literal. No component, token engine, ThemeProvider or CI enforcement is implemented in this documentation delivery.

@@ -1,3 +1,52 @@
+# Premium documentation and architecture refinement
+
+**Purpose:** make existing specifications consistent, useful and maintainable while preserving approved product/security boundaries. **Scope:** documentation only. **Status:** Independent Review preparation.
+
+[Router](../../current.md) · [Documentation language](../../../README.md#documentation-language) · [Architecture](../../../docs/architecture/mobile-foundation.md) · [Testing](../../../docs/development/mobile-preview.md#testing-strategy)
+
+## Current assignment and authority
+
+| Field | Record |
+| --- | --- |
+| Task ID / assignment ID | `TNYX-MOBILE-01` / `DOC-02` |
+| Current implementation agent / coordinator | Codex `/root`, sole writer; prior contributions preserved below |
+| Previous implementation agent / Last commit agent | Codex `/root`, Stage 2, actual contribution rather than manual-human-authorship claim |
+| Observed base / head | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` / `31ccc7f4bb4a961195d0646b333d1b9dd1246f95` |
+| Owner authority / scope | Original Premium Documentation & Architecture Foundation request clarified in this session; signed forward commit/normal publication and PR description reconciliation on existing Draft PR #2 |
+| Task phase / ownership | Independent Review preparation; sole local writer, starting worktree clean; other machines UNKNOWN |
+| Context / development / publication / security | Docs refinement authorized; app work/install/resources prohibited; normal signed publication conditional on fresh review/scans; operational gaps remain open |
+| Current / pending work | Documentation candidate prepared; links/parser/visual/regressions and fresh architecture/documentation/security reviews, then signed publication/readback |
+| Next action | Validate and independently review exact documentation candidate |
+| Local workspace / competing writes | `/workspace/Tnyx`, one worktree, no observed competing edits; not a global lock |
+| Review agent | Independent architecture/documentation and security reviewers requested; exact results in handoff/PR receipt |
+| Project sync | N/A |
+
+Allowed files: README, product/workout-app, architecture/mobile-foundation, architecture/data-ownership-and-backup, development/mobile-preview, this active brief and current router, all existing Markdown files. No new tracked files, application code, dependencies, protected policies/guards/workflows, resources, extra branch/PR, history rewrite, force push, merge or deployment.
+
+## Audit and decisions
+
+Before: strong ownership/recovery and honest proposed account boundaries, but stale Stage 1/no-implementation text after published Stage 2; no canonical feature/token/component/testing/threat contracts, and overlapping lifecycle/crypto/enrollment diagrams. After: one README-owned documentation language/IA; architecture-owned ADR-010/011 proposals; product-owned acceptance; data-owned threat table; development-owned testing strategy. Three overlapping diagrams consolidated and two boundary diagrams added. Existing meaningful system/account/offline/workout/ER/restore coverage and legacy anchors retained.
+
+No app colors/fonts/geometry, private Supabase services, OTP enrollment, local unlock or recovery mechanism is approved. Owner acceptance of minimal Stage 2 and account-required production remains distinct from these proposals. New architecture is incremental, with no empty packages or generic scaffolding. Target design/feature/testing/threat/standards files and ADR directory deferred until a demonstrated need and explicit path approval.
+
+## Validation and acceptance
+
+Definition of Ready: exact live repo/branch/head, clean starting checkout, policies and existing evidence read; bounded existing-file scope. Definition of Done: coherent statuses/links/anchors, meaningful accessible Mermaid source, available parser and Light/Dark desktop/mobile review, current governance/security regressions, fresh independent review, signed forward commit with exact-range guards, normal push and exact-head App readback. No source review substitutes for visual acceptance.
+
+Starting Stage 2 signature and App checks are verified in the [publication receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496). They do not certify this new documentation candidate. Prior Metro/native bundles remain historical same-app evidence; no app checks are rerun as new mobile acceptance. Expo Doctor remote checks, ngrok timeout, Owner device acceptance and full operational security acceptance remain unresolved. Documentation visual results and exact candidate reviews belong in the final handoff; never import claims from the incomplete uploaded patch as evidence.
+
+## Current validation receipt
+
+Local candidate governance, all supported relative Markdown/HTML paths/anchors across23 documents and whitespace PASS. Existing regression source is unchanged; freshly rerun519 attribution,33 security and8 governance tests PASS. No application test/CI or dependency installation was added.
+
+Existing Chromium, installed Marked and bundled Mermaid rendered all15 diagrams across five reader pages at1280px and390px in Light/Dark (20 page captures,60 diagram render instances). No parser errors, page JavaScript errors or document-level horizontal overflow remained. Initial parsing exposed a historical sequence-message semicolon bug; corrected to commas and rerendered. Wide tables retain internal scrolling; dense ER/lifecycle diagrams can require zoom at390px. Representative mobile README and desktop-dark architecture captures were inspected. This is local preview CSS with a browser-only loader shim, not GitHub-renderer fidelity, native mobile or assistive-technology acceptance. GitHub/Owner visual acceptance remains UNVERIFIED.
+
+Fresh independent architecture/documentation and security reviewers found stale README publication wording and ADR002/003/006 status inconsistencies; corrected. Rendering failure identified in initial review is resolved by the parser rerun. Final exact-candidate re-review and published-head App/CI evidence belong in the handoff/PR receipt; no historical run is presented as fresh candidate evidence.
+
+## Historical Stage 2 and earlier evidence
+
+The following checkpoint is preserved verbatim as historical context; its authority and next-action statements are superseded above. Owner-authorized signed Stage 2 publication actually occurred at the starting HEAD. Do not repeat its local preparation or publication actions.
+
 # Phase 1 — Stage 2 mobile foundation
 
 **Purpose:** deliver a minimal reproducible development-only Expo app. **Status:** Owner Acceptance — local candidate ready for publication review; no publication authorized.

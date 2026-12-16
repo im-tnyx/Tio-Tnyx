@@ -8,7 +8,7 @@
 
 <p>
 <kbd>React Native</kbd> &nbsp; <kbd>Expo</kbd> &nbsp; <kbd>Android + iOS</kbd><br>
-<kbd>STAGE 2 · DEVELOPMENT</kbd> &nbsp; <kbd>LOCAL CANDIDATE</kbd>
+<kbd>STAGE 2 · DEVELOPMENT</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
 </p>
 
 <p>
@@ -23,11 +23,11 @@
 ---
 
 > [!IMPORTANT]
-> **Current delivery — development-only mobile foundation.** Stage 2 local implementation is Owner-authorized. The uncommitted candidate adds Expo Router and a minimal Home; workouts, authentication and persistence remain deferred. Commits, push and PR metadata require separate Owner authorization. Existing hosted checks certify their exact published revisions only. [Startup and validation](docs/development/mobile-preview.md) · [Current evidence and boundaries](.ai/tasks/active/phase-1-mobile-foundation.md).
+> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript and pnpm/Turbo are implemented. Workouts, authentication, persistence and backups remain deferred. The [signed Stage 2 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496) records startup, hosted checks and unresolved tunnel/device acceptance. This refinement changes documentation only; proposed architecture does not imply shipped features.
 
 ## 01 / Built around your training
 
-| ◈ Train locally | ◇ Own your history |
+| Train locally | Own your history |
 | :--- | :--- |
 | **Offline at the core.** Planned workout recording, resume and history use device data. | **Primary data stays on-device.** Supabase remains Auth-only under current approval; narrowly scoped private account services are proposed for review. |
 | **Android + iOS.** React Native and Expo are the approved mobile direction. | **Recovery on your terms.** Planned encrypted Google Drive and iCloud backups are user-controlled. |
@@ -35,6 +35,8 @@
 These are product requirements and proposals, not shipped features. Detailed MVP behavior belongs to the [product specification](docs/product/workout-app.md).
 
 ---
+
+<a id="system-overview"></a>
 
 ## 02 / The architecture at a glance
 
@@ -77,7 +79,7 @@ flowchart TB
 | Start here | What you will find |
 | :--- | :--- |
 | **[Product](docs/product/workout-app.md)**<br>Scope & experience | Approved requirements, proposed MVP journeys and open product decisions |
-| **[Architecture](docs/architecture/mobile-foundation.md)**<br>Structure & decisions | Module map, technology evaluation, version evidence and ADRs |
+| **[Architecture](docs/architecture/mobile-foundation.md)**<br>Structure & decisions | [Feature boundaries](docs/architecture/mobile-foundation.md#feature-architecture), [Design System contracts](docs/architecture/mobile-foundation.md#application-design-system), technology and ADRs |
 | **[Data ownership](docs/architecture/data-ownership-and-backup.md)**<br>Privacy & recovery | Profile isolation, local model, encryption and restore failure handling |
 | **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Codespaces → Expo Go startup, validation and pending device acceptance |
 | **[Current task](.ai/current.md)**<br>Authority & continuity | Authorized work, baseline, evidence and next bounded action |
@@ -92,9 +94,9 @@ flowchart TB
 | Security foundation | **DELIVERED** | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), same-tree signed root and [Phase 0 receipt](.ai/tasks/active/phase-0-foundation.md) |
 | Main CI, push and catch-up audits | **VERIFIED** | Historical runs linked in the Phase 0 receipt |
 | Stage 1 / V3 documentation | **BOUNDED BASELINE ACCEPTED** | Owner accepts minimal Stage 2 direction; deferred decisions and documentation visual acceptance remain explicit |
-| Genuine App positive evidence | **STARTING HEAD PASS** | Both App `5032971` contexts succeed on `d9c4eb7`; local candidate has no hosted checks |
+| Genuine App positive evidence | **PUBLISHED STAGE 2 PASS** | Both App `5032971` contexts and 560 hosted regressions pass on `31ccc7f`; new documentation needs fresh checks |
 | Full operational security acceptance | **DEFERRED FOR LIMITED DEVELOPMENT** | Owner risk disposition, not test PASS; negative publication and bypass remain prohibited |
-| Mobile foundation | **LOCAL CANDIDATE** | [Preview guide](docs/development/mobile-preview.md); publication and Owner physical-device acceptance pending |
+| Mobile foundation | **PUBLISHED DEVELOPMENT SHELL** | [Signed receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7759973496); usable tunnel and Owner physical-device acceptance pending |
 
 ---
 
@@ -116,7 +118,7 @@ Start with [AGENTS.md](AGENTS.md), the [task router](.ai/current.md), [engineeri
 Documentation uses GitHub-native headings, tables, callouts and meaningful Mermaid diagrams. No external presentation assets, documentation framework or duplicated specification is required. Published checks, independent review, Owner approval and operational acceptance remain separate gates.
 
 > [!NOTE]
-> **Documentation identity — proposed.** Charcoal groups local modules, lime marks key outcomes, blue identifies cloud services and amber marks approval gates. Labels carry the same meaning without color. This palette and typographic wordmark are documentation proposals; they do not establish approved app branding. Technology/status chips describe direction and delivery state, not certifications or passing checks.
+> **Documentation identity.** Charcoal groups local modules, lime marks key outcomes, blue identifies cloud services and amber marks approval gates. Labels carry the same meaning without color. This palette and typographic wordmark are documentation proposals; they do not establish approved app branding. Technology/status chips describe direction and delivery state, not certifications or passing checks.
 
 ---
 
@@ -146,3 +148,31 @@ corepack pnpm dev:tunnel
 ```
 
 Scan the Expo Go QR on Android/iOS using a client compatible with SDK 58. No local native toolchain or cloud project is needed. The tunnel needs network access; [full startup instructions and acceptance limits](docs/development/mobile-preview.md) explain account matching, diagnostics and troubleshooting. This preview has no training data or account connection and does not establish approved production branding.
+
+
+<a id="documentation-language"></a>
+
+## 08 / One documentation language
+
+The document system uses text hierarchy, whitespace and semantic diagrams instead of decorative assets. This visual language belongs to documentation; mobile branding, fonts and geometry remain Owner decisions.
+
+| Role | Reference | Non-color meaning |
+| --- | --- | --- |
+| Local modules | `#27272A` | Device/group label and boundary box |
+| Primary outcomes | `#BEF264` | Explicit result label |
+| Cloud services | `#93C5FD` | Named external service and payload arrow |
+| Decisions / approval | `#FBBF24` | Question/gate label and distinct node shape |
+
+Use these as accents with readable text/surfaces, not as a promise of contrast on every background. Check both themes, avoid light blue/lime text on white, and never convey approval by color alone. Diagram source keeps readable labels, accessible titles/descriptions and a consistent charcoal surface; it need not switch palette with the surrounding GitHub theme.
+
+Main-document anatomy: identity → title → purpose/scope/status → related navigation → contents when long → requirements/decisions → meaningful diagrams → risks/failure states → acceptance → references. Use numbered major sections and stable explicit anchors when renaming headings. Each fact has one canonical owner:
+
+| Owner | Contract |
+| --- | --- |
+| This README | Entry point, status vocabulary, documentation visual language and navigation |
+| Product | Journeys, requirements, acceptance and roadmap |
+| Architecture | Dependency direction, Design System and ADR proposals |
+| Data ownership | Identity/data boundaries, threats and recovery |
+| Development | Reproduction, future testing strategy and device evidence |
+
+The target information architecture is an evolution plan, not a file checklist. Keep feature/Design System ADRs in the existing architecture page, threats in data ownership, and testing in the preview guide. Dedicated `docs/design/`, feature/testing pages, standards pages and an ADR directory need demonstrated size/ownership benefit and explicit path approval. No empty catalogs, mirrored specifications or copied third-party template are needed.

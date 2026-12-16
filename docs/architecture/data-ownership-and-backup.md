@@ -2,7 +2,7 @@
 
 # Data ownership and backup
 
-<kbd>STAGE 1</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>IMPLEMENTATION DEFERRED</kbd>
+<kbd>DATA CONTRACTS</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE FEATURES DEFERRED</kbd>
 
 **Purpose:** define privacy boundaries and recoverable local data. **Status:** local primary data, Auth-only Supabase and encrypted user-controlled backups are approved requirements; mechanisms below are proposed and deferred.
 
@@ -17,6 +17,7 @@
 - [Security and recovery decisions](#security-and-recovery-decisions)
 - [Private account services](#private-account-services)
 - [Local ownership and lifecycles](#local-ownership-and-lifecycles)
+- [Application threat model](#application-threat-model)
 
 ---
 
@@ -47,33 +48,8 @@ Use a reviewed secure session-storage adapter when auth is implemented; assess t
 
 The proposed flow separates online identity from offline data availability. Local selection/unlock policy remains unresolved; no arrow grants cross-profile access. Failed writes preserve the last committed data and show recovery guidance.
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
-flowchart TD
-    accTitle: Proposed offline data and authentication lifecycle
-    accDescr: Local workout access does not wait for online session refresh. Account changes require an explicit profile isolation boundary.
-    OPEN[Open app] --> LOCAL[Select permitted local profile]
-    LOCAL --> WORK[Workout use case]
-    WORK --> TX[Validate and commit SQLite transaction]
-    TX --> UI[Read committed data into UI]
-    OPEN --> NET{Online account operation requested?}
-    NET -->|No| LOCAL
-    NET -->|Yes| AUTH[Sign in or refresh via Supabase Auth]
-    AUTH -->|Success| SESSION[Store session securely]
-    AUTH -->|Offline or failure| RETRY[Explain failure and offer retry]
-    RETRY --> LOCAL
-    SESSION --> SWITCH{Switch or sign out?}
-    SWITCH -->|Yes| ISOLATE[Clear credentials and apply profile boundary]
-    ISOLATE --> LOCAL
+See the canonical [offline session lifecycle](#local-ownership-and-lifecycles) below; the ER model here owns relationships.
 
-    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
-    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
-    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
-    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
-    class OPEN,LOCAL,WORK,TX,UI,SESSION,RETRY,ISOLATE local
-    class AUTH cloud
-    class NET,SWITCH gate
-```
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
@@ -120,34 +96,14 @@ Use transactions and stable IDs. Persist progress at agreed meaningful boundarie
 
 **Proposed experience.** Settings shows provider, last successful backup time/size and explicit Back Up / Restore actions. Android defaults to Google Drive and iOS to iCloud after consent. Keep last-success metadata unchanged after failed attempts; show actual transferred bytes when total size is known, otherwise indeterminate progress. Downloads/uploads need cancellation, retry and safe partial-file cleanup. Manual backup comes first; scheduled backup is a later opt-in proposal subject to OS background limits and connectivity/storage conditions, with no guaranteed execution time.
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
-flowchart TD
-    accTitle: Proposed backup encryption pipeline
-    accDescr: Device snapshot and versioned archive are authenticated and encrypted before provider upload. Tokens and encryption recovery material have separate lifecycles.
-    SNAP[Consistent device snapshot] --> FORMAT[Bounded versioned archive]
-    FORMAT --> ENCRYPT[Reviewed authenticated encryption]
-    KEY[User-controlled recovery material] --> ENCRYPT
-    ENCRYPT --> UPLOAD[Encrypted provider upload]
-    UPLOAD --> ACK{Provider confirms complete backup?}
-    ACK -->|Yes| SUCCESS[Record successful time and size]
-    ACK -->|No| KEEP[Retain previous success; retry safely]
-    classDef local fill:#27272a,stroke:#a1a1aa,color:#fafafa
-    classDef accent fill:#365314,stroke:#bef264,color:#ecfccb
-    classDef cloud fill:#172554,stroke:#93c5fd,color:#dbeafe
-    classDef gate fill:#451a03,stroke:#fbbf24,color:#fef3c7
-    class SNAP,FORMAT,KEEP local
-    class ENCRYPT,KEY,SUCCESS accent
-    class UPLOAD cloud
-    class ACK gate
-```
+Encryption precedes provider upload; the sequence below is the canonical backup/restore failure path.
 
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"background":"#18181b","primaryColor":"#27272a","primaryTextColor":"#fafafa","primaryBorderColor":"#a1a1aa","lineColor":"#a1a1aa","secondaryColor":"#172554","tertiaryColor":"#27272a","clusterBkg":"#18181b","clusterBorder":"#71717a","titleColor":"#fafafa","edgeLabelBackground":"#27272a","actorBkg":"#27272a","actorTextColor":"#fafafa","actorBorder":"#a1a1aa","signalColor":"#a1a1aa","signalTextColor":"#fafafa","labelBoxBkgColor":"#27272a","labelBoxBorderColor":"#a1a1aa","labelTextColor":"#fafafa","loopTextColor":"#fafafa","noteBkgColor":"#365314","noteTextColor":"#ecfccb","noteBorderColor":"#bef264","activationBkgColor":"#365314","activationBorderColor":"#bef264"}}}%%
 sequenceDiagram
     accTitle: Proposed encrypted backup and restore
-    accDescr: Encrypt a consistent snapshot before upload. Restore authenticates and validates in temporary storage; failures preserve active data.
+    accDescr: Encrypt a consistent snapshot before upload. Restore authenticates and validates in temporary storage, failures preserve active data.
     actor User
     participant App
     participant DB as Local database
@@ -175,12 +131,12 @@ sequenceDiagram
     App->>Crypto: Authenticate and decrypt
     alt Archive authentication fails
         Crypto-->>App: Reject archive
-        App-->>User: Explain failure; retain current data
+        App-->>User: Explain failure, retain current data
     else Authentication succeeds
         Crypto-->>App: Authenticated content
         App->>App: Stage database, validate and migrate
         alt Schema, migration or capacity check fails
-            App-->>User: Explain failure; retain current data
+            App-->>User: Explain failure, retain current data
         else All checks pass
             App-->>User: Request replacement confirmation
             User->>App: Confirm replacement
@@ -385,3 +341,24 @@ flowchart TD
 ```
 
 Timers derive from stored timestamps and monotonic timing where applicable, not an assumed always-running background process. Define clock-change behavior and recompute safely after reopen. Completion/derived records must be idempotent; failed commits preserve the resumable session. Never claim a workout was saved from animation alone.
+
+
+<a id="application-threat-model"></a>
+
+## 08 / Application threat model
+
+**Proposed application contracts, not deployed controls.** The repository attribution/security guard is a separate existing control and is not changed here. Assets are owner-scoped workout history, account sessions, recovery material and encrypted archives. Trust boundaries are device storage/memory, managed Auth, platform credential APIs and consented backup providers. A compromised OS or active unlocked process can expose plaintext; encryption does not eliminate that risk.
+
+| Threat / boundary | Proposed mitigation | Future negative acceptance |
+| --- | --- | --- |
+| Shared-device or cross-account reads | Explicit owner binding, close prior handles/caches, enforce owner in adapters | Switched UUID, stale requests and mismatched database/key fail closed |
+| Offline authorization ambiguity | Separately approved local unlock/revocation policy; deny online privileges on expired session | Offline reopen/sign-out/revocation policy tests; never claim remote revocation is instantly known offline |
+| Token/key extraction or logs | Small secrets in approved platform storage; no credentials in SQLite, exports, UI errors or source | Inspect logs/backups, expiry/revocation and reinstall behavior on native devices |
+| Database loss / migration / WAL leaks | Reviewed native encryption/key lifecycle, transactional migration and temporary-file cleanup | Wrong key, partial migration, low storage and OS backup/WAL inspection |
+| Tampered / oversized restore | Authenticated bounded archive, format/schema checks and staged transactional replacement | Truncation, tamper, unsupported schema, decompression/resource limits and interrupted rollback |
+| Key loss / rotation | User-controlled recoverability independent of Auth; explicit loss consequences and rotation design | Lost device/key, revoked provider and key-version recovery; login cannot recreate a lost archive key |
+| Malicious provider / interrupted upload | Encrypt before upload, narrow consent, preserve prior success metadata | Partial upload, quota, cancellation and provider token revocation |
+| Excessive personal data | Minimize collection; ADR-007 fields/resources remain unapproved pending privacy review | Retention/deletion/export and account-enumeration tests before collection |
+| Dependency or release compromise | Pinned lockfile, compatibility/license/advisory review and independent source-bound checks | Review new SDK permissions, provenance and native behavior; lockfile alone is not vulnerability proof |
+
+Owners must approve key recovery/rotation, local unlock, migration/adoption, deletion boundaries and privacy retention before implementation. No encryption algorithm, provider SDK or cloud resource is selected by this threat table. Public documentation must contain redacted evidence and synthetic examples only. Repository secrets remain governed by the existing [security contract](../security/COMMIT-ATTRIBUTION-GUARD.md); application work must not weaken it.
