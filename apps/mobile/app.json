@@ -5,7 +5,7 @@
     "version": "0.0.0",
     "scheme": "tnyx-preview",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "plugins": ["expo-router"],
     "ios": {
       "bundleIdentifier": "dev.tnyx.preview",

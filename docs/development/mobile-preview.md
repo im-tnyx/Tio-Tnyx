@@ -198,3 +198,10 @@ flowchart TD
     class CHECK,HOLD,GATE gate
     class OWNER accent
 ```
+
+
+## 08 / Stage 3 appearance acceptance
+
+Current local candidate adds theme/accent/font/surface controls to the existing development-only Home. Run `pnpm --filter @tnyx/mobile test` for focused JavaScript/component tests, then existing lint/types/format/Expo checks. No Stage 3 commit or publication is authorized.
+
+On Android and iOS verify all mode/accent/font/surface choices, cold reopen, large text, screen readers, focus, reduced transparency, custom-font timeout/retry and Solid fallback. Glass must be labeled available only when native capability checks succeed. System Font recovery and Reset to Monochrome stay accessible. JavaScript/mock tests and exports cannot certify native fonts/glass. Existing Doctor network errors, ngrok timeout and Project7 permission limitation remain unresolved unless freshly verified.

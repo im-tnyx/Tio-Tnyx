@@ -176,3 +176,8 @@ Main-document anatomy: identity → title → purpose/scope/status → related n
 | Development | Reproduction, future testing strategy and device evidence |
 
 The target information architecture is an evolution plan, not a file checklist. Keep feature/Design System ADRs in the existing architecture page, threats in data ownership, and testing in the preview guide. Dedicated `docs/design/`, feature/testing pages, standards pages and an ADR directory need demonstrated size/ownership benefit and explicit path approval. No empty catalogs, mirrored specifications or copied third-party template are needed.
+
+
+## 09 / Core appearance foundation
+
+Stage 3 local candidate: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Publication and native visual acceptance are pending. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.

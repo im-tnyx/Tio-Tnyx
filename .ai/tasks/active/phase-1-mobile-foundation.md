@@ -1,3 +1,37 @@
+# Stage 3 — Core Theme local implementation
+
+**Status:** Owner publication-review preparation; local implementation only. Owner Stage 3 request in this session authorizes bounded core appearance implementation, needed dependencies, canonical documents and tests. No commit/push/PR metadata/merge/deployment is authorized.
+
+| Field | Record |
+| --- | --- |
+| Task / assignment | TNYX-MOBILE-01 / THEME-03 |
+| Writer / coordinator | Codex /root, sole local writer; previous Codex contributions preserved below |
+| Starting HEAD / base | e591750f2137c976c7b21bde992c31360b0810ec / 4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8 |
+| Delivery | Existing feat/mobile-foundation, Draft PR2; no new branch/PR |
+| Workspace | Clean matching local/remote HEAD verified before edits; other machines UNKNOWN; no competing local writer observed |
+| Scope | Owner's Stage3 allowlist: design/DESIGN, architecture/preview/README; theme/UI/app/tests, app.json/mobile package, lockfile, router/brief only |
+| Current / pending | Core theme/settings prepared; focused9 tests and560 regressions PASS; Metro/native bundles PASS; independent final digest review pending |
+| Review agent | Independent engineering/design and security reviewers requested before handoff |
+| Security | Auth-only, no data/auth/cloud features; existing development release guard preserved; operational acceptance still pending |
+| Project | PENDING_SYNC: Project7 inaccessible with available API credentials; no successful board update claimed |
+| Next action | Validate/review exact local candidate; stop at READY FOR OWNER STAGE 3 PUBLICATION REVIEW |
+
+[Design](../../../docs/design/DESIGN.md) owns approved visual direction and proposed numeric values; [Theme](../../../apps/mobile/src/theme/README.md) owns technical behavior. Owner approves monochrome foundation, optional accents/fonts/material, local preferences; no final production geometry/native acceptance. Definition of Ready: verified identity/head/clean checkout and bounded direction; Done for local review requires exact-file inventory, compatible pinned dependencies, meaningful tests/diagnostics/startup, honest unavailable evidence and independent non-implementing reviews. Previous source/hosted results below remain historical evidence, not certification of this candidate.
+
+## Stage 3 local validation and handoff
+
+Current changes:18 files, only Owner-allowed paths. Four consumed UI components, one provider and local preferences; no cloud/auth/workout data implementation. Exact runtime additions: AsyncStorage2.2.0, expo-font58.0.12, expo-glass-effect58.0.6, expo-system-ui58.0.7, Inter0.4.3 and Nunito0.4.2; test-only react-test-renderer19.3.0 matches React19.3.0. Official Expo58.1.3 bundled module map and registry peer/license metadata were checked. Four font weights (two per family) are included in Android/iOS exports; packaged OFL license texts verified.
+
+Fresh519 attribution +33 security +8 governance regressions PASS. Nine focused test groups PASS: actual provider/component code with real React renderer and mocked native/storage/font/OS bridges, plus pure contrast/resolution and timed/racing persistence/font recovery. Renderer deprecation warning is disclosed; these are not native accessibility or rendering tests. Lint/strict TypeScript/format PASS, scoped links/governance/whitespace PASS across25 documents. Fresh empty-module/empty-store frozen install passed; final lockfile unchanged on frozen verification. No claim of current-candidate hosted CI/signatures: committing/publishing is unauthorized.
+
+Actual Metro start/status and full Android/iOS development bundles HTTP200 passed with appearance controls and font registrations present. Latest local Hermes exports passed both platforms with four consumed font assets. Offline Expo install check reports dependencies up to date with its offline reliability warning. Fresh Doctor command exited1:18/20 passed, remote config-schema and React Native Directory checks unavailable (DNS/proxy). Metro manifest-assets resolution also warned in offline mode; bundles/export success does not certify phone asset loading. Server was stopped after verification.
+
+Independent initial engineering review found MEDIUM filled-button focus-ring visibility and LOW unselected-loading spinner contrast issues. Fixed with contrasting inner focus borders/variant foreground and provider/component regression assertions. Initial security review found no actionable issue. Final exact-payload re-review results belong in handoff; source snapshot hashes recorded outside repo to avoid self-reference. Font timeout retry eviction, stale query/event handling and delayed-save queue ordering have focused coverage.
+
+UNVERIFIED: Android/iOS native font glyph/weight rendering, real persistence behavior, Liquid Glass compositing/performance, reduced-transparency native transitions, large text/screen readers/keyboard focus and Owner physical-device/visual acceptance. A deliberately unanimated UI introduces no custom Reduce Motion transition. Existing ngrok timeout and Project7 permission limitation remain open; no new tunnel success or board sync claimed. App numerical geometry remains a development proposal. Next action: Owner reviews exact local candidate and limitations; no commit, push, PR change, merge or deployment. Historical content below remains immutable evidence, not current authority.
+
+## Historical documentation and Stage 2 checkpoints
+
 # Premium documentation and architecture refinement
 
 **Purpose:** make existing specifications consistent, useful and maintainable while preserving approved product/security boundaries. **Scope:** documentation only. **Status:** Independent Review preparation.
