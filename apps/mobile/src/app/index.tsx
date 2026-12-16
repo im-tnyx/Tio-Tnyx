@@ -84,15 +84,49 @@ export default function HomeScreen() {
           title="Use System Font"
           onPress={() => t.update({ font: 'system' })}
         />
+        {(t.readError !== '' || t.readStatus === 'reading') && (
+          <>
+            <AppText accessibilityLiveRegion="polite">
+              {t.readStatus === 'reading'
+                ? 'Reading saved appearance…'
+                : t.readError}
+            </AppText>
+            <Button
+              title="Retry reading preferences"
+              loading={t.readStatus === 'reading'}
+              onPress={() => {
+                void t.retryRead();
+              }}
+            />
+          </>
+        )}
         <AppText accessibilityLiveRegion="polite">
-          {t.error ||
+          {t.saveError ||
             (t.saving
               ? 'Saving appearance…'
-              : 'Appearance saved or unchanged.')}
+              : t.pendingChanges
+                ? t.readStatus === 'ready'
+                  ? 'Changes are not saved. Save pending appearance to keep them.'
+                  : 'Changes are temporary. Recover saved preferences before saving.'
+                : t.saved
+                  ? 'Appearance saved.'
+                  : t.readStatus === 'ready'
+                    ? 'Appearance ready. No pending changes.'
+                    : 'Saved appearance is unknown; temporary defaults are not saved.')}
         </AppText>
-        {t.error !== '' && (
-          <Button title="Retry saving appearance" onPress={t.retrySave} />
+        {t.saveError !== '' && (
+          <Button
+            title="Retry saving appearance"
+            loading={t.saving}
+            onPress={t.retrySave}
+          />
         )}
+        {t.pendingChanges &&
+          t.readStatus === 'ready' &&
+          !t.saving &&
+          !t.saveError && (
+            <Button title="Save pending appearance" onPress={t.retrySave} />
+          )}
         <Button title="Reset to Monochrome" onPress={t.reset} />
       </Card>
       <AppText variant="caption">

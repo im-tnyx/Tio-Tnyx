@@ -25,6 +25,8 @@
 
 ## 01 / Ownership and authentication
 
+Current implementation persists only non-secret appearance preferences, owned technically by the [Theme README](../../apps/mobile/src/theme/README.md). The workout/account/backup contracts below are future requirements/proposals, not an implemented database. Appearance storage must not be treated as fitness persistence, credential storage or encryption evidence.
+
 | Boundary | Proposed behavior |
 | --- | --- |
 | Workout data | Device SQLite owns sessions/exercises/sets; no workout payload in Supabase requests |
@@ -185,7 +187,7 @@ Backups are user-controlled copies, not a workout backend. Retention, quotas, ne
 | Privacy | No workout payload in logs/analytics, no default telemetry SDK; explain consent/deletion without invented certification |
 | Recovery tests | Wrong key, tamper, oversized/truncated archive, future schema, profile mismatch, interrupted restore, low storage, device loss and provider revocation |
 
-See [Expo SQLite limitations](https://github.com/expo/expo/blob/main/docs/pages/versions/unversioned/sdk/sqlite.mdx) and [SecureStore backup behavior](https://github.com/expo/expo/blob/main/docs/pages/versions/unversioned/sdk/securestore.mdx). These mechanisms, native dependencies and resources are not authorized for PR #2 implementation.
+See [Expo SQLite limitations](https://github.com/expo/expo/blob/main/docs/pages/versions/unversioned/sdk/sqlite.mdx) and [SecureStore backup behavior](https://github.com/expo/expo/blob/main/docs/pages/versions/unversioned/sdk/securestore.mdx). These mechanisms, native dependencies and resources remain deferred and require their own bounded Owner implementation authorization; this documentation slice creates none.
 
 ---
 
@@ -275,7 +277,7 @@ Lifecycle state is not client-settable. Local durable readiness cannot be indepe
 
 ## 07 / Local ownership and lifecycles
 
-The device remains authoritative for the following domains; the existing conceptual session ER model is not a complete migration.
+The accepted direction makes the device authoritative for the following future domains; the existing conceptual session ER model is not a complete migration. Of these, only appearance preferences currently persist. Product owns feature intent, this document owns data/identity/recovery boundaries, architecture owns dependency/ADR decisions, and the preview guide owns validation procedures.
 
 | Local domain | Records and contract |
 | :--- | :--- |

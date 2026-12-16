@@ -159,19 +159,21 @@ Root generated directories are excluded locally via `.git/info/exclude`; the exi
 
 ## 07 / Testing strategy
 
-**Proposed future enforcement, not implemented tests/CI.** Existing root scripts cover the current shell only. The hosted560-test repository suite, most recently recorded in the Stage3 receipt, checks governance/security; it does not certify workout behavior or mobile accessibility. This refinement adds no application tests, guards or workflows.
+**Proposed future feature enforcement; current Theme tests are separate.** Existing local scripts cover lint/types/format and seventeen focused Theme test groups in the local F02 candidate. Hosted560 regressions check repository governance/security, including on the [published DOC-03 HEAD](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527); they do not run mobile lint/types/format/Theme tests/bundles or certify workout/native behavior. F02 extends the existing local Theme tests; no hosted mobile workflow or guard is added.
 
 | Contract | Owning future check | Acceptance boundary |
 | --- | --- | --- |
 | Design Token boundary | Import/literal checks with explicit reviewed layout exceptions | Features consume semantic variants; component state/style fixtures in both themes |
 | Dumb Screen boundary | Import and hook review; event-prop component tests | No storage/SDK/domain decisions in presentation; controller handles cancellation/error mapping |
 | Dependency direction | Feature public exports and import-graph checks | Domain has no React/native SDK imports; use cases depend on ports; UI never imports features |
-| Domain / use cases | Deterministic unit tests and fake repository ports | Invalid values, units, typed failures, cancellation and idempotent retries |
+| Domain / use cases | Deterministic unit tests; test-only in-memory repository adapters and repository contract tests only when a concrete feature requires them | Invalid values, units, typed failures, cancellation and idempotent retries; no production implementation inferred |
 | Persistence / adapters | Real temporary database integration and migration tests | Round trip, constraints, owner isolation, transaction failure and corrupt/older data |
 | Offline reliability | Process/background/network/clock fault scenarios | Durable state after interruption, no duplicate finish and explicit online-privilege denial |
 | Accessible shared UI | Roles/state/focus tests plus native screen readers | Touch targets, large text, keyboard, safe areas, reduced motion and modal focus restoration |
 | Appearance | Component state matrix and device captures | System changes and explicit Light/Dark, narrow/wide, long/localized text, loading/empty/error |
 | Native security / providers | Approved development build on Android/iOS | Key storage, SQLCipher, OS backups, callbacks, provider consent and restore failures |
+
+Validate real persistence separately through integration tests, including database transactions, migrations and recovery. Never treat test doubles as production implementations. Do not create speculative repository interfaces, fake backends, mock APIs or unused adapters. Backend-free development is governed by the [architecture boundary](../architecture/mobile-foundation.md#backend-free-development), not a fake network service.
 
 Record candidate SHA, device/OS/runtime, scenario, expected/actual result and redacted evidence. Static review, JavaScript exports, native execution and Owner acceptance are separate levels. Use synthetic owner-isolated fixtures. A mock provider cannot establish real consent, quotas or key recovery. Failures should identify a responsible module and reproducible case rather than an unexplained screenshot.
 
@@ -202,7 +204,9 @@ flowchart TD
 
 ## 08 / Stage 3 appearance acceptance
 
-Published Stage3 adds theme/accent/font/surface controls to the existing development-only Home. Run `pnpm --filter @tnyx/mobile test` for focused JavaScript/component tests, then existing lint/types/format/Expo checks. Stage3 signed publication is complete; DOC-03 edits have no commit/push/PR-update authority.
+Published Stage3 adds theme/accent/font/surface controls to the existing development-only Home. Run `pnpm --filter @tnyx/mobile test` for focused JavaScript/component tests, then existing lint/types/format/Expo checks. Stage3 and [DOC-03 signed publication](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) are complete; Stage 3.1B-1 documentation remains local and Stage 3.1C-2 adds an unpublished F02 recovery candidate; neither has commit/push/PR-update authority. [F01 remains unresolved; F02 local status](../../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings) is separate from published source and native acceptance. QA expectations below are acceptance targets.
+
+F02 local regression tests exercise read-only retry, late read success/failure, pending intent, save failure/order, watchdog and reset with test-only storage doubles. The current Home distinguishes read failure/retry, temporary/pending choices, explicit save, save failure/retry and acknowledged persistence. Use the [module contract](../../apps/mobile/src/theme/README.md#preferences-startup-and-failures) for API/state ownership. These checks do not establish real device persistence or hosted mobile CI.
 
 On Android and iOS verify all mode/accent/font/surface choices, cold reopen, large text, screen readers, focus, reduced transparency, custom-font timeout/retry and Solid fallback. Glass must be labeled available only when native capability checks succeed. System Font recovery and Reset to Monochrome stay accessible. JavaScript/mock tests and exports cannot certify native fonts/glass. Existing Doctor network errors, ngrok timeout and Project7 permission limitation remain unresolved unless freshly verified.
 
@@ -222,7 +226,8 @@ No physical-device acceptance is established. Every row must be executed separat
 | Select Solid, then Glass on supported/unsupported devices | Solid usable everywhere; Liquid Glass label only with capability support, native compositing/contrast/performance inspected |
 | Toggle iOS Reduce Transparency | Glass falls back to Solid; selected preference preserved; unknown capability fails closed |
 | Change all preferences; terminate/reopen app | Device-local choices restore; resolved System/material remain derived from OS/capability |
-| Reproduce storage rejection/delay only in a safe controlled test harness | In-memory choice stays active, visible error/delay; retry serialized, no false success; permanently hung write may need restart |
+| Reproduce storage read rejection/timeout safely; change choices and retry reading | Zero writes; stored base intact; recovered values merge deliberate pending choices, remain unsaved until explicit save |
+| Reproduce save rejection/delay safely; retry saving and explicit reset separately | Intended values retry in order; no duplicate active retry or false success; reset is intentional replacement; a permanently hung write may need restart |
 | Reproduce font load rejection/timeout safely in a controlled harness; retry/use System | System remains readable; retry works and stale results do not replace newer choice; no corrupting real assets |
 | Reset to Monochrome; cold reopen | System mode, neutral accent, System Font and Solid persist after successful save |
 | Increase OS text size; inspect narrow/wide layout and scroll | Labels/actions readable, reachable and not clipped; no duplicated safe insets |

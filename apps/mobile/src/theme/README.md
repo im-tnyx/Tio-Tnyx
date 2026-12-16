@@ -1,6 +1,6 @@
 # Core Theme implementation
 
-**Purpose:** own implementation, not duplicate the [visual contract](../../../../docs/design/DESIGN.md). **Status:** Stage 3 implementation published at `3ac11f3`; native/device acceptance pending. DOC-03 edits are local documentation only. Parent: [ADR-011](../../../../docs/architecture/mobile-foundation.md#application-design-system).
+**Purpose:** own implementation, not duplicate the [visual contract](../../../../docs/design/DESIGN.md). **Status:** Stage 3 implementation published at `3ac11f3`; native/device acceptance pending. DOC-03 documentation was [published](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527); Stage 3.1B-1 documentation and reviewed Stage 3.1C-2 F02 recovery remain preserved local work; Stage 3.1C-1 adds local F01 font-cache hardening pending final review/publication. Native and Owner acceptance remain pending. Parent: [ADR-011](../../../../docs/architecture/mobile-foundation.md#application-design-system).
 
 ## Quick start
 
@@ -16,16 +16,49 @@ export default function ExampleScreen() {
   return (
     <ScreenScaffold>
       <Card>
-        <AppText variant="title" accessibilityRole="header">Appearance</AppText>
-        <View style={{ borderBottomWidth: 1, borderColor: theme.colors.surfaceBorder }}>
+        <AppText variant="title" accessibilityRole="header">
+          Appearance
+        </AppText>
+        <View
+          style={{
+            borderBottomWidth: 1,
+            borderColor: theme.colors.surfaceBorder,
+          }}
+        >
           <AppText style={{ color: theme.colors.textSecondary }}>
             Resolved mode: {theme.mode}; selected mode: {theme.preferences.mode}
           </AppText>
         </View>
-        <Button title="Follow system" selected={theme.preferences.mode === 'system'}
-          onPress={() => theme.update({ mode: 'system' })} />
-        <Button title="Retry saving" loading={theme.saving}
-          disabled={!theme.error} onPress={theme.retrySave} />
+        <Button
+          title="Follow system"
+          selected={theme.preferences.mode === 'system'}
+          onPress={() => theme.update({ mode: 'system' })}
+        />
+        {theme.readError !== '' && (
+          <Button
+            title="Retry reading preferences"
+            onPress={() => {
+              void theme.retryRead();
+            }}
+          />
+        )}
+        <AppText accessibilityLiveRegion="polite">
+          {theme.readError ||
+            theme.saveError ||
+            (theme.pendingChanges
+              ? 'Appearance has unsaved changes.'
+              : 'No pending changes.')}
+        </AppText>
+        <Button
+          title={
+            theme.saveError
+              ? 'Retry saving appearance'
+              : 'Save pending appearance'
+          }
+          loading={theme.saving}
+          disabled={theme.readStatus !== 'ready' || !theme.pendingChanges}
+          onPress={theme.retrySave}
+        />
         <Button title="Reset to Monochrome" onPress={theme.reset} />
       </Card>
     </ScreenScaffold>
@@ -51,11 +84,26 @@ One provider follows OS appearance through useColorScheme, preserving explicit m
 
 Defaults are mode=`system`, accent=`neutral`, font=`system`, surface=`solid`. Selected values live in `theme.preferences`; resolved `theme.mode` follows OS only in System mode, while `theme.material` may be Solid despite a Glass preference.
 
-AsyncStorage2.2.0 stores only mode/accent/font/surface at `tnyx.preview.appearance.v1`, never credentials or workout data. Invalid JSON, unknown version, oversized data and unknown field values resolve their field defaults; unrelated extra fields are ignored. No automatic write occurs on hydration. Read timeout3s/failure allows a readable fallback with an overwrite warning. A loading scaffold with OS-neutral canvas gates the feature until hydration; a cold custom-font choice may visibly use System while the custom font loads, not an unreadable blank screen.
+AsyncStorage2.2.0 stores only mode/accent/font/surface at `tnyx.preview.appearance.v1`, never credentials or workout data. Invalid JSON, unknown version, oversized data and unknown field values resolve their field defaults; unrelated extra fields are ignored. No automatic write occurs on hydration or read retry. A3s read timeout/failure exposes temporary fallback choices with a read error; that fallback is not an authoritative stored base. A loading scaffold with OS-neutral canvas gates the feature until the initial attempt settles; a cold custom-font choice may visibly use System while the custom font loads, not an unreadable blank screen.
 
-Changes apply immediately in memory and queue device-local writes in order. Save failures are visible and retryable; reset uses the same write queue. A5s watchdog exposes delayed storage without racing a late uncancellable native write against newer writes. Retries remain serialized; a permanently hung native write requires restart. This deliberately prefers ordering over falsely reporting persistence success. No cross-device synchronization or encrypted preference claim.
+Recovery has separate `readError` and `saveError` states. `retryRead()` coalesces an active read and performs no writes. While the stored base is unknown, `update()` keeps only deliberately selected fields as a pending patch, displays them immediately and blocks persistence; `retrySave()` cannot write temporary defaults. Successful recovery merges the current pending patch over validated stored values without saving. `pendingChanges` remains visible until an explicit Save pending appearance action (`retrySave()`) or a subsequent different choice intentionally persists the merged values.
 
-Inter0.4.3/Nunito0.4.2 distribution packages supply licensed assets; the bundle references only Regular/Semibold for each family. expo-font58.0.12 caches successful loads, shares in-flight loads, times out visible loading after5s, releases a timed-out cache entry for retry and retries failures. Native font work cannot be cancelled; late completion is ignored by the inactive hook, and duplicate same-font retries use identical asset names. Switching ignores stale results. Preferred font stays stored during failure; `Use System Font` remains available. iOS resolves System explicitly; Android uses its native default; custom weights map to named assets, not fabricated files. Native appearance/glyph completeness remains UNVERIFIED.
+With a known base, normal changes queue validated snapshots in order. `retrySave()` requires a pending mutation and is a no-op while saving or when nothing is pending. The existing `reset()` is a separate explicit full replacement, not read recovery; it invalidates outstanding reads and queues defaults intentionally. Read generations ignore stale success/failure after timeout, retry or reset. A5s write watchdog reports delay without abandoning the native write or racing retries; later writes remain serialized. A permanently hung write requires restart. Only acknowledged persistence of the latest mutation sets `saved=true` and clears pending state; failures remain visible. No cross-device synchronization or encrypted preference claim.
+
+Compatibility: key/schema stay version1. `update`, `reset`, `retrySave`, `saving` and aggregate `error` remain available; `error` derives from separate read/save errors. Additive `retryRead`, `readStatus`, `readError`, `saveError`, `pendingChanges` and `saved` drive recovery UI. Legacy `hydrated` means the initial attempt settled so existing root composition can show recovery controls; it never authorizes persistence. `readStatus='ready'` means a validated read base or an explicitly chosen reset base, not necessarily a completed save. Initial hydration without a mutation never claims a new save.
+
+Inter0.4.3/Nunito0.4.2 distribution packages supply licensed assets; the bundle references only Regular/Semibold for each family. expo-font58.0.12 caches successful loads, shares in-flight loads, times out visible loading after5s, releases a timed-out cache entry for retry and retries failures. Failure and timeout cleanup remove a cache entry only when it still references that same operation. A timed-out operation rejecting late cannot evict a newer pending or successful retry; late success never reinstalls the expired entry. Current failures still evict their own entry for a legitimate retry. The public `Promise<void>` API,5s bound, asset names and successful/in-flight reuse are unchanged. Native font work cannot be cancelled; the inactive hook ignores stale UI results and overlapping same-font retries use identical assets. Cache identity safety does not certify native loading, glyphs or cancellation. Switching ignores stale results. Preferred font stays stored during failure; `Use System Font` remains available. iOS resolves System explicitly; Android uses its native default; custom weights map to named assets, not fabricated files. Native appearance/glyph completeness remains UNVERIFIED.
+
+<a id="confirmed-unresolved-audit-findings"></a>
+
+## Audit findings and local recovery status
+
+Stage 3.1A demonstrated both findings against published source using controlled promises/storage doubles. Stage 3.1B-1 documented them without runtime changes. Local F02 recovery and F01 cache hardening supersede only their respective earlier preparation statuses; neither is published or native-device evidence.
+
+- **F01 — font cache operation identity (MEDIUM audit finding):** published source allowed expired A’s late rejection to unconditionally delete newer B’s entry. Stage 3.1C-1 locally guards that cleanup by exact operation identity. Controlled regressions cover late rejection during and after B success, late A success, owned failure cleanup, reuse, family independence and actual provider state. Final local validation/review is recorded in the checkpoint/handoff; published source has not received this fix.
+- **F02 — read failure versus save retry (MEDIUM audit finding):** published source could overwrite existing stored preferences with fallback defaults through a generic retry. Stage 3.1C-2 locally separates read-only recovery, pending user intent, explicit save and reset as described above. Deterministic regression coverage validates the local candidate; final validation/review is recorded in the active checkpoint/handoff. Real native storage acceptance remains pending.
+
+The Quick Start uses the local F02 API. Existing published source has not received either fix. The local F01 change leaves F02 behavior and its existing tests intact; device persistence and native font acceptance remain UNVERIFIED.
 
 ## Materials and shared components
 
@@ -65,6 +113,6 @@ Button owns target size, accessible state and press/focus/loading behavior. AppT
 
 ## Tests, licensing and performance
 
-Run `pnpm --filter @tnyx/mobile test`: Node test runner with TypeScript transpilation and real React/react-test-renderer19.3.0. Native primitives, storage, fonts and OS events are mocked for component/provider tests. The renderer's upstream deprecation warning is disclosed; it is test-only, pinned to matching React, and not native accessibility/visual evidence. Contrast and preference logic are pure; actual provider subscriptions, save failure/retry, typography fallback, component state and release guard are exercised. Native Android/iOS checks are separate.
+Run `pnpm --filter @tnyx/mobile test`: Node test runner with TypeScript transpilation and real React/react-test-renderer19.3.0. Native primitives, storage, fonts and OS events are mocked for component/provider tests. The renderer's upstream deprecation warning is disclosed; it is test-only, pinned to matching React, and not native accessibility/visual evidence. Contrast and preference logic are pure; actual provider subscriptions, save failure/retry, typography fallback, component state and release guard are exercised. The prior17 F02 test groups remain intact, including zero-write read rejection/timeout/retry, saved-base preservation, pending-field reconciliation, stale read/reset outcomes, intended save retry, rapid ordered mutations, hung-write watchdog, v1 fallback and actual Home recovery states. Six F01 groups bring the current local total to23: controlled promises/clocks exercise pending and successful reuse, owned failure eviction, timeout/retry, stale rejection before/after retry success, stale success, family isolation and actual provider loading/fallback state. Test module mocks/cache entries are restored; no new test dependency or native execution is introduced. Deferred promises and controlled clocks replace elapsed-time assumptions for new recovery cases. Native Android/iOS checks are separate; storage doubles cannot certify AsyncStorage durability.
 
 Font files are upstream Inter/Nunito OFL-1.1 distributions, package tooling MIT. Preserve each package's bundled OFL text in distribution/license handling; do not claim trademark ownership. See `node_modules/@expo-google-fonts/inter/LICENSE_FONT` and `node_modules/@expo-google-fonts/nunito/LICENSE_FONT`. No external font fetch at runtime; no new cloud or analytics code. Font payload and native surface performance require device measurement before release. Avoid per-screen OS listeners and repeated native font loads; tokens are memoized by resolved mode/accent.

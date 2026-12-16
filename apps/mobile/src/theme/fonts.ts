@@ -17,7 +17,7 @@ export function loadSelectedFont(font: Preferences['font']): Promise<void> {
   let operation = pending.get(font);
   if (!operation) {
     operation = loadAsync(sources[font]).catch(() => {
-      pending.delete(font);
+      if (pending.get(font) === operation) pending.delete(font);
       throw new Error('Font unavailable');
     });
     pending.set(font, operation);

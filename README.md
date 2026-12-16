@@ -23,7 +23,7 @@
 ---
 
 > [!IMPORTANT]
-> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript, pnpm/Turbo and the Core Theme/shared UI/Appearance controls are implemented and published. Appearance preferences persist device-locally; workout/account data does not. Workouts, authentication, workout/account persistence and backups remain deferred. The [signed Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records startup, hosted checks and unresolved tunnel/device acceptance. DOC-03 is documentation-only reconciliation; future architecture does not imply shipped features.
+> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript, pnpm/Turbo and the Core Theme/shared UI/Appearance controls are implemented and published. Appearance preferences persist device-locally; workout/account data does not. Workouts, authentication, workout/account persistence and backups remain deferred. The [signed Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records startup, hosted checks and unresolved tunnel/device acceptance. The [signed DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) records subsequent documentation reconciliation. Stage 3.1B-1 is a local documentation-only candidate; future architecture does not imply shipped features.
 
 ## 01 / Built around your training
 
@@ -97,7 +97,7 @@ flowchart TB
 | Security foundation | **DELIVERED** | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), same-tree signed root and [Phase 0 receipt](.ai/tasks/active/phase-0-foundation.md) |
 | Main CI, push and catch-up audits | **VERIFIED** | Historical runs linked in the Phase 0 receipt |
 | Stage 1 / V3 documentation | **BOUNDED BASELINE ACCEPTED** | Owner accepts minimal Stage 2 direction; deferred decisions and documentation visual acceptance remain explicit |
-| Genuine App positive evidence | **PUBLISHED STAGE 3 PASS** | Both App `5032971` contexts and560 hosted regressions pass on `3ac11f3`;9 Theme tests are local evidence; DOC-03 edits need separate validation |
+| Genuine App positive evidence | **PUBLISHED DOC-03 PASS** | [Receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527): hosted560 and both App `5032971` contexts SUCCESS on `f66e14e`;9 Theme tests are local evidence, not hosted mobile CI; current uncommitted docs need separate validation |
 | Full operational security acceptance | **DEFERRED FOR LIMITED DEVELOPMENT** | Owner risk disposition, not test PASS; negative publication and bypass remain prohibited |
 | Mobile foundation | **PUBLISHED DEVELOPMENT SHELL** | [Stage3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114); usable tunnel and Owner physical-device acceptance pending |
 
@@ -157,7 +157,7 @@ Scan the Expo Go QR on Android/iOS using a client compatible with SDK 58. No loc
 
 ## 08 / One documentation language
 
-The document system uses text hierarchy, whitespace and semantic diagrams instead of decorative assets. This visual language belongs to documentation; mobile branding, fonts and geometry remain Owner decisions.
+The document system uses text hierarchy, whitespace and semantic diagrams instead of decorative assets. This visual language belongs to documentation; mobile appearance/fonts follow the approved visual contract, while numerical geometry and native visual acceptance remain pending.
 
 | Role | Reference | Non-color meaning |
 | --- | --- | --- |
@@ -174,7 +174,8 @@ Main-document anatomy: identity → title → purpose/scope/status → related n
 | --- | --- |
 | This README | Entry point, status vocabulary, documentation visual language and navigation |
 | Product | Journeys, requirements, acceptance and roadmap |
-| Architecture | Dependency direction, Design System and ADR proposals |
+| Architecture | Runtime/feature boundaries and ADR decisions; links to visual and technical Design System owners |
+| Design / module | DESIGN.md owns visual rules; Theme README owns actual integration and known technical risks |
 | Data ownership | Identity/data boundaries, threats and recovery |
 | Development | Reproduction, future testing strategy and device evidence |
 
@@ -183,7 +184,7 @@ The target information architecture is an evolution plan, not a file checklist. 
 
 ## 09 / Core appearance foundation
 
-Stage 3 implemented and published: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Native/device/visual acceptance remains pending; publication is recorded in the Stage3 receipt. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.
+Stage 3 implemented and published: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Native/device/visual acceptance remains pending; publication is recorded in the Stage3 receipt. The audit confirmed [unresolved F01/F02](apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings); this documentation slice does not fix them. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.
 
 
 <a id="documentation-authority"></a>
@@ -194,7 +195,7 @@ Stage 3 implemented and published: monochrome Light/Dark/System, neutral or opti
 | --- | --- |
 | What is implemented? | Runtime TypeScript/configuration, installed dependency pins and verified runtime evidence |
 | What direction/rules are approved? | Canonical docs/ product, visual design, architecture and acceptance requirements |
-| What architecture was accepted? | ADR-011 records accepted Core Theme direction and separates future proposals; it is not a second usage manual |
+| What architecture was accepted? | Existing ADR records own their stated decisions/history; ADR-011 accepts Core Theme direction, while ADR-010 and ADR-007 remain proposed; ADRs are not duplicate usage manuals |
 | How should a feature use Theme/UI? | Theme README owns public API usage, token ownership, preferences, fallback behavior and shared UI integration |
 | What was delivered/tested, and what is blocked? | Current task checkpoints and exact-head GitHub receipts/checks |
 | What happened earlier? | Historical preparation/audit records, retaining their original revision and limits |

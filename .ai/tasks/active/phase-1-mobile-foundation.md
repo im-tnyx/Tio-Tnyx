@@ -1,3 +1,88 @@
+# Stage 3.1C-1 — F01 font cache race hardening
+
+**Status:** local correction validated; Owner review pending, publication unauthorized. **Goal:** prevent stale native font rejection from evicting a newer cached operation without changing F02 or visual behavior.
+
+| Field | Record |
+| --- | --- |
+| Task / assignment / writer | TNYX-MOBILE-01 / STAGE-3.1C-1 / Codex `/root`, sole writer; independent reviewers read only |
+| Starting local/remote HEAD / delivery | `f66e14e89479d85dcfcaa31872abc3c603cf02dd`, feat/mobile-foundation, existing open Draft PR2 |
+| Main / parent | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` unchanged / parent3ac11f3 |
+| Preserved candidate | B-1 + F02 combined digest `0fbcbbb8863a4e9636411fe233c4a888a8c8d3d26f740c3994bff38658b1df9c` verified before edits; full12-file raw snapshot and tracked hashes preserved outside repo |
+| Scope | Only fonts.ts, existing theme.test.cjs, Theme README, current router and this brief |
+| Authority / non-goals | Local F01 correction/tests/docs/checks/review only; no F02 changes, assets/tokens/geometry/APIs/dependencies/configuration/ignore/protected edits, new branch/PR, commit/push/PR metadata, merge or deployment |
+| Ownership / next gate | One local worktree; no observed competing edits, other machines UNKNOWN. Exact-candidate engineering/security review then Owner F01 review; publication remains separately authorized |
+
+## Root cause, correction and validation
+
+Before edits, actual current source reproduced A timeout → B success → A late rejection → unnecessary third native load. The inner rejection handler deleted by font key without checking ownership; the existing outer timeout handler already checked identity. The minimal local correction applies the same cached-operation identity guard to inner failure cleanup. Public font API, assets,5s timeout, pending/success reuse, fallback and native cancellation limitations are unchanged.
+
+All prior17 tests/mocks/assertions remain a byte-identical prefix of the test file. Six appended deterministic groups bring focused coverage to23 PASS: normal/pending/success reuse, current failure/retry, old rejection during/after B success, old success after retry, family independence and real provider loading/fallback state with mocked native work. No test dependency added. Fresh lint, strict TypeScript, root formatting, virtual Quick Start types, supported links/anchors across25 documents, committed governance and whitespace PASS. Fresh519 attribution +33 security +8 governance regressions PASS. A targeted new race regression also failed as expected against unmodified HEAD font source loaded only in a test process, confirming it detects the original defect without editing working files. Initial independent engineering/security reviews found no actionable issue and independently ran23 tests; exact final payload/review evidence belongs in handoff.
+
+The [Theme technical contract](../../../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings) owns current local F01/F02 status. Native fonts/Glass/persistence/accessibility, Owner visual/device/geometry acceptance and operational negative/source/freshness/credential-isolation security gates remain pending. Earlier Doctor18/20 with2 remote checks unavailable, offline warnings, ngrok timeout and missing hosted mobile CI remain limitations. No native or publication acceptance is inferred from local tests.
+
+## Preserved B-1 and F02 checkpoints
+
+Everything below is the exact pre-F01 local task checkpoint/history, preserved verbatim. Its F01-unresolved and F02-only authority statements record those earlier slices; current F01 authority/status above supersedes only that task boundary. No prior receipt or F02 implementation is rewritten. Final digest and exact reviewer outcomes remain in handoff to avoid self-reference.
+
+# Stage 3.1C-2 — F02 preference recovery hardening
+
+**Status:** local implementation validated; Owner review pending, publication unauthorized. **Goal:** prevent read recovery from overwriting stored appearance while preserving deliberate pending user changes.
+
+| Field | Record |
+| --- | --- |
+| Task / assignment / writer | TNYX-MOBILE-01 / STAGE-3.1C-2 / Codex `/root`, sole implementation writer |
+| Starting local/remote HEAD | `f66e14e89479d85dcfcaa31872abc3c603cf02dd`; parent3ac11f3; existing open Draft PR2 on feat/mobile-foundation |
+| Main | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8`, unchanged |
+| Existing work | Eight-file Stage3.1B-1 candidate digest `985e3ef6dd932b569cfd20d65b5c72a3204bd3d71cc2fbc9ad224546f2e9cfe3` verified; raw snapshot preserved outside repository; no competing edits observed |
+| Scope | preferences.ts, ThemeProvider.tsx, Home index.tsx, existing theme.test.cjs, Theme README, mobile-preview, current router and this brief only |
+| Non-goals / authority | No F01 fix, geometry/tokens/assets/schema/key changes, dependencies/configuration/ignore/protected edits, new branch/PR, commit/push/PR metadata, merge or deployment |
+| Review / next gate | Focused independent non-implementing engineering/security review, then Owner F02 implementation review; publication separately authorized |
+
+## Defect, implementation and evidence
+
+Before edits, actual source reproduced F02: read failure followed by generic retrySave wrote fallback defaults over existing dark/violet/Inter settings. Reproduction used test-only storage; no real device data touched. Stage3.1C-2 separates read errors/retry from save errors/retry, retains pending field intent while the base is unknown, merges it after read-only recovery and requires an explicit action to persist. Read generations guard stale results/reset; existing ordered writes and non-abandoning5s watchdog remain. Storage key/schema stayv1. The [Theme contract](../../../apps/mobile/src/theme/README.md#preferences-startup-and-failures) owns public API compatibility and recovery details.
+
+Focused17 groups PASS, including zero-write read rejection/timeout/retry, pending merge and stale/reset outcomes, intended save retry/order, watchdog, fallback compatibility and real Home component states with mocked native bridges. Fresh lint, strict TypeScript, root formatting, virtual Quick Start typecheck, supported links/anchors across25 documents, committed governance and whitespace PASS. Existing519 attribution +33 security +8 governance regressions PASS. Independent engineering/security source reviews found no actionable issue; exact final full-candidate review outcomes and commands are recorded in handoff. Earlier test expectations that saved after a read timeout were replaced with non-destructive recovery coverage; no current assertion promises that unsafe behavior.
+
+F01 remains confirmed/unresolved; fonts.ts is unchanged. Real native persistence, font/Glass/accessibility and Owner visual/device acceptance remain UNVERIFIED. Earlier Doctor18/20 with2 unavailable remote checks, offline warnings, ngrok timeout and operational negative/source/freshness/credential-isolation gates remain pending. Local tests are not hosted mobile CI, publication or production readiness.
+
+## Preserved Stage 3.1B-1 checkpoint and earlier history
+
+Everything below is the exact prior local documentation checkpoint/history, retained verbatim. Its F02-unresolved and docs-only authority statements describe that earlier slice; current F02 scope/status above supersedes only those statements for this task. Outside the approved overlap, B-1 documentation bytes remain unchanged. Final candidate identity, checks and reviewer findings belong in handoff; no self-referential digest is embedded.
+
+# Stage 3.1B-1 — Canonical documentation reconciliation
+
+**Status:** local documentation candidate; Owner review pending. **Goal:** reconcile current implementation/publication status and bounded development guidance without runtime changes.
+
+| Field | Current record |
+| --- | --- |
+| Task / assignment / writer | TNYX-MOBILE-01 / STAGE-3.1B-1 / Codex `/root`, sole writer and coordinator |
+| Starting local/remote HEAD / parent | `f66e14e89479d85dcfcaa31872abc3c603cf02dd` / `3ac11f3949ca6d23652139904c9f54f8ea056a97` |
+| Delivery / base | Existing open Draft PR2, feat/mobile-foundation; main `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` unchanged |
+| Ownership evidence | Clean checkout and matching refs verified before edits; one local worktree; no observed competing edits; other machines UNKNOWN |
+| Owner authority | Local documentation edits, validation and separate review only; no commit/push/PR/tracker changes, runtime/tests/dependencies/configuration/protected edits, merge or deployment |
+| Review / next gate | Independent non-implementing documentation/engineering and security review of exact candidate; Owner documentation review before any separately authorized publication |
+
+Allowed existing paths: `.ai/current.md`, this brief, `README.md`, `docs/product/workout-app.md`, `docs/architecture/mobile-foundation.md`, `docs/architecture/data-ownership-and-backup.md`, `docs/development/mobile-preview.md`, `apps/mobile/src/theme/README.md`. No new documents/directories, security baseline, backend scaffolding, F01/F02 remediation or other implementation slice.
+
+## Current evidence and open findings
+
+Stage3 Core Theme, four shared UI primitives, development Appearance controls and appearance-only device preferences are implemented. Workout/SQLite/production Auth/backup/AI/backend functionality is not implemented. Accepted direction, proposals and native acceptance follow the [existing authority contract](../../../README.md#documentation-authority); no ADR is newly accepted here.
+
+[DOC-03 signed publication receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) verifies starting HEAD, parent, six-file payload SHA256 `3fea91cea03cd06e9f1ff2fe80513b416af14f2b32f8605a0119db1fcfa79c04`, valid GitHub signature and hosted560 PASS (run49757989601/job153285507767). Required App5032971 checks153286160810/153286165291 succeeded at that HEAD. These are publication evidence, not a new test run or evidence for this uncommitted candidate. Prior local9 Theme tests use mocked native bridges, not hosted mobile CI or native acceptance.
+
+Stage3.1A read-only audit confirmed MEDIUM F01/F02, owned by the [Theme technical findings](../../../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings); both remain unresolved and require separately approved fixes/tests. Its root format check failed on Theme README; this slice corrects documentation formatting only. Hosted mobile lint/types/format/Theme/bundle gates remain absent. Tracked-ignore hygiene, ADR-010 adoption and deferred identity/data/recovery decisions require separate scopes.
+
+Native fonts/Glass, real-device persistence, accessibility and Owner Theme/geometry/device acceptance remain UNVERIFIED/pending. Historical Doctor18/20, two unavailable remote checks, offline warnings and ngrok timeout remain unresolved. Full operational negative/source/freshness/credential-isolation security acceptance remains pending. No new native result, security waiver or production-readiness claim.
+
+## Validation and handoff boundary
+
+Definition of Ready: Owner eight-path authority, unchanged audited source, clean matching refs and current PR receipts verified. Definition of Done for local review: exact allowed-file diff, preserved history/anchors, consistent current/proposed/deferred states, supported links/anchors, existing formatting and governance checks, unchanged TSX behavior/type validity, whitespace and independent review. Actual commands/results and final candidate identity belong in handoff; unavailable checks stay explicit. Next action is Owner review of this local documentation candidate; no later slice is authorized.
+
+## Historical DOC-03 preparation and earlier checkpoints
+
+Everything below is preserved verbatim. Its local-preparation and publication-restriction wording records its original point in time; the signed DOC-03 receipt above supersedes its delivery status. Earlier evidence is not a fresh validation of Stage 3.1B-1.
+
 # DOC-03 — Documentation reconciliation
 
 **Status:** local candidate preparation; Stage 3 publication is complete. **Purpose:** reconcile current facts and documentation authority without application changes.

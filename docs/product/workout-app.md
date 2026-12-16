@@ -4,7 +4,7 @@
 
 <kbd>PRODUCT DIRECTION</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE FEATURES DEFERRED</kbd>
 
-**Purpose:** define the workout product boundary and acceptance model. **Status:** approved direction; detailed MVP behavior is proposed. **Delivery:** Stage 2 development Home is implemented; workout/account/backup functionality remains deferred. This refinement is documentation only.
+**Purpose:** define the workout product boundary and acceptance model. **Status:** approved direction; detailed MVP behavior is proposed. **Delivery:** Stage 3 Core Theme/shared UI/Appearance controls and device-local appearance preferences are implemented and published; workout/account/backup functionality remains deferred. This refinement is documentation only.
 
 [Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Data ownership](../architecture/data-ownership-and-backup.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -23,7 +23,7 @@
 <a id="v3-decision-boundary"></a>
 
 > [!IMPORTANT]
-> **V3 direction and approval boundary.** The Owner requests account-required production onboarding, TypeScript and authoritative local SQLite. These refine earlier product proposals. Supabase private profiles, entitlements, client context and avatar storage are **proposed boundary expansion**, awaiting separate Owner acceptance. The existing accepted Supabase boundary remains Auth-only until that decision. Only the minimal Stage 2 shell is implemented. SQLite persistence, production Auth and all private account resources remain deferred.
+> **V3 direction and approval boundary.** The Owner requests account-required production onboarding, TypeScript and authoritative local SQLite. These refine earlier product proposals. Supabase private profiles, entitlements, client context and avatar storage are **proposed boundary expansion**, awaiting separate Owner acceptance. The existing accepted Supabase boundary remains Auth-only until that decision. The Stage 2 shell and Stage 3 Core Theme are implemented; [DOC-03](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) subsequently reconciled documentation. SQLite persistence, production Auth and all private account resources remain deferred.
 
 ---
 
@@ -115,6 +115,7 @@ Production OS-backup behavior, encryption, consent and deletion belong to [data 
 | --- | --- | --- |
 | 1 — historical | Docs and clean PR-based App positive evidence | Authorized; no app coding/install |
 | 2 — implemented development shell | pnpm/Turbo, Router, strict TS and starter Home | Signed publication verified; usable tunnel and Owner device acceptance pending |
+| 3 — implemented Core Theme | Monochrome modes, accents/fonts/material fallback and appearance-only preferences | Signed publication verified; F01/F02 and Owner native/visual acceptance remain open |
 | Later: workout slice | SQLite-backed recording/resume/history | Separate product/persistence approval |
 | Later: identity | Auth, profile isolation and session management | Account lifecycle, offline unlock and secure binding decisions |
 | Later: recovery | Encrypted backups and provider-specific builds | Key lifecycle, migration/corruption/device tests |
@@ -200,7 +201,7 @@ Persist non-secret onboarding checkpoints locally and resume after interruption.
 
 ## 07 / App-first implementation order
 
-Each slice needs its own bounded implementation approval. Production Auth and cloud integration are not prerequisites for developing an isolated local workout experience.
+Each slice needs its own bounded implementation approval. Production Auth and cloud integration are not prerequisites for developing an isolated local workout experience. Backend-free development permits no fake authentication, billing, synchronization or misleading production save success. Once implemented, production fitness persistence uses approved real local storage. Architecture owns the [backend-free boundary](../architecture/mobile-foundation.md#backend-free-development); development documentation owns [test-only adapter evidence limits](../development/mobile-preview.md#testing-strategy).
 
 | Order | Slice | Observable exit |
 | :--- | :--- | :--- |
@@ -245,7 +246,7 @@ Define opaque local owner IDs and versioned migration contracts in slice 03. Dev
 
 ## 08 / Product acceptance ownership
 
-Next proposed implementation is Design System and navigation after Owner approval of ADR-011 and visual decisions. Persistence follows as a separate slice with ownership/migrations; it is not implicit in this refinement. Screen order is an intended experience, while OTP-first enrollment, required sensitive fields and private account storage remain feasibility/privacy decisions. No proposal overrides Auth-only authority.
+Core Theme direction in ADR-011 is accepted and implemented; its native/visual acceptance remains pending. Further App Shell/navigation work and ADR-010 adoption need separate bounded approval. Persistence follows as a separate slice with ownership/migrations; it is not implicit in this refinement. Screen order is an intended experience, while OTP-first enrollment, required sensitive fields and private account storage remain feasibility/privacy decisions. No proposal overrides Auth-only authority.
 
 | Product state | Required future evidence |
 | --- | --- |

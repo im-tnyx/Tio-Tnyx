@@ -2,9 +2,9 @@
 
 # Mobile foundation architecture
 
-<kbd>STAGE 2 BASELINE</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE CONTRACTS PROPOSED</kbd>
+<kbd>STAGE 3 DEVELOPMENT BASELINE</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE CONTRACTS PROPOSED</kbd>
 
-**Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** minimal Expo/Router/strict TypeScript/pnpm/Turbo shell implemented; future feature and Design System contracts proposed. **Scope:** this refinement is documentation only; no app modules or dependencies added.
+**Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** Expo/Router/strict TypeScript/pnpm/Turbo and Stage 3 Core Theme/shared UI are implemented and published. ADR-011 core direction is accepted; broader feature/component contracts remain proposed or deferred. **Scope:** this refinement is documentation only; no app modules or dependencies added.
 
 [Product](../product/workout-app.md) · [Data ownership](data-ownership-and-backup.md) · [Preview](../development/mobile-preview.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -71,7 +71,10 @@ Implemented foundation layout (future feature directories are not scaffolded):
 
 ```text
 apps/mobile/
-  src/app/             # Thin Router layout and development Home
+  src/app/             # Release guard, provider composition and development Home
+  src/theme/           # Implemented model, preferences, font loading and ThemeProvider
+  src/components/ui/   # AppText, Button, Card and ScreenScaffold
+  tests/               # Focused Theme tests with mocked native bridges
   app.json
   eslint.config.js
   package.json
@@ -83,7 +86,7 @@ pnpm-lock.yaml
 turbo.json
 ```
 
-Extract `packages/` only for real shared code. Keep routes thin once use cases exist. Avoid unused repositories/stores/adapters; Stage 2 must not scaffold complete auth, persistence or backup to match the diagram.
+Extract `packages/` only for real shared code. Keep routes thin once use cases exist. Avoid unused repositories/stores/adapters; the foundation must not scaffold complete auth, persistence or backup to match the future diagram. Runtime source owns implementation truth; [DESIGN](../design/DESIGN.md) owns visual rules, [Theme README](../../apps/mobile/src/theme/README.md) technical usage, and task/PR receipts revision-specific delivery evidence.
 
 ---
 
@@ -288,7 +291,15 @@ Arrows mean imports except labeled implementation/injection edges. Domain import
 
 Use explicit dependency injection at composition, not a global service locator. Validate route input at the boundary. Pass opaque owner IDs through use cases and enforce them again in storage; a controller is not an authorization boundary. Async operations model idle/loading/success/empty/error, cancellation and retry; stale requests must not overwrite a switched account or unmounted screen. Domain failures are typed and mapped to actionable UI, never raw provider errors. Transactions and idempotency belong to the owning use case/adapter contract.
 
-Acceptance before feature adoption: deterministic domain tests, fake-port use-case tests, real-adapter integration tests, import-direction review and accessible screen-state checks. These are [future enforcement contracts](../development/mobile-preview.md#testing-strategy), not implemented guards. The existing starter Home may use local style values until an approved Design System migration; no retroactive compliance claim.
+Acceptance before feature adoption: deterministic domain/use-case tests, test-only in-memory repository adapters and repository contract tests only for concrete feature needs, real-adapter integration tests, import-direction review and accessible screen-state checks. These are [future enforcement contracts](../development/mobile-preview.md#testing-strategy), not implemented guards. Current Home consumes the implemented Theme/shared UI; this does not establish ADR-010 adoption or native acceptance.
+
+<a id="backend-free-development"></a>
+
+### Backend-free development boundary
+
+App-first development needs no custom backend. Future local features use approved real local persistence when durability is required; test doubles are test-only and cannot certify SQLite transactions, migrations or recovery. Follow the owning [testing contract](../development/mobile-preview.md#testing-strategy); no speculative interfaces, fake backends, mock APIs or unused adapters.
+
+A future backend may be proposed only for a concrete capability that cannot safely or correctly run on-device, such as protected provider credentials or trusted billing/AI operations. Document the need, data/trust boundary and alternatives, then obtain explicit Owner approval before creating a service. No backend stack or infrastructure is selected here; Supabase remains Auth-only and device workout data remains authoritative. Encrypted user-controlled backups are separate from synchronization, under [data ownership](data-ownership-and-backup.md).
 
 <a id="application-design-system"></a>
 
@@ -315,11 +326,11 @@ flowchart TD
 
 Arrows mean value derivation/composition, not reverse imports. Primitives are raw palette/units; foundations name type/spacing/sizing/surface scales; semantics describe meaning such as text-primary, surface-raised, action-primary and feedback-error; component tokens bind those roles to states. Features consume shared component variants, not primitive values. Component tokens cannot import screens. Avoid a second parallel theme or feature-specific token copies.
 
-| Contract | Proposed owner and acceptance |
+| Contract | Owner and acceptance; implemented scope limited by ADR-011 above |
 | --- | --- |
 | System / Light / Dark | Root ThemeProvider owns explicit preference and resolves System from OS changes; persist preference separately from resolved appearance; deterministic startup fallback and no theme flash |
 | Semantic colors | Paired text/background, borders, focus, disabled and feedback roles in both themes; never encode success/error only by hue; normal text contrast at least4.5:1, large text3:1, meaningful UI boundaries3:1 |
-| Typography | Named display/title/body/label/caption roles with weight and line-height; system font initially unless Owner approves a licensed asset; font scaling and locale expansion without clipped fixed-height text |
+| Typography | Named display/title/body/label/caption roles with weight and line-height; System default with approved optional Inter/Nunito400/600; additional assets require approval; font scaling and locale expansion without clipped fixed-height text |
 | Spacing / sizing / geometry | Named density/space/control scales; screen layout may calculate responsive dimensions, but cannot introduce ad hoc palette/type/radius constants; numeric scales and breakpoints need approval |
 | Radius / borders / surfaces | Named radius, divider and surface levels; platform-specific elevation maps to the same semantic hierarchy; avoid nested cards without information purpose |
 | Iconography | Consistent approved icon family/stroke/optical sizing; labeled controls or accessible names; decorative icons hidden from assistive technology; no color-only action meaning |
@@ -339,4 +350,4 @@ Arrows mean value derivation/composition, not reverse imports. Primitives are ra
 | ScreenScaffold | Surface, insets, keyboard and scroll policy; explicit status bar/overlay ownership |
 | Loading / Empty / Error | Honest operation state, actionable retry and non-sensitive message; no fabricated data or success |
 
-Components receive typed props/events and semantic variants. Keep one implementation per shared interaction pattern, while retaining genuinely feature-specific composition locally. Unit tests cover state/interaction; visual/device review covers themes, text scaling, focus and reduced motion. Future token/import checks should allow reviewed layout calculations and platform adapters rather than banning every numeric literal. No component, token engine, ThemeProvider or CI enforcement is implemented in this documentation delivery.
+Components receive typed props/events and semantic variants. Keep one implementation per shared interaction pattern, while retaining genuinely feature-specific composition locally. Unit tests cover state/interaction; visual/device review covers themes, text scaling, focus and reduced motion. Future token/import checks should allow reviewed layout calculations and platform adapters rather than banning every numeric literal. Stage 3 implements the consumed token layers, ThemeProvider and four shared primitives described in the Theme README. Broader components and future enforcement remain deferred; hosted mobile quality gates are not implemented. Stage 3.1B-1 changes documentation only and does not resolve the [confirmed Theme findings](../../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings).

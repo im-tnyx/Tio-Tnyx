@@ -120,6 +120,7 @@ function useThemeState() {
     fontReady: fontStatus === 'ready',
     update: store.update,
     reset: store.reset,
+    retryRead: store.retryRead,
     retrySave: store.retrySave,
     retryFont: () => setAttempt((x) => x + 1),
   };

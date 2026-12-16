@@ -12,13 +12,20 @@ const osListeners = new Set();
 let transparencyListener;
 let stored = null;
 let failSave = false;
+let failRead = false;
+let readOverride;
+let storageWrites = 0;
 let fontFailures = false;
 let fontHang = false;
 let fontCalls = 0;
 let nativeGlass = false;
 const storage = {
-  getItem: async () => stored,
+  getItem: async () => {
+    if (failRead) throw Error('read');
+    return readOverride ? readOverride() : stored;
+  },
   setItem: async (_key, value) => {
+    storageWrites++;
     if (failSave) throw Error('disk');
     stored = value;
   },
@@ -335,40 +342,590 @@ test('font timeout releases retry and caches success; platform family recovery',
     fontHang = false;
   }
 });
-test('late hydration cannot replace user choice; delayed writes stay ordered and visible', async () => {
-  const realTimer = globalThis.setTimeout;
-  globalThis.setTimeout = (fn, ms, ...args) =>
-    realTimer(fn, ms === 5000 || ms === 3000 ? 5 : ms, ...args);
-  try {
-    let finishRead;
-    let finishWrite;
-    let value = null;
+function deferred() {
+  let resolve, reject;
+  const promise = new Promise((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+const encoded = (patch = {}) =>
+  JSON.stringify({ version: 1, ...model.defaults, ...patch });
+
+test('read timeout and late initial result cannot persist defaults or replace newer intent', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const oldRead = deferred();
+  const retry = deferred();
+  let reads = 0;
+  const writes = [];
+  const s = new PreferenceStore({
+    getItem: () => (++reads === 1 ? oldRead.promise : retry.promise),
+    setItem: async (_key, value) => writes.push(value),
+  });
+  const initial = s.hydrate();
+  t.mock.timers.tick(3000);
+  await initial;
+  assert.equal(s.getSnapshot().readStatus, 'error');
+  assert.equal(s.getSnapshot().saved, false);
+  assert.equal(s.getSnapshot().saveError, '');
+  s.retrySave();
+  s.update({ accent: 'red' });
+  assert.equal(s.getSnapshot().preferences.accent, 'red');
+  assert.equal(s.getSnapshot().pendingChanges, true);
+  assert.equal(writes.length, 0);
+  const recovering = s.retryRead();
+  oldRead.resolve(encoded({ mode: 'light', accent: 'blue' }));
+  await flush();
+  assert.equal(s.getSnapshot().readStatus, 'reading');
+  assert.equal(s.getSnapshot().preferences.accent, 'red');
+  retry.resolve(encoded({ mode: 'dark', font: 'inter' }));
+  await recovering;
+  assert.equal(s.getSnapshot().preferences.mode, 'dark');
+  assert.equal(s.getSnapshot().preferences.accent, 'red');
+  assert.equal(s.getSnapshot().preferences.font, 'inter');
+  assert.equal(writes.length, 0);
+});
+
+test('initial read rejection and coalesced read retry preserve saved preferences with zero writes', async () => {
+  const original = encoded({ mode: 'dark', accent: 'violet', font: 'inter' });
+  let disk = original,
+    reads = 0,
+    writes = 0;
+  const retry = deferred();
+  const s = new PreferenceStore({
+    getItem: () =>
+      ++reads === 1 ? Promise.reject(Error('read')) : retry.promise,
+    setItem: async (_key, value) => {
+      writes++;
+      disk = value;
+    },
+  });
+  await s.hydrate();
+  assert.equal(s.getSnapshot().readStatus, 'error');
+  assert.ok(s.getSnapshot().readError);
+  assert.equal(s.getSnapshot().saveError, '');
+  s.retrySave();
+  await flush();
+  assert.equal(writes, 0);
+  const first = s.retryRead();
+  const same = s.retryRead();
+  assert.equal(first, same);
+  retry.resolve(original);
+  await first;
+  s.retrySave();
+  await flush();
+  assert.equal(reads, 2);
+  assert.equal(writes, 0);
+  assert.equal(disk, original);
+  assert.deepEqual(
+    s.getSnapshot().preferences,
+    model.parsePreferences(original),
+  );
+  assert.equal(s.getSnapshot().pendingChanges, false);
+  assert.equal(s.getSnapshot().saved, false);
+  assert.equal(s.getSnapshot().readStatus, 'ready');
+  assert.equal(s.getSnapshot().error, '');
+});
+
+test('recovery merges only deliberate fields, including explicit defaults, and requires explicit save', async () => {
+  const original = encoded({
+    mode: 'dark',
+    accent: 'violet',
+    font: 'inter',
+    surface: 'glass',
+  });
+  let disk = original,
+    reads = 0;
+  const writes = [];
+  const recovery = deferred();
+  const s = new PreferenceStore({
+    getItem: () =>
+      ++reads === 1 ? Promise.reject(Error('read')) : recovery.promise,
+    setItem: async (_key, value) => {
+      writes.push(value);
+      disk = value;
+    },
+  });
+  await s.hydrate();
+  s.update({ accent: 'blue' });
+  const reading = s.retryRead();
+  s.update({ font: 'system' });
+  s.update({ accent: 'red' });
+  s.retrySave();
+  assert.equal(writes.length, 0);
+  assert.equal(s.getSnapshot().preferences.accent, 'red');
+  recovery.resolve(original);
+  await reading;
+  assert.deepEqual(s.getSnapshot().preferences, {
+    mode: 'dark',
+    accent: 'red',
+    font: 'system',
+    surface: 'glass',
+  });
+  assert.equal(s.getSnapshot().pendingChanges, true);
+  assert.equal(s.getSnapshot().saved, false);
+  assert.equal(disk, original);
+  assert.equal(writes.length, 0);
+  s.retrySave();
+  s.retrySave();
+  await flush();
+  assert.equal(writes.length, 1);
+  assert.deepEqual(model.parsePreferences(disk), s.getSnapshot().preferences);
+  assert.equal(s.getSnapshot().pendingChanges, false);
+  assert.equal(s.getSnapshot().saved, true);
+});
+
+test('repeated read failure retains pending intent and a stale retry cannot replace a newer read', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const timedOut = deferred();
+  const latest = deferred();
+  let reads = 0;
+  const s = new PreferenceStore({
+    getItem: () => {
+      reads++;
+      if (reads === 1) return Promise.reject(Error('read'));
+      return reads === 2 ? timedOut.promise : latest.promise;
+    },
+    setItem: async () => assert.fail('recovery wrote storage'),
+  });
+  await s.hydrate();
+  s.update({ accent: 'blue' });
+  const old = s.retryRead();
+  t.mock.timers.tick(3000);
+  await old;
+  assert.equal(s.getSnapshot().pendingChanges, true);
+  const current = s.retryRead();
+  s.update({ mode: 'light' });
+  latest.resolve(encoded({ mode: 'dark', font: 'nunito' }));
+  await current;
+  timedOut.resolve(encoded({ mode: 'dark', font: 'inter' }));
+  await flush();
+  assert.deepEqual(s.getSnapshot().preferences, {
+    mode: 'light',
+    accent: 'blue',
+    font: 'nunito',
+    surface: 'solid',
+  });
+  assert.equal(s.getSnapshot().readStatus, 'ready');
+  assert.equal(s.getSnapshot().pendingChanges, true);
+});
+
+test('explicit reset is a separate full replacement and invalidates a pending read', async () => {
+  for (const late of ['resolve', 'reject']) {
+    let reads = 0;
+    const recovery = deferred();
+    const writes = [];
     const s = new PreferenceStore({
       getItem: () =>
-        new Promise((r) => {
-          finishRead = r;
-        }),
-      setItem: (_key, v) =>
-        new Promise((r) => {
-          finishWrite = () => {
-            value = v;
-            r();
-          };
-        }),
+        ++reads === 1 ? Promise.reject(Error('read')) : recovery.promise,
+      setItem: async (_key, value) => writes.push(value),
     });
     await s.hydrate();
-    assert.ok(s.getSnapshot().error);
     s.update({ accent: 'red' });
-    finishRead('{"version":1,"mode":"dark"}');
-    await new Promise((r) => realTimer(r, 15));
-    assert.equal(s.getSnapshot().preferences.mode, 'system');
-    assert.equal(s.getSnapshot().preferences.accent, 'red');
-    assert.match(s.getSnapshot().error, /delayed/);
-    finishWrite();
-    await new Promise((r) => setImmediate(r));
-    assert.equal(s.getSnapshot().saving, false);
-    assert.equal(JSON.parse(value).accent, 'red');
+    const pendingRead = s.retryRead();
+    s.reset();
+    s.update({ mode: 'dark' });
+    if (late === 'resolve')
+      recovery.resolve(encoded({ font: 'inter', accent: 'violet' }));
+    else recovery.reject(Error('late read'));
+    await pendingRead;
+    await flush();
+    assert.equal(writes.length, 2);
+    assert.deepEqual(model.parsePreferences(writes[0]), model.defaults);
+    assert.deepEqual(model.parsePreferences(writes[1]), {
+      ...model.defaults,
+      mode: 'dark',
+    });
+    assert.deepEqual(s.getSnapshot().preferences, {
+      ...model.defaults,
+      mode: 'dark',
+    });
+    assert.equal(s.getSnapshot().readError, '');
+    assert.equal(s.getSnapshot().saved, true);
+  }
+});
+
+test('failed save retries intended values once and rapid mutations remain serialized', async () => {
+  const attempts = [];
+  let fail = true,
+    disk = encoded({ mode: 'dark' });
+  const s = new PreferenceStore({
+    getItem: async () => disk,
+    setItem: async (_key, value) => {
+      attempts.push(value);
+      if (fail) throw Error('write');
+      disk = value;
+    },
+  });
+  await s.hydrate();
+  s.update({ accent: 'blue' });
+  await flush();
+  assert.equal(s.getSnapshot().readError, '');
+  assert.ok(s.getSnapshot().saveError);
+  assert.equal(s.getSnapshot().pendingChanges, true);
+  assert.equal(s.getSnapshot().saved, false);
+  fail = false;
+  s.retrySave();
+  s.retrySave();
+  await flush();
+  assert.equal(attempts.length, 2);
+  assert.equal(attempts[0], attempts[1]);
+  s.update({ accent: 'red' });
+  s.update({ font: 'nunito' });
+  s.update({ surface: 'glass' });
+  s.retrySave();
+  await flush();
+  assert.deepEqual(model.parsePreferences(disk), {
+    mode: 'dark',
+    accent: 'red',
+    font: 'nunito',
+    surface: 'glass',
+  });
+  assert.deepEqual(
+    attempts.slice(2).map((v) => model.parsePreferences(v).font),
+    ['system', 'nunito', 'nunito'],
+  );
+  assert.equal(s.getSnapshot().pendingChanges, false);
+  assert.equal(s.getSnapshot().saved, true);
+});
+
+test('hung write watchdog stays visible and retries never race the serialized queue', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const writes = [];
+  let disk = encoded();
+  const s = new PreferenceStore({
+    getItem: async () => disk,
+    setItem: (_key, value) => {
+      const operation = deferred();
+      writes.push({ value, operation });
+      return operation.promise.then(() => {
+        disk = value;
+      });
+    },
+  });
+  await s.hydrate();
+  s.update({ accent: 'blue' });
+  await flush();
+  s.update({ accent: 'red' });
+  t.mock.timers.tick(5000);
+  assert.match(s.getSnapshot().saveError, /delayed/);
+  assert.equal(s.getSnapshot().saving, true);
+  assert.equal(s.getSnapshot().saved, false);
+  s.retrySave();
+  assert.equal(writes.length, 1);
+  writes[0].operation.resolve();
+  await flush();
+  assert.equal(writes.length, 2);
+  assert.equal(s.getSnapshot().saving, true);
+  assert.equal(s.getSnapshot().pendingChanges, true);
+  assert.match(s.getSnapshot().saveError, /delayed/);
+  writes[1].operation.resolve();
+  await flush();
+  assert.equal(model.parsePreferences(disk).accent, 'red');
+  assert.equal(s.getSnapshot().saveError, '');
+  assert.equal(s.getSnapshot().saving, false);
+  assert.equal(s.getSnapshot().pendingChanges, false);
+  assert.equal(s.getSnapshot().saved, true);
+});
+
+test('initial hydration and existing v1/invalid/future-version fallback never write on their own', async () => {
+  for (const raw of [
+    null,
+    '{',
+    '{"version":2,"mode":"dark"}',
+    encoded({ mode: 'dark' }),
+    '{"version":1,"accent":"bad","font":"inter"}',
+  ]) {
+    const writes = [];
+    const s = new PreferenceStore({
+      getItem: async () => raw,
+      setItem: async (_key, value) => writes.push(value),
+    });
+    await s.hydrate();
+    assert.equal(s.getSnapshot().readStatus, 'ready');
+    assert.deepEqual(s.getSnapshot().preferences, model.parsePreferences(raw));
+    s.retryRead();
+    s.retrySave();
+    await flush();
+    assert.equal(writes.length, 0);
+    s.update({ accent: 'red' });
+    await flush();
+    assert.equal(JSON.parse(writes[0]).version, 1);
+    assert.equal(s.getSnapshot().saved, true);
+  }
+});
+
+test('Home distinguishes read recovery, pending choices, save retry and actual success', async () => {
+  const Home = require('../src/app/index.tsx').default;
+  const original = encoded({ mode: 'dark', accent: 'violet' });
+  stored = original;
+  failRead = true;
+  storageWrites = 0;
+  let tree;
+  const button = (title) =>
+    tree.root
+      .findAllByType('Pressable')
+      .find((n) => n.props.accessibilityLabel === title);
+  const rendered = () => JSON.stringify(tree.toJSON());
+  try {
+    await act(async () => {
+      tree = create(
+        React.createElement(ThemeProvider, null, React.createElement(Home)),
+      );
+    });
+    assert.ok(button('Retry reading preferences'));
+    assert.equal(button('Retry saving appearance'), undefined);
+    assert.ok(!rendered().includes('Appearance saved.'));
+    await act(async () => button('Blue').props.onPress());
+    assert.equal(storageWrites, 0);
+    assert.equal(stored, original);
+    assert.ok(rendered().includes('Changes are temporary.'));
+    const recovery = deferred();
+    failRead = false;
+    readOverride = () => recovery.promise;
+    await act(async () => button('Retry reading preferences').props.onPress());
+    assert.equal(
+      button('Retry reading preferences').props.accessibilityState.busy,
+      true,
+    );
+    recovery.resolve(original);
+    await act(async () => {
+      await flush();
+    });
+    readOverride = undefined;
+    assert.equal(storageWrites, 0);
+    assert.equal(stored, original);
+    assert.ok(button('Save pending appearance'));
+    failSave = true;
+    await act(async () => button('Save pending appearance').props.onPress());
+    assert.ok(button('Retry saving appearance'));
+    assert.equal(button('Retry reading preferences'), undefined);
+    assert.ok(!rendered().includes('Appearance saved.'));
+    failSave = false;
+    await act(async () => button('Retry saving appearance').props.onPress());
+    assert.equal(JSON.parse(stored).mode, 'dark');
+    assert.equal(JSON.parse(stored).accent, 'blue');
+    assert.ok(rendered().includes('Appearance saved.'));
   } finally {
-    globalThis.setTimeout = realTimer;
+    failRead = false;
+    failSave = false;
+    readOverride = undefined;
+    if (tree) await act(async () => tree.unmount());
+  }
+});
+
+// Isolate only these module instances; existing Theme/F02 tests and mocks stay intact.
+function controlledFontLoader() {
+  const paths = [
+    require.resolve('../src/theme/fonts.ts'),
+    require.resolve('../src/theme/ThemeProvider.tsx'),
+  ];
+  const entries = paths.map((p) => require.cache[p]);
+  const previousLoad = Module._load;
+  const calls = [];
+  paths.forEach((p) => delete require.cache[p]);
+  Module._load = function (name, parent, main) {
+    if (name === 'expo-font')
+      return {
+        loadAsync: (sources) => {
+          const operation = deferred();
+          calls.push({ sources, ...operation });
+          return operation.promise;
+        },
+      };
+    return previousLoad(name, parent, main);
+  };
+  try {
+    return {
+      loader: require('../src/theme/fonts.ts'),
+      provider: require('../src/theme/ThemeProvider.tsx'),
+      calls,
+    };
+  } finally {
+    Module._load = previousLoad;
+    paths.forEach((p, i) => {
+      if (entries[i]) require.cache[p] = entries[i];
+      else delete require.cache[p];
+    });
+  }
+}
+
+test('font callers share pending and successful work; current failure evicts only its owned operation', async () => {
+  const { loader, calls } = controlledFontLoader();
+  await loader.loadSelectedFont('system');
+  assert.equal(calls.length, 0);
+  const a = loader.loadSelectedFont('inter');
+  const b = loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 1);
+  calls[0].resolve();
+  await Promise.all([a, b]);
+  await loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 1);
+  const failed = assert.rejects(
+    loader.loadSelectedFont('nunito'),
+    /Operation unavailable/,
+  );
+  const sharedFailure = assert.rejects(
+    loader.loadSelectedFont('nunito'),
+    /Operation unavailable/,
+  );
+  assert.equal(calls.length, 2);
+  calls[1].reject(Error('native failure'));
+  await Promise.all([failed, sharedFailure]);
+  const retry = loader.loadSelectedFont('nunito');
+  assert.equal(calls.length, 3);
+  calls[2].resolve();
+  await retry;
+  await loader.loadSelectedFont('nunito');
+  await loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 3);
+});
+
+test('expired font rejection cannot evict a newer pending retry', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { loader, calls } = controlledFontLoader();
+  const expired = assert.rejects(loader.loadSelectedFont('inter'), /timed out/);
+  t.mock.timers.tick(5000);
+  await expired;
+  const retry = loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 2);
+  calls[0].reject(Error('late rejection'));
+  await flush();
+  const shared = loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 2, 'late A must not evict pending B');
+  calls[1].resolve();
+  await Promise.all([retry, shared]);
+  await loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 2);
+});
+
+test('expired font rejection cannot evict a newer successful retry', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { loader, calls } = controlledFontLoader();
+  const expired = assert.rejects(loader.loadSelectedFont('inter'), /timed out/);
+  t.mock.timers.tick(5000);
+  await expired;
+  const retry = loader.loadSelectedFont('inter');
+  calls[1].resolve();
+  await retry;
+  calls[0].reject(Error('late rejection'));
+  await flush();
+  const cached = loader.loadSelectedFont('inter');
+  assert.equal(calls.length, 2, 'late A must not evict successful B');
+  await cached;
+});
+
+test('expired font success cannot replace a newer pending or failed retry', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { loader, calls } = controlledFontLoader();
+  const expired = assert.rejects(loader.loadSelectedFont('inter'), /timed out/);
+  t.mock.timers.tick(5000);
+  await expired;
+  const retry = assert.rejects(
+    loader.loadSelectedFont('inter'),
+    /Operation unavailable/,
+  );
+  calls[0].resolve();
+  await flush();
+  const sharedFailure = assert.rejects(
+    loader.loadSelectedFont('inter'),
+    /Operation unavailable/,
+  );
+  assert.equal(
+    calls.length,
+    2,
+    'late A success must leave pending B authoritative',
+  );
+  calls[1].reject(Error('current B failure'));
+  await Promise.all([retry, sharedFailure]);
+  const next = loader.loadSelectedFont('inter');
+  assert.equal(
+    calls.length,
+    3,
+    'failed B must be retryable despite old A success',
+  );
+  calls[2].resolve();
+  await next;
+});
+
+test('font families keep independent cache ownership through timeout and late failure', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { loader, calls } = controlledFontLoader();
+  const expired = assert.rejects(loader.loadSelectedFont('inter'), /timed out/);
+  t.mock.timers.tick(5000);
+  await expired;
+  const retry = loader.loadSelectedFont('inter');
+  const other = loader.loadSelectedFont('nunito');
+  assert.deepEqual(Object.keys(calls[1].sources), [
+    'TnyxInterRegular',
+    'TnyxInterSemibold',
+  ]);
+  assert.deepEqual(Object.keys(calls[2].sources), [
+    'TnyxNunitoRegular',
+    'TnyxNunitoSemibold',
+  ]);
+  calls[0].reject(Error('late Inter failure'));
+  await flush();
+  const sharedOther = loader.loadSelectedFont('nunito');
+  assert.equal(calls.length, 3);
+  calls[1].resolve();
+  calls[2].resolve();
+  await Promise.all([retry, other, sharedOther]);
+  const cachedInter = loader.loadSelectedFont('inter');
+  const cachedNunito = loader.loadSelectedFont('nunito');
+  assert.equal(calls.length, 3);
+  await Promise.all([cachedInter, cachedNunito]);
+});
+
+test('provider ignores expired font completion and keeps newer retry UI state authoritative', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { provider, calls } = controlledFontLoader();
+  stored = encoded({ font: 'inter' });
+  let theme, tree;
+  function Probe() {
+    theme = provider.useTheme();
+    return null;
+  }
+  try {
+    await act(async () => {
+      tree = create(
+        React.createElement(
+          provider.ThemeProvider,
+          null,
+          React.createElement(Probe),
+        ),
+      );
+    });
+    assert.equal(calls.length, 1);
+    assert.equal(theme.fontStatus, 'loading');
+    await act(async () => {
+      t.mock.timers.tick(5000);
+    });
+    assert.equal(theme.fontStatus, 'error');
+    assert.equal(theme.fontReady, false);
+    await act(async () => theme.retryFont());
+    assert.equal(calls.length, 2);
+    assert.equal(theme.fontStatus, 'loading');
+    await act(async () => {
+      calls[0].reject(Error('late A'));
+    });
+    assert.equal(theme.fontStatus, 'loading');
+    assert.equal(theme.fontReady, false);
+    await act(async () => {
+      calls[1].resolve();
+    });
+    assert.equal(theme.fontStatus, 'ready');
+    assert.equal(theme.fontReady, true);
+    await act(async () => theme.retryFont());
+    assert.equal(
+      calls.length,
+      2,
+      'provider retry must reuse B after late A rejection',
+    );
+    assert.equal(theme.fontStatus, 'ready');
+  } finally {
+    if (tree) await act(async () => tree.unmount());
   }
 });
