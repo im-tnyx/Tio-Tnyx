@@ -70,23 +70,35 @@ export function Button({
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={({ pressed }) => ({
-        minHeight: t.components.button.minHeight,
-        justifyContent: 'center',
-        padding: foundation.space.medium,
-        borderRadius: t.components.button.radius,
-        borderWidth: focused ? 3 : selected ? 2 : 1,
-        borderColor: focused
-          ? selected === false
-            ? t.colors.focusRing
-            : foreground
-          : t.colors.surfaceBorder,
-        backgroundColor:
-          selected === false
-            ? t.colors.surface
-            : t.components.button.background,
-        opacity: blocked ? 0.55 : pressed ? 0.8 : 1,
-      })}
+      style={({ pressed }) => {
+        const activePress = pressed && !blocked;
+        const restingBorderWidth = focused ? 3 : selected ? 2 : 1;
+        const borderWidth = activePress
+          ? focused
+            ? 5
+            : 4
+          : restingBorderWidth;
+        return {
+          minHeight: t.components.button.minHeight,
+          justifyContent: 'center',
+          // Grow the inward border without moving the label or resizing on press.
+          padding: foundation.space.medium - (borderWidth - restingBorderWidth),
+          borderRadius: t.components.button.radius,
+          borderWidth,
+          borderColor: activePress
+            ? foreground
+            : focused
+              ? selected === false
+                ? t.colors.focusRing
+                : foreground
+              : t.colors.surfaceBorder,
+          backgroundColor:
+            selected === false
+              ? t.colors.surface
+              : t.components.button.background,
+          opacity: blocked ? 0.55 : 1,
+        };
+      }}
     >
       {loading ? (
         <ActivityIndicator color={foreground} />

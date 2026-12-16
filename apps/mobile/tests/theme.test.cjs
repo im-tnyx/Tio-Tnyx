@@ -156,6 +156,153 @@ test('all accent pairs preserve neutral roles and measured contrast', () => {
       }
     }
 });
+test('Owner accent palette preserves Light, Neutral and neutral primary action contracts', () => {
+  const expected = {
+    neutral: ['#171717', '#F5F5F5'],
+    green: ['#166534', '#22C55E'],
+    blue: ['#1D4ED8', '#3979FF'],
+    violet: ['#6D28D9', '#A855F7'],
+    teal: ['#115E59', '#14B8A6'],
+    red: ['#B91C1C', '#FF3838'],
+  };
+  for (const accent of model.accents) {
+    const light = model.semantic('light', accent);
+    const dark = model.semantic('dark', accent);
+    assert.equal(light.accent, expected[accent][0]);
+    assert.equal(dark.accent, expected[accent][1]);
+    assert.equal(light.onAccent, '#FFFFFF');
+    assert.equal(dark.onAccent, '#090909');
+    assert.equal(light.actionPrimary, '#171717');
+    assert.equal(dark.actionPrimary, '#F5F5F5');
+    assert.equal(light.actionForeground, '#FFFFFF');
+    assert.equal(dark.actionForeground, '#090909');
+    assert.equal(
+      model.componentTokens(dark).button.background,
+      expected[accent][1],
+    );
+    assert.equal(model.componentTokens(dark).button.foreground, '#090909');
+  }
+});
+test('actual shared Button keeps enabled state contrast and distinct press/focus cues across modes and accents', async () => {
+  const previousStored = stored;
+  try {
+    for (const mode of ['light', 'dark'])
+      for (const accent of model.accents) {
+        stored = JSON.stringify({
+          version: 1,
+          ...model.defaults,
+          mode,
+          accent,
+        });
+        const colors = model.semantic(mode, accent);
+        let tree;
+        const controls = [];
+        for (const selected of [undefined, true, false])
+          for (const state of ['enabled', 'disabled', 'loading'])
+            controls.push({ selected, state, title: `${selected}/${state}` });
+        try {
+          await act(async () => {
+            tree = create(
+              React.createElement(
+                ThemeProvider,
+                null,
+                ...controls.map(({ selected, state, title }) =>
+                  React.createElement(UI.Button, {
+                    key: title,
+                    title,
+                    selected,
+                    disabled: state === 'disabled',
+                    loading: state === 'loading',
+                    onPress() {},
+                  }),
+                ),
+              ),
+            );
+          });
+          for (const { selected, state, title } of controls) {
+            const get = () =>
+              tree.root
+                .findAllByType('Pressable')
+                .find((node) => node.props.accessibilityLabel === title);
+            let node = get();
+            const blocked = state !== 'enabled';
+            assert.equal(node.props.accessibilityRole, 'button');
+            assert.deepEqual(node.props.accessibilityState, {
+              disabled: blocked,
+              busy: state === 'loading',
+              selected,
+            });
+            assert.equal(node.props.disabled, blocked);
+            const plain = node.props.style({ pressed: false });
+            const expectedForeground =
+              selected === false ? colors.textPrimary : colors.onAccent;
+            assert.equal(
+              plain.backgroundColor,
+              selected === false ? colors.surface : colors.accent,
+            );
+            if (state === 'loading') {
+              assert.equal(
+                node.findByType('ActivityIndicator').props.color,
+                expectedForeground,
+              );
+              assert.equal(node.findAllByType('Text').length, 0);
+            } else {
+              const label = node.findByType('Text');
+              const labelStyle = Object.assign(
+                {},
+                ...label.props.style.flat(Infinity).filter(Boolean),
+              );
+              assert.equal(labelStyle.color, expectedForeground);
+            }
+            if (!blocked) assert.equal(plain.borderWidth, selected ? 2 : 1);
+            for (const focused of [false, true]) {
+              await act(async () =>
+                focused ? get().props.onFocus() : get().props.onBlur(),
+              );
+              node = get();
+              const resting = node.props.style({ pressed: false });
+              const pressed = node.props.style({ pressed: true });
+              if (blocked) {
+                assert.equal(resting.opacity, 0.55);
+                assert.deepEqual(pressed, resting);
+              } else {
+                for (const styling of [resting, pressed]) {
+                  assert.equal(styling.opacity, 1);
+                  assert.ok(
+                    contrast(expectedForeground, styling.backgroundColor) >=
+                      4.5,
+                    `${mode}/${accent}/${title}/text`,
+                  );
+                  assert.ok(styling.minHeight >= 48);
+                }
+                assert.equal(pressed.backgroundColor, resting.backgroundColor);
+                assert.equal(pressed.borderColor, expectedForeground);
+                assert.ok(
+                  contrast(pressed.borderColor, pressed.backgroundColor) >= 3,
+                );
+                assert.ok(pressed.borderWidth > resting.borderWidth);
+                assert.equal(pressed.borderWidth, focused ? 5 : 4);
+                assert.equal(
+                  pressed.padding + pressed.borderWidth,
+                  resting.padding + resting.borderWidth,
+                );
+                if (focused) {
+                  assert.equal(resting.borderWidth, 3);
+                  assert.ok(
+                    contrast(resting.borderColor, resting.backgroundColor) >= 3,
+                  );
+                }
+              }
+            }
+          }
+        } finally {
+          if (tree) await act(async () => tree.unmount());
+        }
+      }
+  } finally {
+    stored = previousStored;
+  }
+});
 test('hydration, serialized rapid updates, reopen, save failure and retry', async () => {
   let value = '{"version":1,"mode":"dark"}';
   let fail = false;

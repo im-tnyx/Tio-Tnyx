@@ -76,11 +76,11 @@ export const foundation = {
 } as const;
 const accentPairs = {
   neutral: ['#171717', '#F5F5F5'],
-  green: ['#166534', '#86EFAC'],
-  blue: ['#1D4ED8', '#93C5FD'],
-  violet: ['#6D28D9', '#C4B5FD'],
-  teal: ['#115E59', '#5EEAD4'],
-  red: ['#B91C1C', '#FCA5A5'],
+  green: ['#166534', '#22C55E'],
+  blue: ['#1D4ED8', '#3979FF'],
+  violet: ['#6D28D9', '#A855F7'],
+  teal: ['#115E59', '#14B8A6'],
+  red: ['#B91C1C', '#FF3838'],
 } as const;
 export function semantic(
   mode: 'light' | 'dark',
