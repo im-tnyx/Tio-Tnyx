@@ -238,3 +238,32 @@ No physical-device acceptance is established. Every row must be executed separat
 For **each** platform/test record: device model; OS version; Expo Go or development-build version; exact Git commit; test steps; expected result; actual result; PASS / FAIL / BLOCKED / UNVERIFIED; screenshot/video evidence reference where appropriate. Missing device/session evidence stays UNVERIFIED. Unsafe/unavailable fault injection is BLOCKED with its reason, not simulated device PASS. Do not edit production storage or damage fonts to manufacture failures.
 
 Stage3 [publication receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records Doctor18/20 local checks, two unavailable remote schema/Directory checks, offline compatibility and manifest warnings, successful Metro HTTP200/bundles and Hermes exports. Earlier ngrok timeout remains unresolved. These are historical exact-Stage3 evidence, not fresh DOC-03 native tests; exports/HTTP200 do not prove font, Glass, persistence or accessibility behavior. Nine Theme tests were local mocked-native/JavaScript evidence, not hosted Theme CI. Full operational security acceptance remains pending.
+
+
+<a id="ws01-welcome-preview"></a>
+
+## WS-01 / Welcome preview and device QA
+
+**Local development candidate, not published or device accepted.** Starting baseline is PRODUCT-04 `165ef066881373091270da562124c55b0e68837f`; earlier receipts above remain evidence for their own revisions. WS-01 does not add Auth, Guest owners, workout setup, persistence, analytics or network operations. Existing appearance storage remains owned by ThemeProvider and is unchanged.
+
+Start the existing preview with the startup commands above. On Development Home choose **Open Welcome preview** to push `/welcome`; **Back to Appearance preview** replaces it with `/`. Existing Appearance controls remain available. Select modes/fonts/materials there and reopen Welcome under the same provider. The production root guard is unchanged; the Welcome route also renders nothing outside development. JS exports are validation artifacts, not production access approval.
+
+Get Started, Log In and Skip for now each show and announce destination-specific **not implemented** feedback. They do not navigate to Signup/Login/Guest setup or claim a save. Only Log In is interactive in the account footer. No account, Guest identity or local workout is created. PRODUCT-04’s intentional future Guest capability is distinct from this development-only UI.
+
+Use the [existing device evidence template](#stage3-device-qa): exact Git revision plus candidate digest when uncommitted, device model, OS, Expo Go/development-build version, steps, expected/actual result, PASS/FAIL/BLOCKED/UNVERIFIED and screenshot/video references. All native WS-01 outcomes are currently UNVERIFIED.
+
+| Android and iOS scenario | Expected result / evidence needed |
+| --- | --- |
+| Open Welcome and return | `/welcome` opens from Home, Back returns to unchanged Appearance controls; provider choices retained |
+| System/Light/Dark and live OS change | Canvas/text follow resolved mode; no duplicated provider or neutral-core accent leakage |
+| All six accents and three font choices | Semantic actions/focus stay readable; System fallback, Inter/Nunito glyphs and semibold weight checked natively |
+| Solid/Glass/Reduce Transparency | Welcome keeps a Solid canvas; existing Appearance/Card material fallback remains unchanged |
+| Standard text and measured CTA | Pill visible height46, radius fully rounded, full content width and interactive target at least48 logical units |
+| Short/narrow/wide layouts and maximum supported text scale | Skip stays at top-right inside safe area; center/footer wrap or scroll without overlap, clipped labels or unreachable controls; large-text CTA may grow |
+| Notch/Dynamic Island/status bars, both orientations | Interactive content stays inside native safe-area insets |
+| VoiceOver/TalkBack and keyboard/switch focus | Each action has its own label/hint, only Log In is interactive in footer; focus and press feedback visible; destination message announced, including repeated activation |
+| Three future actions and repeated presses | Correct not-implemented message; no fake success, navigation, account, Guest identifier or persistence write |
+| Reduced Motion and interruption/offline | No custom motion or Welcome network requirement; this does not prove Expo Go offline cold-start or future Guest functionality |
+| Release boundary | Release root shows development-unavailable message and does not mount provider/routes; direct Welcome render is empty outside development |
+
+Physical-device, native accessibility, safe-area and visual acceptance remain pending. Linux mocked-native tests and Android/iOS JavaScript/Hermes exports cannot establish them. Earlier Doctor remote-check warnings, tunnel timeout and full operational security gates remain unresolved; WS-01 does not waive them.

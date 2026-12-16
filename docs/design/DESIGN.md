@@ -42,3 +42,10 @@ All native/Owner results below remain UNVERIFIED. Use the [device QA matrix and 
 | Motion | No custom animation today; future custom transitions require Reduce Motion acceptance |
 
 The [documentation authority contract](../../README.md#documentation-authority) separates this approved visual direction from runtime implementation, technical usage, delivery evidence and historical checkpoints.
+
+
+## WS-01 Welcome preview geometry
+
+Owner-approved Welcome-specific control geometry: Get Started uses a full-width pill, 46 logical units visible at standard text size, a fully rounded border and a separate minimum48-unit interactive wrapper. Semantic `actionPrimary`/`actionForeground` own its colors; accent choices do not recolor the neutral canvas or primary text. Semibold text comes from AppText, including its existing font fallback. At large text sizes the pill can grow vertically rather than clip its label;46 is not a fixed text container height.
+
+This route-local control does not change shared Button defaults or introduce a new token catalog. Skip for now and Log In are text actions with minimum48-unit targets, press feedback and visible focus. Safe areas, a growing center region, wrapping footer and scrollable content accommodate short/narrow screens. The tagline is candidate copy, not accepted production branding. Solid canvas remains usable for all surface selections; Welcome adds no Glass layer. Native notches, text metrics, focus, screen-reader announcements and touch geometry still require [WS-01 device QA](../development/mobile-preview.md#ws01-welcome-preview). No custom animation is introduced.

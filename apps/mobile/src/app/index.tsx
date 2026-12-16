@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { router } from 'expo-router';
 import { AppText, Button, Card, ScreenScaffold } from '../components/ui';
 import { useTheme } from '../theme/ThemeProvider';
 import {
@@ -51,6 +52,10 @@ export default function HomeScreen() {
         Your training, at your pace. No account connection or workout data is
         collected or saved.
       </AppText>
+      <Button
+        title="Open Welcome preview"
+        onPress={() => router.push('/welcome')}
+      />
       <Card>
         <AppText variant="title" accessibilityRole="header">
           Appearance
