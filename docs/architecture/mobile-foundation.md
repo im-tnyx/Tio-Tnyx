@@ -4,7 +4,7 @@
 
 <kbd>STAGE 3 DEVELOPMENT BASELINE</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE CONTRACTS PROPOSED</kbd>
 
-**Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** Expo/Router/strict TypeScript/pnpm/Turbo and Stage 3 Core Theme/shared UI are implemented and published. ADR-011 core direction is accepted; broader feature/component contracts remain proposed or deferred. **Scope:** this refinement is documentation only; no app modules or dependencies added.
+**Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** Expo/Router/strict TypeScript/pnpm/Turbo and Stage 3 Core Theme/shared UI are implemented and published. ADR-011 core direction is accepted; broader feature/component contracts remain proposed or deferred. **Scope:** PRODUCT-04 is documentation-only on existing PR #2. Account-optional production is accepted Owner direction; Auth/profile enforcement, Guest runtime, SQLite and backup mechanisms are not implemented or authorized here.
 
 [Product](../product/workout-app.md) · [Data ownership](data-ownership-and-backup.md) · [Preview](../development/mobile-preview.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
@@ -25,6 +25,8 @@
 <a id="boundaries"></a>
 
 ## 01 / Boundaries
+
+PRODUCT-04 accepts intentional production Guest and Registered modes. Guest local work has no Supabase identity/network prerequisite; it cannot access another owner’s records or account-only services. Registered authentication proves an Auth identity, while local ownership binding and resource authorization remain separate. The current development release guard is unchanged and does not implement Guest Mode. [Product](../product/workout-app.md#production-onboarding) owns onboarding/preferences; [data ownership](data-ownership-and-backup.md#guest-to-registered-migration) owns binding, display caches and recovery.
 
 **Accepted baseline boundary.** The V3 private account extension is shown separately in [ADR-007](#v3-account-boundary); this baseline diagram retains Auth-only scope.
 
@@ -146,7 +148,7 @@ Records documented on 2026-12-15. ADR-001 derives from the Owner's Stage 1 appro
 | ADR-001: runtime | **Accepted requirement** | Owner-approved React Native/Expo, local-first Android/iOS, Auth-only Supabase | Does not authorize installation, all libraries or resources |
 | ADR-002: workspace | **Accepted for minimal Stage 2 / implemented** | pnpm + minimal Turbo versus pnpm-only scripts | Reproducibility first; one app, no empty packages/remote cache |
 | ADR-003: persistence | **SQLite direction accepted; mechanisms deferred** | Future authoritative SQLite; Drizzle versus direct SQL remains proposed | Real schema, migration and encryption validation required |
-| ADR-004: identity | **Superseded proposal / deferred** | Earlier guest-first proposal replaced by V3 production account requirement | Retain independent local owner IDs; decide preview migration, offline unlock and deletion |
+| ADR-004: identity | **Historical proposal chain; current direction in ADR-008** | Earlier guest-first proposal was replaced by V3; PRODUCT-04 now accepts account-optional production | Retain opaque local owner IDs; Guest binding is not preview-data adoption or automatic account import |
 | ADR-005: recovery | **Proposed / deferred** | Encrypted versioned archives; keys independent of Auth tokens | Key-loss/rotation design and provider feasibility; login alone cannot restore |
 | ADR-006: preview | **Development shell implemented; device acceptance pending** | Expo Go Home now; development builds for native needs | Tunnel does not prove offline cold-start or production encryption |
 
@@ -160,6 +162,8 @@ Stage 1: existing 560 regressions, governance/links/whitespace, eight-path revie
 
 Stage 2 validation contract: frozen install, strict typecheck, lint/format, `expo install --check`, pinned Expo Doctor, Android/iOS JS exports, actual tunnel and meaningful Home checks. Owner device verification is separate. Later slices need interruption, isolation, invalid-data, migration, corruption and key-loss tests.
 
+Published foundation evidence at starting HEAD `27ba4d8`: valid GitHub signature; hosted 560-regression run `49813705899` / job `153477285453` and genuine App `5032971` attribution `153477974828` / integrity `153477980531` SUCCESS; 23 focused Theme groups were local evidence. Stage 3 receipts and any Stage 4 acceptance labels retain their original scope; no separate Stage4 implementation/device acceptance is inferred. PRODUCT-04 does not refresh native or hosted application evidence.
+
 All `.github/workflows/**` are protected; no new app workflow is authorized. Existing foundation CI does not validate future app code. Report Codespace app checks explicitly until a separately approved hosted app CI path exists. Green docs do not authorize implementation or merge.
 
 ---
@@ -168,7 +172,7 @@ All `.github/workflows/**` are protected; no new app workflow is authorized. Exi
 
 ## 06 / V3 account boundary
 
-**Proposed ADR-007 · 2026-12-15 · Awaiting Owner acceptance.** Extend Supabase from Authentication only to narrowly scoped private account metadata and optional avatars. Alternative: retain Auth-only and keep account metadata local. The extension enables cross-install account setup but introduces sensitive personal-data storage, RLS, lifecycle operations and provider cost. No workout/fitness storage or synchronization is permitted. Account-owned mobile/DOB/sex fields need necessity, retention and age/privacy review before acceptance. No schema, bucket, endpoint or resource is created here.
+**Proposed ADR-007 · 2026-12-15 · Infrastructure approval still pending under PRODUCT-04.** Extend Supabase from Authentication only to narrowly scoped private account metadata and optional avatars. Alternative: retain Auth-only and defer private account services; a local-only account-profile alternative would need its own explicit ownership decision. The extension enables cross-install account setup but introduces sensitive personal-data storage, RLS, lifecycle operations and provider cost. No workout/fitness storage or synchronization is permitted. Account-owned mobile/DOB/sex fields need necessity, retention and age/privacy review before acceptance. PRODUCT-04’s desired field placement does not accept this expansion. Client-snapshot necessity must be demonstrated or the table omitted; DOB/calculation sex need privacy/age/minimization review. No schema, bucket, RLS policy, endpoint, Auth configuration or resource is created here.
 
 The earlier accepted ADR-001 remains the authority until this expansion is explicitly accepted. The [data boundary](data-ownership-and-backup.md#private-account-services) owns the proposed fields and access rules. This diagram shows the proposed extension only.
 
@@ -214,9 +218,16 @@ flowchart TD
     style BACKUP fill:#172554,stroke:#93c5fd,color:#fafafa
 ```
 
-**ADR-008 · proposed 2026-12-15; direction accepted in Owner Stage 2 decision.** Account-required production, isolated app-first development. Detailed binding/unlock mechanisms remain deferred. No production local-access bypass. Alternative guest-first product is superseded as a proposal; secure same-account offline reopen still requires a separate unlock/revocation policy.
+**ADR-008 · current accepted Owner direction: PRODUCT-04 account-optional production.** This supersedes V3’s account-required product policy. Welcome offers intentional Guest entry without any Supabase account (including anonymous Auth), and ordinary local workout recording needs neither Auth nor completed personalization. Registered mode uses Supabase Auth; verified Auth UUID does not itself authorize rebinding a guest database, opening another owner or remote privileged operations. Detailed owner isolation, same-account offline unlock, revocation limits and secure Guest access remain implementation/security gates.
 
-**Proposed ADR-009 · 2026-12-15.** Managed OTP-first enrollment with explicit signup/recovery purpose and server-owned activation. Feasibility is unresolved. Prefer supported provider capabilities before a custom service. If strong purpose/enrollment enforcement requires a small trusted endpoint, obtain a separate boundary/abuse review; do not build custom Auth or account-deletion automation as a default.
+**Historical ADR-008 record — superseded policy:** the following original wording records the prior decision, not current PRODUCT-04 authority:
+
+> **ADR-008 · proposed 2026-12-15; direction accepted in Owner Stage 2 decision.** Account-required production, isolated app-first development. Detailed binding/unlock mechanisms remain deferred. No production local-access bypass. Alternative guest-first product is superseded as a proposal; secure same-account offline reopen still requires a separate unlock/revocation policy.
+
+PRODUCT-04 compares three paths: retain mandatory accounts, silently treat preview skip-login as Guest, or implement an explicit Guest ownership mode. Owner selects the third product direction; the first is historical and the second is rejected as an authorization design. Consequences: stable local owners precede Auth, linking/import is explicit and transactional, and Guest backup needs its own recoverability policy. No runtime, infrastructure expansion, release-guard removal or production readiness is approved by this decision. Acceptance requires the [product state tests](../product/workout-app.md#08--product-acceptance-ownership) and [owner/recovery threat cases](data-ownership-and-backup.md#application-threat-model).
+
+
+**Proposed ADR-009 · 2026-12-15.** Managed OTP-first enrollment with explicit signup/recovery purpose and server-owned activation. Feasibility is unresolved. Under PRODUCT-04 this applies only to elected registered enrollment/recovery, never to Guest local access. Authentication enrollment and server-owned account privileges are distinct from profile completion, workout setup and optional health answers. Prefer supported provider capabilities before a custom service. If strong purpose/enrollment enforcement requires a small trusted endpoint, obtain a separate boundary/abuse review; do not build custom Auth or account-deletion automation as a default.
 
 
 ---
@@ -242,11 +253,11 @@ Research snapshot **2026-12-15**; official documentation reviewed, no Supabase p
 
 Sources: [OTP behavior](https://supabase.com/docs/guides/auth/auth-email-passwordless), [rate limits](https://supabase.com/docs/guides/auth/rate-limits), [password controls](https://supabase.com/docs/guides/auth/password-security). Built-in email delivery is limited and not a production delivery plan; custom SMTP configuration/cost needs separate approval. No exact quota above is claimed as deployed.
 
-**Critical enrollment boundary.** OTP verification can establish an authenticated session. A managed authenticated-user password update does not itself prove a signup-only or recovery-only ceremony. Do not treat an app route, mutable user metadata, or an auth event as server-enforced purpose. Review enrollment eligibility, challenge binding, replay, session age and direct API password mutation before accepting OTP-first Create Password. Existing-account email OTP must not silently become an unauthorized password-reset path. Provider-managed password-change policy must be evaluated against all supported sign-in methods.
+**Critical enrollment boundary.** OTP verification can establish an authenticated session. A managed authenticated-user password update does not itself prove a signup-only or recovery-only ceremony. Do not treat an app route, mutable user metadata, or an auth event as server-enforced purpose. Review enrollment eligibility, challenge binding, replay, session age and direct API password mutation before accepting OTP-first Create Password. Existing-account email OTP must not silently become an unauthorized password-reset path. Failure/cancellation leaves the selected local owner intact; it does not convert a registered owner into an unlocked Guest. Provider-managed password-change policy must be evaluated against all supported sign-in methods.
 
 [verifyOtp](https://supabase.com/docs/reference/javascript/auth-verifyotp), [updateUser](https://supabase.com/docs/reference/javascript/auth-updateuser) and [password recovery](https://supabase.com/docs/guides/auth/passwords) document the primitives; their composition into the requested ceremony remains unverified. Use recovery-specific verification, then a guarded password update; afterward enforce the intended return to Sign In and review session invalidation. Generic email verification is insufficient evidence of recovery-purpose isolation.
 
-The canonical [production onboarding](../product/workout-app.md#production-onboarding) and [account lifecycle](data-ownership-and-backup.md#private-account-services) diagrams own screen order and activation respectively; the feasibility table above owns provider constraints.
+The canonical [PRODUCT-04 onboarding](../product/workout-app.md#production-onboarding) owns the proposed 26/25-step registered path, skippable Guest path and shared preferences. [Data ownership](data-ownership-and-backup.md#private-account-services) owns account lifecycle boundaries; its explicitly historical V3 diagram is not a current prerequisite for Guest/Home. The feasibility table above owns provider constraints.
 
 
 The Gate is a logical required enforcement boundary, **not an approved custom backend**. Select supported provider configuration or propose the smallest missing mechanism at the Auth implementation stage. Failed/expired/replayed OTP, resend races, wrong-purpose token, cross-user session, direct password API requests, missing lifecycle rows and partial activation must all receive negative tests before production acceptance. Rate-limit UI alone never prevents direct API abuse.
@@ -350,4 +361,4 @@ Arrows mean value derivation/composition, not reverse imports. Primitives are ra
 | ScreenScaffold | Surface, insets, keyboard and scroll policy; explicit status bar/overlay ownership |
 | Loading / Empty / Error | Honest operation state, actionable retry and non-sensitive message; no fabricated data or success |
 
-Components receive typed props/events and semantic variants. Keep one implementation per shared interaction pattern, while retaining genuinely feature-specific composition locally. Unit tests cover state/interaction; visual/device review covers themes, text scaling, focus and reduced motion. Future token/import checks should allow reviewed layout calculations and platform adapters rather than banning every numeric literal. Stage 3 implements the consumed token layers, ThemeProvider and four shared primitives described in the Theme README. Broader components and future enforcement remain deferred; hosted mobile quality gates are not implemented. Stage 3.1B-1 changes documentation only and does not resolve the [confirmed Theme findings](../../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings).
+Components receive typed props/events and semantic variants. Keep one implementation per shared interaction pattern, while retaining genuinely feature-specific composition locally. Unit tests cover state/interaction; visual/device review covers themes, text scaling, focus and reduced motion. Future token/import checks should allow reviewed layout calculations and platform adapters rather than banning every numeric literal. Stage 3 implements the consumed token layers, ThemeProvider and four shared primitives described in the Theme README. Broader components and future enforcement remain deferred; hosted mobile quality gates are not implemented. Stage 3.1B-1 was documentation-only; the later signed foundation checkpoint `27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7` includes F01/F02 hardening. Its [Theme contract](../../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings) owns behavior and native limits. This is existing evidence, not a new PRODUCT-04 runtime result.
