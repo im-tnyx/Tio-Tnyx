@@ -6,7 +6,7 @@
 
 **Purpose:** define privacy boundaries and recoverable local data. **Status:** local primary data, Auth-only Supabase and encrypted user-controlled backups are approved requirements; PRODUCT-04 accepts account-optional production without changing Auth-only infrastructure authority. Mechanisms below are proposed/deferred; only appearance preferences currently persist.
 
-[Product](../product/workout-app.md) · [Architecture and ADRs](mobile-foundation.md) · [Preview limits](../development/mobile-preview.md)
+[Product](../product/workout-app.md) · [Architecture and ADRs](mobile-foundation.md) · [Preview limits](../development/mobile-preview.md) · [Documentation design](../design/DOCUMENTATION_DESIGN.md)
 
 ## Contents
 

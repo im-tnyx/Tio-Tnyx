@@ -6,7 +6,7 @@
 
 **Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** Stage 3 Core Theme/shared UI and development Appearance controls published with [exact-head evidence](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114); Owner physical-device acceptance remains pending. This refinement changes documentation only.
 
-[Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Task and validation receipt](../../.ai/tasks/active/phase-1-mobile-foundation.md)
+[Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Product](../product/workout-app.md) · [Documentation design](../design/DOCUMENTATION_DESIGN.md) · [Task and validation receipt](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
 ## Contents
 
@@ -159,7 +159,7 @@ Root generated directories are excluded locally via `.git/info/exclude`; the exi
 
 ## 07 / Testing strategy
 
-**Proposed future feature enforcement; current Theme tests are separate.** Existing local scripts cover lint/types/format and seventeen focused Theme test groups in the local F02 candidate. Hosted560 regressions check repository governance/security, including on the [published DOC-03 HEAD](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527); they do not run mobile lint/types/format/Theme tests/bundles or certify workout/native behavior. F02 extends the existing local Theme tests; no hosted mobile workflow or guard is added.
+**Proposed future feature enforcement; current Theme tests are separate.** Existing local scripts cover lint/types/format and the published F01/F02 focused Theme cases. The current local mobile suite has 31 passing tests. Hosted560 regressions check repository governance/security; the [DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) remains historical evidence for its own HEAD. Hosted governance CI does not run mobile lint/types/format/Theme tests/bundles or certify workout/native behavior. No hosted mobile workflow or guard is added.
 
 | Contract | Owning future check | Acceptance boundary |
 | --- | --- | --- |

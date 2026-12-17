@@ -15,7 +15,7 @@
 <a href="docs/product/workout-app.md">Product</a> &nbsp; / &nbsp;
 <a href="docs/architecture/mobile-foundation.md">Architecture</a> &nbsp; / &nbsp;
 <a href="docs/development/mobile-preview.md">Preview plan</a> &nbsp; / &nbsp;
-<a href="https://github.com/im-tnyx/Tnyx/pull/2">Draft PR #2</a>
+<a href="https://github.com/im-tnyx/Tnyx/pull/2">PR #2 · Ready for Review</a>
 </p>
 
 </div>
@@ -23,7 +23,7 @@
 ---
 
 > [!IMPORTANT]
-> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript, pnpm/Turbo and the Core Theme/shared UI/Appearance controls are implemented and published. Appearance preferences persist device-locally; workout/account data does not. Workouts, authentication, workout/account persistence and backups remain deferred. The [signed Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records startup, hosted checks and unresolved tunnel/device acceptance. The [signed DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) records subsequent documentation reconciliation. The B-1/F01/F02 checkpoint was [published](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7), followed by the [Welcome development preview](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70). Future architecture does not imply shipped features.
+> **Current delivery — development-only mobile foundation.** Expo Router/Home, Core Theme, shared UI, Appearance controls and the Welcome preview are published. Appearance preferences persist on the device; workouts, production Auth, Guest runtime, SQLite fitness storage and backup are not implemented. [Delivery evidence](#delivery-with-evidence) and [pending device acceptance](docs/development/mobile-preview.md#stage3-device-qa) remain separate.
 
 ## 01 / Built around your training
 
@@ -82,13 +82,16 @@ flowchart TB
 | **[Architecture](docs/architecture/mobile-foundation.md)**<br>Structure & decisions | [Feature boundaries](docs/architecture/mobile-foundation.md#feature-architecture), [Design System contracts](docs/architecture/mobile-foundation.md#application-design-system), technology and ADRs |
 | **[Data ownership](docs/architecture/data-ownership-and-backup.md)**<br>Privacy & recovery | Profile isolation, local model, encryption and restore failure handling |
 | **[Visual Design Contract](docs/design/DESIGN.md)** | Approved monochrome direction, development geometry and visual acceptance |
+| **[Documentation Design](docs/design/DOCUMENTATION_DESIGN.md)** | Writing, navigation, diagram and accessibility standards for repository documents |
 | **[Technical Theme Contract](apps/mobile/src/theme/README.md)** | Existing APIs, token ownership, preferences and fallbacks |
 | **[ADR-011](docs/architecture/mobile-foundation.md#application-design-system)** | Accepted Core Theme direction versus deferred future capabilities |
 | **[Mobile preview](docs/development/mobile-preview.md)**<br>Develop & validate | Codespaces → Expo Go startup, validation and pending device acceptance |
 | **[Current task](.ai/current.md)**<br>Authority & continuity | Authorized work, baseline, evidence and next bounded action |
 
 > [!NOTE]
-> **V3 Owner disposition.** The minimal mobile baseline and account-required production direction are accepted. Development preview is isolated. Supabase remains Auth-only; ADR-007 private account services and sensitive enrollment/binding/recovery decisions remain proposed or deferred. No cloud resources or workout implementation are included. [Review the decision](docs/architecture/mobile-foundation.md#v3-account-boundary).
+> **Current Owner disposition.** The minimal mobile baseline remains accepted. PRODUCT-04 superseded V3's account-required product policy with account-optional production; Guest runtime is not implemented. Development preview is isolated. Supabase remains Auth-only; ADR-007 private account services and sensitive enrollment/binding/recovery decisions remain proposed or deferred. No cloud resources or workout implementation are included. [Review the decision history](docs/architecture/mobile-foundation.md#v3-account-boundary).
+
+<a id="delivery-with-evidence"></a>
 
 ## 04 / Delivery, with evidence
 
@@ -97,9 +100,10 @@ flowchart TB
 | Security foundation | **DELIVERED** | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), same-tree signed root and [Phase 0 receipt](.ai/tasks/active/phase-0-foundation.md) |
 | Main CI, push and catch-up audits | **VERIFIED** | Historical runs linked in the Phase 0 receipt |
 | Stage 1 / V3 documentation | **BOUNDED BASELINE ACCEPTED** | Owner accepts minimal Stage 2 direction; deferred decisions and documentation visual acceptance remain explicit |
-| Genuine App positive evidence | **PUBLISHED DOC-03 PASS** | [Receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527): hosted560 and both App `5032971` contexts SUCCESS on `f66e14e`;9 Theme tests are local evidence, not hosted mobile CI; current uncommitted docs need separate validation |
+| Genuine App positive evidence | **PUBLISHED FOUNDATION PASS** | [DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) preserves its historical evidence. DOC-04's baseline `6a10d70` had both required App `5032971` checks SUCCESS; 31 mobile tests remain local evidence, not hosted mobile CI. |
 | Full operational security acceptance | **DEFERRED FOR LIMITED DEVELOPMENT** | Owner risk disposition, not test PASS; negative publication and bypass remain prohibited |
 | Mobile foundation | **PUBLISHED DEVELOPMENT SHELL** | [Stage3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114); usable tunnel and Owner physical-device acceptance pending |
+| F01/F02 and Welcome | **PUBLISHED DEVELOPMENT PREVIEWS** | [Recovery fixes](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7) and [Welcome route](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70); source tests do not establish native acceptance |
 
 ---
 
@@ -118,7 +122,7 @@ flowchart TB
 
 Start with [AGENTS.md](AGENTS.md), the [task router](.ai/current.md), [engineering guidance](.ai/core/engineering.md) and the [security contract](docs/security/COMMIT-ATTRIBUTION-GUARD.md). Keep approved requirements, proposed decisions and actual validation evidence distinct. AI-assisted development is allowed with truthful provenance and genuine human attribution; automatic AI commit-credit trailers are prohibited.
 
-Documentation uses GitHub-native headings, tables, callouts and meaningful Mermaid diagrams. No external presentation assets, documentation framework or duplicated specification is required. Published checks, independent review, Owner approval and operational acceptance remain separate gates.
+Documentation follows the [documentation design contract](docs/design/DOCUMENTATION_DESIGN.md): GitHub-native headings, tables, callouts and meaningful Mermaid diagrams. No external presentation assets or documentation framework is required. Published checks, independent review, Owner approval and operational acceptance remain separate gates.
 
 > [!NOTE]
 > **Documentation identity.** Charcoal groups local modules, lime marks key outcomes, blue identifies cloud services and amber marks approval gates. Labels carry the same meaning without color. This palette and typographic wordmark are documentation proposals; they do not establish approved app branding. Technology/status chips describe direction and delivery state, not certifications or passing checks.
@@ -135,7 +139,7 @@ Documentation uses GitHub-native headings, tables, callouts and meaningful Merma
 
 [Explore the fourteen-slice roadmap →](docs/product/workout-app.md#app-first-implementation-order) · [Review intended onboarding →](docs/product/workout-app.md#production-onboarding)
 
-Each slice needs bounded approval. Development-only preview is isolated from the account-required production experience. The Owner accepts the bounded Stage 2 foundation and Stage 3 Core Theme direction, not all V3 proposals; published checks certify only their recorded revisions.
+Each slice needs bounded approval. Development-only preview is isolated from the accepted account-optional production direction; Guest Mode remains a future implementation. The Owner accepts the bounded Stage 2 foundation and Stage 3 Core Theme direction, not all V3 proposals; published checks certify only their recorded revisions.
 
 
 ## 07 / Run the development preview

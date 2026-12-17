@@ -4,9 +4,9 @@
 
 <kbd>PRODUCT DIRECTION</kbd> &nbsp; <kbd>DOCUMENTATION</kbd> &nbsp; <kbd>FUTURE FEATURES DEFERRED</kbd>
 
-**Purpose:** define the workout product boundary and acceptance model. **Status:** PRODUCT-04 account-optional production is the accepted Owner direction; detailed flows below are a documentation candidate, with security/implementation gates still open. **Delivery:** Stage 3 Core Theme/shared UI/Appearance controls and device-local appearance preferences are implemented and published; workout/account/backup functionality remains deferred. PRODUCT-04 changes documentation only; Guest, production Auth, SQLite and backup are not operational. Starting source/evidence: `27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7`, existing Draft PR #2. Publication requires a new explicit Owner approval.
+**Purpose:** define the workout product boundary and acceptance model. **Status:** PRODUCT-04 account-optional production is the accepted Owner direction; detailed flows below are proposed implementation contracts with security gates still open. **Delivery:** Stage 3 Core Theme/shared UI/Appearance controls and device-local appearance preferences are implemented and published; workout/account/backup functionality remains deferred. PRODUCT-04 changed documentation only; Guest, production Auth, SQLite and backup are not operational. Its starting evidence was `27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7`. PR #2 was Ready for Review at the DOC-04 baseline `6a10d70`.
 
-[Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Data ownership](../architecture/data-ownership-and-backup.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
+[Repository](../../README.md) · [Architecture](../architecture/mobile-foundation.md) · [Data ownership](../architecture/data-ownership-and-backup.md) · [Documentation design](../design/DOCUMENTATION_DESIGN.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
 ## Contents
 

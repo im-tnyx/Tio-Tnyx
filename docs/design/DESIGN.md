@@ -2,9 +2,22 @@
 
 **Purpose:** own the mobile visual contract. **Status:** Stage 3 Owner-approved direction; Core Theme implementation published at `3ac11f3`; native/device/visual acceptance pending. Numerical scales and geometry below are development candidates, not finalized production branding.
 
-[Repository](../../README.md) · [Parent ADR-011](../architecture/mobile-foundation.md#application-design-system) · [Technical contract](../../apps/mobile/src/theme/README.md) · [Preview and acceptance](../development/mobile-preview.md)
+[Repository](../../README.md) · [Parent ADR-011](../architecture/mobile-foundation.md#application-design-system) · [Technical contract](../../apps/mobile/src/theme/README.md) · [Preview and acceptance](../development/mobile-preview.md) · [Documentation presentation](DOCUMENTATION_DESIGN.md)
 
 ## Identity and appearance
+
+The current source of implemented semantic colors is [`model.ts`](../../apps/mobile/src/theme/model.ts). The table below is a compact visual reference to its neutral foundation; values are implementation observations, not new Owner branding decisions. The documentation palette is governed separately by [documentation design](DOCUMENTATION_DESIGN.md).
+
+| Neutral role | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#F5F5F5` | `#090909` |
+| Surface | `#FFFFFF` | `#171717` |
+| Primary text | `#171717` | `#FAFAFA` |
+| Surface border | `#737373` | `#A3A3A3` |
+
+Canvas and primary text stay neutral for every Accent choice. Solid is the default surface; the border remains visible without accent hue.
+
+Typography roles in source: title **36/44**, body **16/25**, label **15/23**, caption **13/21** (font size/line height). Spacing **8/16/24/32**, shared control minimum **48** and card radius **16** are development measurements; the [device QA matrix](../development/mobile-preview.md#stage3-device-qa) owns visual acceptance. This table is text-first so it remains readable in GitHub Light/Dark modes and on narrow screens.
 
 TNYX is monochrome-first: neutral black/white/grey canvas, surfaces, borders and primary text in Light and Dark. System follows OS changes; explicit Light/Dark overrides persist separately. The earlier green-tinted starter Home is not the production brand. No documentation lime/blue palette is copied into the mobile foundation.
 

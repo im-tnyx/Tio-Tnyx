@@ -6,7 +6,7 @@
 
 **Purpose:** evaluate a minimal mobile foundation and record consequential decisions. **Status:** Expo/Router/strict TypeScript/pnpm/Turbo and Stage 3 Core Theme/shared UI are implemented and published. ADR-011 core direction is accepted; broader feature/component contracts remain proposed or deferred. **Scope:** PRODUCT-04 is documentation-only on existing PR #2. Account-optional production is accepted Owner direction; Auth/profile enforcement, Guest runtime, SQLite and backup mechanisms are not implemented or authorized here.
 
-[Product](../product/workout-app.md) · [Data ownership](data-ownership-and-backup.md) · [Preview](../development/mobile-preview.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
+[Product](../product/workout-app.md) · [Data ownership](data-ownership-and-backup.md) · [Preview](../development/mobile-preview.md) · [Documentation design](../design/DOCUMENTATION_DESIGN.md) · [Task](../../.ai/tasks/active/phase-1-mobile-foundation.md)
 
 ## Contents
 

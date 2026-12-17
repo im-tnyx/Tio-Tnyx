@@ -1,6 +1,6 @@
 # Core Theme implementation
 
-**Purpose:** own implementation, not duplicate the [visual contract](../../../../docs/design/DESIGN.md). **Status:** published development Core Theme, including [F01/F02 corrections](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7), verified in source at `0a403a520c679e4b235d6d9ab3c3153fd7b513f7`. DOC-03 [publication](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) and earlier preparation evidence retain their historical scope. Native/device/Owner acceptance remains pending. Parent: [ADR-011](../../../../docs/architecture/mobile-foundation.md#application-design-system).
+**Purpose:** own implementation, not duplicate the [visual contract](../../../../docs/design/DESIGN.md). **Status:** published development Core Theme, including [F01/F02 corrections](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7), verified in source at `0a403a520c679e4b235d6d9ab3c3153fd7b513f7`. DOC-03 [publication](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) and earlier preparation evidence retain their historical scope. Native/device/Owner acceptance remains pending. Parent: [ADR-011](../../../../docs/architecture/mobile-foundation.md#application-design-system). Documentation presentation: [TNYX documentation design](../../../../docs/design/DOCUMENTATION_DESIGN.md).
 
 ## Quick start
 
