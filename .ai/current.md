@@ -1,21 +1,20 @@
 # Current task router
 
-**Purpose:** route Agents to implementation truth, bounded authority and exact-revision evidence. **Status:** Stage 3 and DOC-03 published; B-1/F02 local work preserved; Stage 3.1C-1 local F01 font-cache hardening.
+**Purpose:** agent orientation and exact-revision handoff, not product/architecture authority. **Status:** published development foundation; PR2-STATUS-RECONCILE-01 local documentation candidate.
 
 | Field | Current checkpoint |
 | --- | --- |
 | Repository / branch | `im-tnyx/Tnyx` (1496080772), `feat/mobile-foundation` |
-| Task / assignment | `TNYX-MOBILE-01` / `STAGE-3.1C-1`; Codex `/root` sole writer; reviewers read only |
-| Delivery / starting HEAD | Existing open Draft [PR #2](https://github.com/im-tnyx/Tnyx/pull/2); `f66e14e89479d85dcfcaa31872abc3c603cf02dd`, parent `3ac11f3949ca6d23652139904c9f54f8ea056a97` |
+| Task / writer | `PR2-STATUS-RECONCILE-01`; Codex `/root` sole documentation writer; independent reviewers read only |
+| Published HEAD / delivery | `0a403a520c679e4b235d6d9ab3c3153fd7b513f7`; existing Open/Draft/unmerged [PR #2](https://github.com/im-tnyx/Tnyx/pull/2), 15 commits / 30 changed files at this published revision |
 | Main / base | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8`, unchanged |
-| Implementation | Published Core Theme/shared UI/Appearance controls and device-local appearance preferences; no workout/account/health/nutrition persistence |
-| Publication evidence | Signed [Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) and [DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527); DOC-03 GitHub signature verified:true/reason:valid and hosted560/App5032971 SUCCESS on its recorded HEAD |
-| Current authority | Only fonts.ts, existing Theme tests/module README, router and active brief; bounded local F01 work. No F02 behavior changes, commit/push/PR or tracker updates, dependencies/configuration/ignore/protected edits, merge or deployment |
-| Audit findings | F01 local correction validated:23 focused groups and560 repository regressions PASS, with unchanged17 F02 groups. F02 checkpoint retained; exact final review evidence belongs in handoff; technical details owned by [Theme README](../apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings) |
-| Ownership | Matching refs and combined B-1/F02 digest0fbcbbb8 verified; full12-file snapshot preserved outside repo, non-overlap files and prior tests unchanged; no observed competing edits, other machines UNKNOWN |
-| Acceptance / limits | Owner native/device/Theme visual and numerical geometry acceptance pending; Doctor18/20 with2 unavailable remote checks, offline warnings and earlier ngrok timeout unresolved |
-| Security | Full operational negative/source/freshness/credential-isolation acceptance pending; no waiver or bypass |
-| Next action | Obtain exact-candidate final independent reviews, then Owner F01 implementation review; all work stays in existing PR2, publication needs separate authority |
-| Project | PENDING_SYNC from prior inaccessible API; no tracker write or refreshed board acceptance claimed |
+| Implemented development scope | Expo Router/Home, Core Theme/shared UI, local appearance preferences; F01/F02 recovery fixes published in [27ba4d8](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7); Welcome preview published in [3069c30](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70); release-render guard preserved |
+| Published check evidence | Exact-HEAD App5032971 attribution154217251683 and integrity154217255893 SUCCESS; hosted519+33+8 regressions PASS. These certify the recorded published HEAD, not this uncommitted candidate |
+| Current authority | Local status corrections in this router, active brief, root README, Theme README and mobile-preview only. No runtime/dependency/guard edits, commit, push, PR change, merge or deployment |
+| Policy / product boundary | Account-optional direction; Guest runtime and Auth are not implemented. Supabase remains Auth-only; optional Username Option C selected. Detailed identity policy deferred from final tree; [architecture checkpoint](../docs/architecture/mobile-foundation.md#identity-policy-deferral) owns the compact decision and historical reference |
+| Acceptance | Physical Android/iOS, native fonts/Glass, real preference durability, accessibility and Owner visual/geometry acceptance remain UNVERIFIED. Historical Doctor18/20, two remote checks unavailable, offline warnings and earlier tunnel timeout are not resolved by documentation |
+| Security | Full operational negative/source/freshness/credential-isolation acceptance and all production Auth gates remain pending; no waiver or bypass |
+| Next action | Validate this five-file candidate and obtain independent reviews, then Owner publication approval. Any later merge-readiness audit/acceptance and merge authorization are separate |
+| Project | Prior Project7 sync limitation remains unresolved; no tracker write or refreshed acceptance claimed |
 
-Read [active task](tasks/active/phase-1-mobile-foundation.md), [documentation authority](../README.md#documentation-authority) and [workflow](core/workflow.md). Source/configuration owns implemented behavior; historical checkpoints retain their original scope and cannot override live evidence. Published checks certify their recorded HEAD, not these uncommitted edits. This task generates no new native acceptance evidence.
+Read [active task](tasks/active/phase-1-mobile-foundation.md), [documentation authority](../README.md#documentation-authority) and [workflow](core/workflow.md). Source/configuration owns implementation truth. Historical receipts retain their original scope; they cannot override current authority.

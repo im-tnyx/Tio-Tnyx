@@ -23,7 +23,7 @@
 ---
 
 > [!IMPORTANT]
-> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript, pnpm/Turbo and the Core Theme/shared UI/Appearance controls are implemented and published. Appearance preferences persist device-locally; workout/account data does not. Workouts, authentication, workout/account persistence and backups remain deferred. The [signed Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records startup, hosted checks and unresolved tunnel/device acceptance. The [signed DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) records subsequent documentation reconciliation. Stage 3.1B-1 is a local documentation-only candidate; future architecture does not imply shipped features.
+> **Current delivery — development-only mobile foundation.** Expo Router/Home, strict TypeScript, pnpm/Turbo and the Core Theme/shared UI/Appearance controls are implemented and published. Appearance preferences persist device-locally; workout/account data does not. Workouts, authentication, workout/account persistence and backups remain deferred. The [signed Stage 3 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114) records startup, hosted checks and unresolved tunnel/device acceptance. The [signed DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) records subsequent documentation reconciliation. The B-1/F01/F02 checkpoint was [published](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7), followed by the [Welcome development preview](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70). Future architecture does not imply shipped features.
 
 ## 01 / Built around your training
 
@@ -184,7 +184,7 @@ The target information architecture is an evolution plan, not a file checklist. 
 
 ## 09 / Core appearance foundation
 
-Stage 3 implemented and published: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Native/device/visual acceptance remains pending; publication is recorded in the Stage3 receipt. The audit confirmed [unresolved F01/F02](apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings); this documentation slice does not fix them. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.
+Stage 3 implemented and published: monochrome Light/Dark/System, neutral or optional accent, System/Inter/Nunito fonts, Solid and capability-gated Glass, device-local preferences and a development-only settings preview. Native/device/visual acceptance remains pending; publication is recorded in the Stage3 receipt. The earlier F01/F02 audit findings have [published source corrections](apps/mobile/src/theme/README.md#confirmed-unresolved-audit-findings); native font/persistence acceptance remains pending. Welcome is a published development preview with honest unimplemented-flow feedback, not production onboarding. [Visual contract](docs/design/DESIGN.md) · [Technical Theme contract](apps/mobile/src/theme/README.md). No workout/account feature is added.
 
 
 <a id="documentation-authority"></a>

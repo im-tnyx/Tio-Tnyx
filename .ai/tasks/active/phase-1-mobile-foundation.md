@@ -1,3 +1,24 @@
+# PR2-STATUS-RECONCILE-01 — published foundation status reconciliation
+
+**Current status:** local documentation candidate; publication unauthorized. **Goal:** resolve PR2-ACCEPTANCE-01's MEDIUM stale-delivery finding without runtime changes.
+
+| Field | Current checkpoint |
+| --- | --- |
+| Baseline / delivery | `0a403a520c679e4b235d6d9ab3c3153fd7b513f7`, feat/mobile-foundation, existing Open/Draft/unmerged PR2; main `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` |
+| Authority / writer | Owner authorizes exactly five local documentation paths: router, this brief, root README, Theme README and mobile-preview; Codex `/root` sole writer; reviewers non-implementing |
+| Published implementation | Core Theme/Home/shared UI/local appearance preferences; [F01/F02 signed publication](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7); [Welcome signed publication](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70); later [palette/pressed-state correction](https://github.com/im-tnyx/Tnyx/commit/04e11e31ff37eba4b2a4cafce41d3b89ab40a6d7) |
+| Source/test evidence | PR2-ACCEPTANCE-01 independently reviewed current source: F01 operation-identity cache cleanup and F02 read/save/reset separation are present;31 mocked mobile tests, TypeScript/lint/format passed. These are source/JavaScript evidence, not device acceptance; new checks for this candidate belong in its handoff |
+| Published checks | App5032971 attribution154217251683/integrity154217255893 SUCCESS at recorded baseline; hosted519 attribution +33 security +8 governance PASS; not evidence for a future commit |
+| Policy deferral | [Forward deferral](https://github.com/im-tnyx/Tnyx/commit/0a403a520c679e4b235d6d9ab3c3153fd7b513f7) removed the detailed security-policy file from final tree. Its signed historical snapshot remains in ancestry; no relocation. [Username Option C](../../../docs/architecture/mobile-foundation.md#identity-policy-deferral) remains selected; unrelated input policies pending |
+| Product/security limits | Optional Signup; independent Guest Mode is future capability, not implemented runtime. Auth-only Supabase/UUID identity and future Backend boundary remain. No workout/SQLite fitness/cloud profile/backup/nutrition/AI implementation |
+| Acceptance | Native Android/iOS, fonts/Glass, real durability, device accessibility and Owner visual acceptance UNVERIFIED. Historical Doctor18/20, two unavailable remote checks, offline warnings/tunnel timeout and full operational security acceptance stay open |
+| Auth gates | Initial password enrollment, OTP recovery-purpose isolation, consent-only Google linking, direct endpoint-bypass protection, hosted abuse enforcement and native acceptance unresolved |
+| Validation / next gate | Exact scope, history preservation, docs links/anchors/Markdown, regressions and independent reviews; then Owner publication approval. No commit/push/PR/ready-state/merge/deployment authority |
+
+## Historical preparation checkpoints — superseded current-status instructions
+
+Everything below is retained verbatim from the published baseline for provenance, including old local/unpublished/unresolved statements and test totals. It describes those earlier checkpoints only. The current checkpoint above supersedes their delivery status and authority; no old result becomes fresh evidence.
+
 # Stage 3.1C-1 — F01 font cache race hardening
 
 **Status:** local correction validated; Owner review pending, publication unauthorized. **Goal:** prevent stale native font rejection from evicting a newer cached operation without changing F02 or visual behavior.
