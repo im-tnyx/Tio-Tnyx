@@ -250,7 +250,7 @@ Research snapshot **2026-12-15**; official documentation reviewed, no Supabase p
 | Five wrong attempts/challenge | Proposed; provider IP verification rate limit is not a challenge-scoped counter |
 | Fifteen-minute cooldown | Proposed; enforcement/purpose/keying and account-lockout abuse need review |
 | Password 8–64 | Proposed app policy; verify provider configuration and server enforcement, Unicode/byte limits and password-manager behavior; never silently truncate |
-| Username 3–16 graphemes | Proposed; define Unicode normalization, casefolded uniqueness, reserved names and confusable handling, with matching server enforcement |
+| Username 3–16 graphemes (historical proposal) | Superseded by Owner-selected ASCII Option C in the delivery checkpoint below; implementation and detailed policy delivery remain gated |
 | Session persistence | Secure storage adapter plus lifecycle refresh; same-account offline unlock and server access are distinct |
 | Owner-scoped RLS | Proposed account extension only; reject anonymous/cross-owner access, prevent client writes to activation/entitlements |
 
@@ -647,6 +647,16 @@ Every row below is UNVERIFIED unless future evidence explicitly records otherwis
 
 **Documentation verdict: READY FOR OWNER APPROVAL of this refinement.** Strict production guarantees remain BLOCKED where identified; this is not permission to implement or publish. Current Auth-only/Guest/local ownership authority, all prior security gates and existing historical evidence remain intact.
 
+
+<a id="identity-policy-deferral"></a>
+
+### Identity-policy delivery deferral / Username decision checkpoint
+
+The detailed identity-input security policy is deferred from the current PR final tree. Its [signed historical snapshot](https://github.com/im-tnyx/Tnyx/blob/e8c01068644b3ae2f3f19cedb7487fd4196aee69/docs/security/identity-input-policy.md) preserves the reviewed record; it is **historical evidence, not an active canonical contract or implemented enforcement**. No full policy is relocated here. Unrelated Display Name, Password, Email/alias and disposable-Email proposals retain their pending status.
+
+**Owner-selected Username Option C remains in force:** optional; never a Signup, Login, Account Ready or Guest prerequisite; Supabase Auth UUID remains canonical identity. A future Account/Profile Settings capability needs separate implementation approval. Selected grammar is 3–16 ASCII characters: first lowercase letter, last lowercase letter/digit, interior lowercase letters/digits/single underscores; no dots, leading/trailing or consecutive underscores. Trim surrounding U+0020 spaces and apply ASCII lowercase; do not silently delete invalid internal characters. Missing Username stays empty; no automatic generation from Email, Google profile or other personal information. This compact decision supersedes earlier mandatory-Username/profile-completion proposals; it is not a replacement security-policy contract.
+
+Auth architecture, local fitness ownership and explicit consent for Guest binding remain unchanged. Initial-password enrollment authorization, OTP recovery-purpose isolation, strict consent-only Google linking, Direct Supabase endpoint-bypass protection, hosted abuse controls and Android/iOS acceptance remain unresolved. Deferral neither implements these controls nor approves production Auth.
 
 <a id="feature-architecture"></a>
 

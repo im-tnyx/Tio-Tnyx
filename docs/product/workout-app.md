@@ -162,7 +162,7 @@ Record accepted decisions in their owning document and task receipt; a checkpoin
 | 03 | Email Address | Required for this proposed registered enrollment method only |
 | 04 | Six-digit Email OTP | Required only if ADR-009 purpose/enrollment feasibility is approved |
 | 05 | Create Password | Same security gate; no generic OTP-to-password-reset shortcut |
-| 06 | Account Setup | Proposed profile username; optional Mobile; private profile completion is distinct from Auth |
+| 06 | Account Setup | Proposed profile setup; Mobile optional. Username is not collected as a Signup prerequisite and belongs to a future separately approved Settings capability |
 | 07 | Full Name | Proposed profile-completion field; not a Guest requirement |
 | 08 | Date of Birth | Privacy/age/cloud-necessity gate; no mandatory collection until approved |
 | 09 | Sex | Calculation purpose/options/cloud-necessity gate; never inferred |
@@ -184,7 +184,7 @@ Record accepted decisions in their owning document and task receipt; a checkpoin
 | 25 | Final Setup | Persist only approved, chosen local inputs; truthful operation results |
 | 26 | Home | Local workout entry; no mandatory health answers or plan-generation prerequisite |
 
-**Screen count:** maximum displayed path 26 includes Equipment and all other listed steps; without Equipment it is 25. Optional answers can be skipped even if their screen is shown. Deferred/unapproved inputs or `Skip workout setup` can bypass whole steps, yielding a shorter path. These counts are UX positions, not route counts. Profile prerequisites such as username/full name apply only to the proposed private profile’s completion contract, not Auth identity or core local access; their exact enforcement awaits ADR-007 approval. DOB/sex are not made mandatory by their place in this path.
+**Screen count:** maximum displayed path 26 includes Equipment and all other listed steps; without Equipment it is 25. Optional answers can be skipped even if their screen is shown. Deferred/unapproved inputs or `Skip workout setup` can bypass whole steps, yielding a shorter path. These counts are UX positions, not route counts. The earlier proposed Username completion prerequisite is superseded by [Owner-selected Option C](../architecture/mobile-foundation.md#identity-policy-deferral): no Signup, Login, Account Ready or Guest requirement. Other proposed profile prerequisites, including Full Name, remain distinct from Auth identity/core local access and await ADR-007 approval. DOB/sex are not made mandatory by their place in this path.
 
 Detailed workout setup can be postponed after enrollment and resumed from Profile/Settings or Create Workout Plan. Registered returning users Sign In separately; opening an existing bound owner requires the reviewed local-unlock policy. Sign-in failure/cancellation preserves the prior owner and local data. Forgot Password retains recovery-specific verification and session policy from [ADR-009 feasibility](../architecture/mobile-foundation.md#authentication-security-feasibility); it does not repeat workout setup.
 
@@ -222,7 +222,7 @@ No medically validated prescription or plan-generation logic is claimed. Future 
 
 ### Historical V3 16-screen sequence — superseded product policy
 
-The following original sequence, diagram and completion wording are preserved verbatim as a historical V3 snapshot. Its account-required policy and mandatory fitness inputs do not govern PRODUCT-04; the current contracts above supersede them. No historical source test or approval is converted into new evidence.
+The following original sequence, diagram and completion wording are preserved verbatim as a historical V3 snapshot. Its account-required policy and mandatory fitness inputs do not govern PRODUCT-04; the current contracts above supersede them. No historical source test or approval is converted into new evidence. Its historical mandatory Username wording is also superseded by [Owner-selected optional Option C](../architecture/mobile-foundation.md#identity-policy-deferral); it imposes no Signup, Login, Account Ready or Guest requirement.
 
 **Intended experience, not implemented.** The screen order below is canonical. Mobile is the only optional input in this required sequence. Avatar upload is optional later, with no mandatory avatar screen. Full Name has its own screen.
 
