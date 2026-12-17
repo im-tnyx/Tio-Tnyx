@@ -1,0 +1,6 @@
+packages:
+  - apps/mobile
+
+# Expo SDK 54+ supports pnpm's isolated layout. Do not auto-install optional peers.
+autoInstallPeers: false
+strictPeerDependencies: true

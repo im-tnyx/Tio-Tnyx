@@ -1,0 +1,27 @@
+{
+  "name": "tnyx",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:tunnel": "pnpm --filter @tnyx/mobile start:tunnel",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --ignore-path apps/mobile/.prettierignore --write package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json apps/mobile",
+    "format:check": "prettier --ignore-path apps/mobile/.prettierignore --check package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json apps/mobile",
+    "check:expo": "pnpm --filter @tnyx/mobile check:expo",
+    "expo:doctor": "pnpm --filter @tnyx/mobile run doctor"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "turbo": "2.11.15"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "trailingComma": "all"
+  }
+}

@@ -1,17 +1,20 @@
 # Current task router
 
-Routing only; recheck live PR, refs, checks and owner authorization before writing. No previous conversation is needed to discover the task; this is not authorization for a new one.
+**Purpose:** agent orientation and exact-revision handoff, not product/architecture authority. **Status:** published development foundation (`99a0e94f`); `PR2-REVIEW-REMEDIATE-01` local review-remediation candidate.
 
-| Field | Checkpoint |
+| Field | Current checkpoint |
 | --- | --- |
-| Repository | im-tnyx/Tnyx |
-| Active task | [Phase 0 foundation](tasks/active/phase-0-foundation.md) |
-| Existing PR | [PR #1](https://github.com/im-tnyx/Tnyx/pull/1), setup/attribution-guard → main |
-| Observed correction baseline | 31243d938ee749e3f2d99250ac22795e9bca4a3b (pre-ROOT-01; read back live HEAD) |
-| Observed main | 3fc179c094b79512393da14af02b661e3d9f528c (verify live) |
-| Scope | Existing PR #1 only: Owner-authorized P2 ROOT-01 root-inclusive scanning, push/catch-up migration, related workflow/fixtures/security documentation and task evidence; preserve unrelated governance and trusted App enforcement |
-| Next action | Verify ROOT-01 publication and fresh exact-HEAD regressions/hosted CI; obtain independent security, regression/architecture and repository-only reviews; present Owner bootstrap readiness and remaining App configuration gates; stop before merge |
-| Restrictions | No new PR/branch, merge, bypass, ruleset/settings change, application or deployment |
-| Project | No Project assignment verified; do not invent one |
+| Repository / branch | `im-tnyx/Tnyx` (1496080772), `feat/mobile-foundation` |
+| Task / writer | `PR2-REVIEW-REMEDIATE-01`; Antigravity local writer under Owner remediation authorization; independent reviewers read only |
+| Published HEAD / delivery | `99a0e94f3d6db6c38bde201c914038992e068d57`; existing Open/Ready-for-Review/unmerged [PR #2](https://github.com/im-tnyx/Tnyx/pull/2), 17 commits / 31 changed files at this published baseline (includes DOC-04 `docs/design/DOCUMENTATION_DESIGN.md`) |
+| Main / base | `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8`, unchanged |
+| Implemented development scope | Expo Router/Home, Core Theme/shared UI, local appearance preferences; F01/F02 recovery fixes published in [27ba4d8](https://github.com/im-tnyx/Tnyx/commit/27ba4d8e5f4b2485d04cfd25e8c95b5b7018deb7); Welcome preview published in [3069c30](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70); release-render guard preserved. Local candidate adds root `.gitignore` exclusions (`node_modules/`, `.turbo/`), corrupt/unsupported-version read-error guard (`model.ts`/`preferences.ts`), delayed-save Retry button guard (`index.tsx`), `ReactNode` import cleanup (`ui/index.tsx`), focused tests (`33` total) and status reconciliation |
+| Published check evidence | Exact-HEAD (`99a0e94f`) App `5032971` run `50093587641` (`Commit attribution guard` and `Attribution guard integrity`) SUCCESS; hosted `519+33+8` regressions PASS (`50093592748`). These certify `99a0e94f`, not this uncommitted local candidate |
+| Current authority | Local review-remediation edits in root `.gitignore`, mobile Theme/UI/tests, Theme README, `mobile-preview.md`, `README.md`, this router and active brief. No `.github/workflows/**` or guard edits, commit, push, PR change, merge or deployment |
+| Policy / product boundary | Account-optional direction; Guest runtime and Auth are not implemented. Supabase remains Auth-only; optional Username Option C selected. Detailed identity policy deferred from final tree; [architecture checkpoint](../docs/architecture/mobile-foundation.md#identity-policy-deferral) owns the compact decision and historical reference |
+| Acceptance | Physical Android/iOS, native fonts/Glass, real preference durability, accessibility and Owner visual/geometry acceptance remain UNVERIFIED. Hosted mobile CI (`lint`, `tsc`, `node --test`) is absent (protected `.github/workflows/**` requires separate Owner integrity exception). Historical Doctor18/20, two remote checks unavailable, offline warnings and earlier tunnel timeout remain open |
+| Security | Full operational negative/source/freshness/credential-isolation acceptance and all production Auth gates remain pending; no waiver or bypass |
+| Next action | Owner reviews local diff and check results, decides separate mobile-CI workflow scope if desired, then authorizes signed publication + PR description update and exact-HEAD merge preflight |
+| Project | Prior Project7 sync limitation remains unresolved; no tracker write or refreshed acceptance claimed |
 
-When this PR merges, verify its delivery and operational acceptance independently. Do not repeat merged work or mark Phase 0 complete solely from a merged PR. Use [workflow and foundation transition](core/workflow.md#task-lifecycle-and-foundation-transition) and [post-merge guide](../.github/POST-MERGE-SYNC.md). Reconcile the historical pointer only in owner-authorized work or an existing receipt; no separate governance-only PR.
+Read [active task](tasks/active/phase-1-mobile-foundation.md), [documentation authority](../README.md#documentation-authority) and [workflow](core/workflow.md). Source/configuration owns implementation truth. Historical receipts retain their original scope; they cannot override current authority.

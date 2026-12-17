@@ -1,5 +1,33 @@
 # Phase 0 — Security and AI Governance Foundation
 
+**Purpose:** preserve delivery and operational evidence. **Current status:** foundation/root delivery verified; full live enforcement acceptance open. **Active delivery:** [Phase 1 Stage 1](phase-1-mobile-foundation.md).
+
+## Current receipt — supersedes historical checkpoints below
+
+| Evidence | Verified outcome |
+| --- | --- |
+| Repository / PR #1 | `im-tnyx/Tnyx`, ID `1496080772`; [PR #1](https://github.com/im-tnyx/Tnyx/pull/1) merged, historical squash `559ab5a15f18b9451ecdd54962bf71e9b07469fc` |
+| Owner root replacement | Main `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8`, one parentless commit; GitHub `verified:true`, reason `valid` |
+| Preserved content | Tree `c19193de7becf4ec9069cf777aec9e6e48c3b8f1`; all 37 foundation paths/modes/blobs unchanged |
+| Main regressions | [Run 49483512300](https://github.com/im-tnyx/Tnyx/actions/runs/49483512300): 519 attribution + 33 security + 8 governance = 560 PASS |
+| Replacement audit | [Run 49483512669](https://github.com/im-tnyx/Tnyx/actions/runs/49483512669): detected replacement, root-inclusive resulting-history scan PASS |
+| Hosted catch-up | [Run 49525711379](https://github.com/im-tnyx/Tnyx/actions/runs/49525711379): manual main event, exact-root catch-up PASS |
+| Protections | Ruleset `29462643` active; deletion/non-fast-forward/PR restored; both required contexts strict and App `5032971` bound; no bypass actors |
+| Environment/settings | Trusted Environment main-only, admin bypass disabled; squash-only, no auto-merge/rebase/merge commits |
+| Cleanup/sync | Owner completed; only remote main, clean synchronized local main/origin-main before Stage 1; recovery retained |
+| Root independent reviews | Prior non-implementing Codex reviews validated signed roots, identical trees, 560 tests and recovery/leases; not new PR approval |
+
+Owner-controlled recovery outside repository: `/workspaces/tnyx-owner-recovery/root-929c8a3/recovery-and-candidate.bundle` (SHA256 `c8561845e72fb898ee22b87d4588436916e358e76f3bdb7163cdd82413584bce`) and `/workspaces/tnyx-owner-recovery/root-ssh-4b0dd786/recovery-and-candidates.bundle` (SHA256 `9f487cc1e4dee6a55eeeae77c97accae1ff4332fae624a05929f16b69395fed3`). Both verified; Codespace persistence does not protect against Codespace deletion. Retain `recovery/pre-root-sync` and `refs/recovery/tnyx-root-finalization-559ab5a` at the original squash. Old GPG candidate `929c8a3d7d196b2ceb58a7fddcc8aee15365e0fb` is preserved evidence; its hosted `unknown_key` was not accepted. No private key material belongs in receipts/bundles.
+
+> [!IMPORTANT]
+> Delivery is not full operational acceptance. App positive/negative/source/freshness behavior and complete installation/credential isolation evidence remain distinct. Classic protection and credential metadata were inaccessible (`403`); App lookup failure inconclusive. Stage 1 authorizes clean docs PR positive validation only, not app publication, negative probes, merge or settings changes. Read subsequent exact-head outcomes in its PR receipt.
+
+Recent contributions: Codex prepared/validated candidates; human Owner generated/unlocked the SSH key, executed root replacement, restored protections and performed cleanup/sync. Unrecorded historical workspace facts remain UNKNOWN. Next bounded action is authorized docs-first PR #2/App positive readback, not repeated Phase 0 implementation.
+
+## Historical implementation checkpoints
+
+Remaining sections preserve prior observations/contributions verbatim. Old main/PR/activation statements are historical, not current instructions or authority; current receipt and live evidence control resumption.
+
 | Field | Checkpoint |
 | --- | --- |
 | Task ID / assignment | TNYX-FOUNDATION-01 / GOV-01 |
