@@ -152,14 +152,14 @@ Online Expo compatibility failed through the proxy. Offline bundled-metadata com
 
 Sandbox validation redirected Expo state to a writable scratch directory with `__UNSAFE_EXPO_HOME_DIRECTORY` and disabled CLI telemetry with `EXPO_NO_TELEMETRY=1`. Offline local startup additionally used `EXPO_OFFLINE=1`. Turbo passes these explicit environment variables through. These overrides are unnecessary in a normal Codespace with a writable user home. An optional React Native DevTools download fell back after a read-only cache warning; bundle responses succeeded.
 
-Root generated directories are excluded locally via `.git/info/exclude`; the existing tracked `.gitignore` is unchanged because it is outside authorized paths. On a fresh clone, keep generated `node_modules` and `.turbo` directories out of commits. No credentials or generated files belong in the candidate. Exact clean-install, candidate identity and independent review results belong in the [active brief](../../.ai/tasks/active/phase-1-mobile-foundation.md).
+Root generated `node_modules/` and `.turbo/` directories are excluded in the root `.gitignore`. Keep generated directories out of commits; no credentials or build artifacts belong in the candidate. Exact clean-install, candidate identity and independent review results belong in the [active brief](../../.ai/tasks/active/phase-1-mobile-foundation.md).
 
 
 <a id="testing-strategy"></a>
 
 ## 07 / Testing strategy
 
-**Proposed future feature enforcement; current Theme tests are separate.** Existing local scripts cover lint/types/format and the published F01/F02 focused Theme cases. The current local mobile suite has 31 passing tests. Hosted560 regressions check repository governance/security; the [DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) remains historical evidence for its own HEAD. Hosted governance CI does not run mobile lint/types/format/Theme tests/bundles or certify workout/native behavior. No hosted mobile workflow or guard is added.
+**Proposed future feature enforcement; current Theme tests are separate.** Existing local scripts cover lint/types/format and the published F01/F02 focused Theme cases. The current local mobile suite has 33 passing tests. Hosted560 regressions check repository governance/security; the [DOC-03 receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7764782527) remains historical evidence for its own HEAD. Hosted governance CI does not run mobile lint/types/format/Theme tests/bundles or certify workout/native behavior. No hosted mobile workflow or guard is added.
 
 | Contract | Owning future check | Acceptance boundary |
 | --- | --- | --- |
@@ -188,7 +188,7 @@ flowchart TD
     SCOPE[Owner bounded scope] --> DOC[Source and documentation validation]
     DOC --> REVIEW[Independent review]
     REVIEW --> SIGN[Signed forward commit and range scans]
-    SIGN --> PUSH[Normal push to existing Draft PR]
+    SIGN --> PUSH[Normal push to existing PR]
     PUSH --> CHECK{Fresh exact-head App and CI success?}
     CHECK -->|No| HOLD[Investigate without bypass]
     CHECK -->|Yes| OWNER[Owner review and applicable device acceptance]
@@ -244,7 +244,7 @@ Stage3 [publication receipt](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment
 
 ## WS-01 / Welcome preview and device QA
 
-**Published development preview; device acceptance remains pending.** WS-01 was published in signed commit [3069c30](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70) and is present at current baseline `0a403a520c679e4b235d6d9ab3c3153fd7b513f7`. Its historical starting baseline was PRODUCT-04 `165ef066881373091270da562124c55b0e68837f`; earlier receipts above remain evidence for their own revisions. WS-01 does not add Auth, Guest owners, workout setup, persistence, analytics or network operations. Existing appearance storage remains owned by ThemeProvider and is unchanged.
+**Published development preview; device acceptance remains pending.** WS-01 was published in signed commit [3069c30](https://github.com/im-tnyx/Tnyx/commit/3069c3063be3cdbf9cf8bc84ef6266b08e1a1b70) and is present at published baseline `99a0e94f3d6db6c38bde201c914038992e068d57`. Its historical starting baseline was PRODUCT-04 `165ef066881373091270da562124c55b0e68837f`; earlier receipts above remain evidence for their own revisions. WS-01 does not add Auth, Guest owners, workout setup, persistence, analytics or network operations. Existing appearance storage remains owned by ThemeProvider and is unchanged.
 
 Start the existing preview with the startup commands above. On Development Home choose **Open Welcome preview** to push `/welcome`; **Back to Appearance preview** replaces it with `/`. Existing Appearance controls remain available. Select modes/fonts/materials there and reopen Welcome under the same provider. The production root guard is unchanged; the Welcome route also renders nothing outside development. JS exports are validation artifacts, not production access approval.
 

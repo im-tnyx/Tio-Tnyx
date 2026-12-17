@@ -21,27 +21,38 @@ export const defaults: Preferences = {
   font: 'system',
   surface: 'solid',
 };
-export function parsePreferences(raw: string | null): Preferences {
+export function readStoredPreferences(raw: string | null): {
+  ok: boolean;
+  preferences: Preferences;
+} {
+  if (raw === null) return { ok: true, preferences: { ...defaults } };
   try {
-    if (!raw || raw.length > 4096) return { ...defaults };
+    if (raw.length > 4096) return { ok: false, preferences: { ...defaults } };
     const data: unknown = JSON.parse(raw);
     if (
       !data ||
       typeof data !== 'object' ||
+      Array.isArray(data) ||
       !('version' in data) ||
       data.version !== 1
     )
-      return { ...defaults };
+      return { ok: false, preferences: { ...defaults } };
     const d = data as Record<string, unknown>;
     return {
-      mode: modes.find((x) => x === d.mode) ?? defaults.mode,
-      accent: accents.find((x) => x === d.accent) ?? defaults.accent,
-      font: fonts.find((x) => x === d.font) ?? defaults.font,
-      surface: surfaces.find((x) => x === d.surface) ?? defaults.surface,
+      ok: true,
+      preferences: {
+        mode: modes.find((x) => x === d.mode) ?? defaults.mode,
+        accent: accents.find((x) => x === d.accent) ?? defaults.accent,
+        font: fonts.find((x) => x === d.font) ?? defaults.font,
+        surface: surfaces.find((x) => x === d.surface) ?? defaults.surface,
+      },
     };
   } catch {
-    return { ...defaults };
+    return { ok: false, preferences: { ...defaults } };
   }
+}
+export function parsePreferences(raw: string | null): Preferences {
+  return readStoredPreferences(raw).preferences;
 }
 export const resolveMode = (
   mode: Preferences['mode'],

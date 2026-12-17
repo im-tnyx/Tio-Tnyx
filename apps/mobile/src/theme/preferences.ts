@@ -1,4 +1,9 @@
-import { defaults, parsePreferences, type Preferences } from './model';
+import {
+  defaults,
+  parsePreferences,
+  readStoredPreferences,
+  type Preferences,
+} from './model';
 export const preferenceKey = 'tnyx.preview.appearance.v1';
 export type StoragePort = {
   getItem(key: string): Promise<string | null>;
@@ -76,10 +81,20 @@ export class PreferenceStore {
     try {
       const raw = await bounded(this.storage.getItem(preferenceKey));
       if (generation !== this.readGeneration) return;
+      const stored = readStoredPreferences(raw);
+      if (!stored.ok) {
+        this.publish({
+          hydrated: true,
+          readStatus: 'error',
+          readError:
+            'Saved appearance could not be read or uses an unsupported format. Temporary choices are not saved. Retry reading preferences or explicitly reset.',
+        });
+        return;
+      }
       const preferences = parsePreferences(
         JSON.stringify({
           version: 1,
-          ...parsePreferences(raw),
+          ...stored.preferences,
           ...this.pendingPatch,
         }),
       );

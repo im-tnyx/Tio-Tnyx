@@ -119,12 +119,8 @@ export default function HomeScreen() {
                     ? 'Appearance ready. No pending changes.'
                     : 'Saved appearance is unknown; temporary defaults are not saved.')}
         </AppText>
-        {t.saveError !== '' && (
-          <Button
-            title="Retry saving appearance"
-            loading={t.saving}
-            onPress={t.retrySave}
-          />
+        {t.saveError !== '' && !t.saving && (
+          <Button title="Retry saving appearance" onPress={t.retrySave} />
         )}
         {t.pendingChanges &&
           t.readStatus === 'ready' &&

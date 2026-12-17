@@ -14,6 +14,7 @@ let stored = null;
 let failSave = false;
 let failRead = false;
 let readOverride;
+let saveOverride;
 let storageWrites = 0;
 let fontFailures = false;
 let fontHang = false;
@@ -26,6 +27,7 @@ const storage = {
   },
   setItem: async (_key, value) => {
     storageWrites++;
+    if (saveOverride) return saveOverride(_key, value);
     if (failSave) throw Error('disk');
     stored = value;
   },
@@ -777,11 +779,9 @@ test('hung write watchdog stays visible and retries never race the serialized qu
   assert.equal(s.getSnapshot().saved, true);
 });
 
-test('initial hydration and existing v1/invalid/future-version fallback never write on their own', async () => {
+test('initial hydration on empty or valid v1 storage never writes on its own', async () => {
   for (const raw of [
     null,
-    '{',
-    '{"version":2,"mode":"dark"}',
     encoded({ mode: 'dark' }),
     '{"version":1,"accent":"bad","font":"inter"}',
   ]) {
@@ -801,6 +801,46 @@ test('initial hydration and existing v1/invalid/future-version fallback never wr
     await flush();
     assert.equal(JSON.parse(writes[0]).version, 1);
     assert.equal(s.getSnapshot().saved, true);
+  }
+});
+
+test('corrupt, oversized, or unsupported-version storage stays read error until retry or explicit reset', async () => {
+  for (const raw of [
+    '{',
+    '[]',
+    'null',
+    '{"version":2,"mode":"dark"}',
+    'x'.repeat(4097),
+  ]) {
+    let disk = raw;
+    const writes = [];
+    const s = new PreferenceStore({
+      getItem: async () => disk,
+      setItem: async (_key, value) => {
+        writes.push(value);
+        disk = value;
+      },
+    });
+    await s.hydrate();
+    assert.equal(s.getSnapshot().hydrated, true);
+    assert.equal(s.getSnapshot().readStatus, 'error');
+    assert.ok(s.getSnapshot().readError);
+    s.update({ accent: 'red' });
+    s.retrySave();
+    await flush();
+    assert.equal(writes.length, 0);
+    assert.equal(disk, raw);
+    assert.equal(s.getSnapshot().preferences.accent, 'red');
+    assert.equal(s.getSnapshot().pendingChanges, true);
+    await s.retryRead();
+    assert.equal(s.getSnapshot().readStatus, 'error');
+    assert.equal(s.getSnapshot().preferences.accent, 'red');
+    assert.equal(writes.length, 0);
+    s.reset();
+    await flush();
+    assert.equal(s.getSnapshot().readStatus, 'ready');
+    assert.equal(writes.length, 1);
+    assert.deepEqual(model.parsePreferences(disk), model.defaults);
   }
 });
 
@@ -859,6 +899,48 @@ test('Home distinguishes read recovery, pending choices, save retry and actual s
     failRead = false;
     failSave = false;
     readOverride = undefined;
+    if (tree) await act(async () => tree.unmount());
+  }
+});
+
+test('Home hides Retry saving appearance while a delayed save is still in flight', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const Home = require('../src/app/index.tsx').default;
+  stored = encoded({ mode: 'dark' });
+  const pendingWrite = deferred();
+  saveOverride = () => pendingWrite.promise;
+  let tree;
+  const button = (title) =>
+    tree.root
+      .findAllByType('Pressable')
+      .find((n) => n.props.accessibilityLabel === title);
+  const rendered = () => JSON.stringify(tree.toJSON());
+  try {
+    await act(async () => {
+      tree = create(
+        React.createElement(ThemeProvider, null, React.createElement(Home)),
+      );
+    });
+    await act(async () => button('Blue').props.onPress());
+    await act(async () => {
+      t.mock.timers.tick(5000);
+    });
+    assert.ok(rendered().includes('Saving is delayed.'));
+    assert.equal(button('Retry saving appearance'), undefined);
+    await act(async () => {
+      pendingWrite.reject(Error('disk'));
+      await flush();
+    });
+    const retry = button('Retry saving appearance');
+    assert.ok(retry);
+    assert.equal(retry.props.accessibilityState.disabled, false);
+    assert.equal(retry.props.accessibilityState.busy, false);
+    saveOverride = undefined;
+    await act(async () => retry.props.onPress());
+    assert.equal(JSON.parse(stored).accent, 'blue');
+    assert.ok(rendered().includes('Appearance saved.'));
+  } finally {
+    saveOverride = undefined;
     if (tree) await act(async () => tree.unmount());
   }
 });

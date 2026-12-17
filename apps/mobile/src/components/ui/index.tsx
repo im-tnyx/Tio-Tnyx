@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -143,7 +143,7 @@ export function Card({ children, style, ...props }: ViewProps) {
     </View>
   );
 }
-export function ScreenScaffold({ children }: { children: React.ReactNode }) {
+export function ScreenScaffold({ children }: { children: ReactNode }) {
   const t = useTheme();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.canvas }}>

@@ -1,3 +1,20 @@
+# PR2-REVIEW-REMEDIATE-01 — PR #2 audit & review remediation
+
+**Current status:** local validated candidate; commit/publication unauthorized. **Goal:** resolve actionable PR #2 audit/review findings (`99a0e94f` status reconciliation, root `.gitignore`, corrupt/unsupported-version storage protection, delayed-save Retry UI state and `ReactNode` import cleanup) without modifying protected guard/workflow files.
+
+| Field | Current checkpoint |
+| --- | --- |
+| Baseline / delivery | `99a0e94f3d6db6c38bde201c914038992e068d57`, `feat/mobile-foundation`, existing Open/Ready-for-Review/unmerged [PR #2](https://github.com/im-tnyx/Tnyx/pull/2) (17 commits / 31 changed files); `main` `4b0dd786e3a1fe114b1bbc2ccab2dd891149e7c8` |
+| Authority / writer | Owner-authorized remediation in `.gitignore`, `apps/mobile/src/**`, `apps/mobile/tests/theme.test.cjs`, `README.md`, `docs/development/mobile-preview.md`, `.ai/current.md` and this brief; no `.github/workflows/**` or protected guard edits |
+| Published checks (`99a0e94f`) | App `5032971` run `50093587641` (`Commit attribution guard`, `Attribution guard integrity`) SUCCESS; hosted `519+33+8` fixture regressions (`50093592748`) and push audit (`50093581341`) SUCCESS. Not certification for this uncommitted candidate |
+| Code & hygiene changes | 1) Root `.gitignore` excludes `node_modules/` and `.turbo/`; 2) `readStoredPreferences` in `model.ts` + `preferences.ts` keeps non-null corrupt, oversized, non-object or unsupported-version blobs in `readStatus='error'` (`baseKnown=false`) so edits cannot overwrite unread data until `retryRead()` or explicit `reset()`; 3) Home `index.tsx` hides `"Retry saving appearance"` while `t.saving` is true so delayed writes do not show a disabled spinner Retry button while keeping the serialized write queue; 4) `ui/index.tsx` uses `import type { ReactNode }` |
+| Local validation | Verified after final edits: `33` mobile tests PASS (mocked native bridges), `pnpm lint` PASS, `pnpm typecheck` PASS, `pnpm format:check` PASS, `scripts/governance/check.py` (+ `--self-test`) PASS, `519` attribution + `33` security tests PASS, `git diff --check` PASS, 24-doc Markdown link/anchor check PASS |
+| Remaining gates | PR #2 description update to `99a0e94f`+, Owner publication/signing authorization, hosted mobile CI decision (`.github/workflows/**` requires separate Owner integrity exception), physical Android/iOS device acceptance (including Android `fontWeight: '600'` + dedicated Semibold check) and operational security gates |
+
+## Historical preparation checkpoints — superseded current-status instructions
+
+Everything below is retained verbatim from earlier published/local checkpoints for provenance. Its delivery status and earlier test counts (`31` / `23` / `17` / `9`) describe those historical points in time only and are superseded by the current checkpoint above.
+
 # PR2-STATUS-RECONCILE-01 — published foundation status reconciliation
 
 **Current status:** local documentation candidate; publication unauthorized. **Goal:** resolve PR2-ACCEPTANCE-01's MEDIUM stale-delivery finding without runtime changes.
