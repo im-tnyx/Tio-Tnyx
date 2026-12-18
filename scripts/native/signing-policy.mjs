@@ -1,3 +1,9 @@
+export function requireSigningMode(mode) {
+  if (!['ephemeral', 'persistent-test'].includes(mode)) {
+    throw new Error('Unknown requested QA signing mode');
+  }
+}
+
 export function requireTestSigning(env) {
   if (
     env.MOBILE_SIGNING_ENABLED !== 'true' ||

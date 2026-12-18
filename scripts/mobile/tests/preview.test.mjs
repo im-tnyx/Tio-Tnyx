@@ -1,5 +1,8 @@
 import test from 'node:test';
-import { requireTestSigning } from '../../native/signing-policy.mjs';
+import {
+  requireTestSigning,
+  requireSigningMode,
+} from '../../native/signing-policy.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import {
@@ -21,6 +24,11 @@ import {
 
 const require = createRequire(import.meta.url);
 test('persistent test signing rejects unset, disabled and malformed credentials', () => {
+  assert.doesNotThrow(() => requireSigningMode('ephemeral'));
+  assert.doesNotThrow(() => requireSigningMode('persistent-test'));
+  for (const mode of ['', undefined, 'false', 'production', 'unexpected']) {
+    assert.throws(() => requireSigningMode(mode));
+  }
   const settings = {
     MOBILE_SIGNING_ENABLED: 'true',
     ANDROID_CERT_SHA256: 'a'.repeat(64),

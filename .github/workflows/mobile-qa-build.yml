@@ -29,6 +29,7 @@ jobs:
       - name: Authorize exact owner dispatch
         env:
           GH_TOKEN: ${{ github.token }}
+          QA_REQUESTED_SIGNING: ${{ inputs.signing }}
         run: node scripts/mobile/authorize.mjs
       - run: corepack pnpm install --frozen-lockfile --ignore-scripts
       - run: bash scripts/native/prepare-mobile-qa-toolchain.sh
