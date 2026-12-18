@@ -55,8 +55,11 @@ export function selectDraftPreview(
   }
   const compare = api(`compare/${pr.base.sha}...${head}?per_page=100`);
   const current = api(`pulls/${number}`);
-  validatePR(current, number);
-  if (current.draft !== true || current.base.sha !== pr.base.sha) {
+  if (
+    validatePR(current, number) !== head ||
+    current.draft !== true ||
+    current.base.sha !== pr.base.sha
+  ) {
     throw new Error('Selected Draft PR changed during admission.');
   }
   const files = Array.isArray(compare?.files) ? compare.files : null;
@@ -69,8 +72,17 @@ export function selectDraftPreview(
   ) {
     throw new Error('Draft PR diff exceeds bounded source inspection.');
   }
-  const paths = files.map((file) => file?.filename);
-  if (paths.some((p) => typeof p !== 'string' || !draftSourcePath.test(p))) {
+  const allowedPath = (path) =>
+    typeof path === 'string' && draftSourcePath.test(path);
+  if (
+    files.some(
+      (file) =>
+        !allowedPath(file?.filename) ||
+        (file?.status === 'renamed' && !allowedPath(file.previous_filename)) ||
+        (file?.previous_filename !== undefined &&
+          !allowedPath(file.previous_filename)),
+    )
+  ) {
     throw new Error(
       'Draft OTA requires a source/docs-only PR. Merge tooling, dependency, or workflow changes on main first.',
     );
@@ -255,12 +267,20 @@ export function requireDraftBundle(
   return source;
 }
 
-export function formatDraftSummary(updates, number, head, platform, runtime) {
+export function formatDraftSummary(
+  updates,
+  number,
+  head,
+  platform,
+  runtime,
+  publisherHead,
+) {
   const branch = draftBranch(number);
   const required =
     platform === 'all' ? ['android', 'ios'] : [platform];
   if (
     !sha.test(head) ||
+    !sha.test(publisherHead ?? '') ||
     !Array.isArray(updates) ||
     updates
       .map((u) => u?.platform)
@@ -269,7 +289,7 @@ export function formatDraftSummary(updates, number, head, platform, runtime) {
     updates.some(
       (u) =>
         u.branch !== branch ||
-        u.gitCommitHash !== head ||
+        u.gitCommitHash !== publisherHead ||
         u.runtimeVersion !== runtime ||
         !uuid.test(u.id ?? '') ||
         !uuid.test(u.group ?? ''),
@@ -282,7 +302,8 @@ export function formatDraftSummary(updates, number, head, platform, runtime) {
   return [
     '### Draft PR OTA published',
     '',
-    `PR #${number} · commit \`${head}\` · isolated EAS branch \`${branch}\``,
+    `PR #${number} · bundle source \`${head}\` · isolated EAS branch \`${branch}\``,
+    `Trusted publisher / EAS Git metadata: \`${publisherHead}\`. The artifact source above identifies the PR bundle.`,
     '',
     '| Platform | Runtime | Update ID | Group ID |',
     '| --- | --- | --- | --- |',
@@ -331,7 +352,7 @@ if (
       const [worktreeRoot, outputDir, prNumber, head, platform = 'all'] = args;
       prepareDraftBundle(worktreeRoot, outputDir, prNumber, head, platform);
     } else if (command === 'publish') {
-      requireCurrentMain();
+      const publisherHead = requireCurrentMain();
       const [inputDir, prNumber, expectedHead, expectedBase, platform = 'all'] =
         args;
       const { head } = selectDraftPreview(
@@ -373,6 +394,10 @@ if (
           resolve(root, 'apps/mobile'),
         );
       requireIsolation(eas, branch, 'before', listFn);
+      // Inventory calls can take time: recheck both refs before publication.
+      if (requireCurrentMain() !== publisherHead)
+        throw new Error('Publisher main changed.');
+      selectDraftPreview(prNumber, ghApi, head, expectedBase);
       const result = spawnSync(
         eas,
         [
@@ -404,6 +429,8 @@ if (
         );
       }
       requireIsolation(eas, branch, 'after', listFn);
+      requireCurrentMain();
+      selectDraftPreview(prNumber, ghApi, head, expectedBase);
       const updates = JSON.parse(result.stdout || '[]');
       const summary = formatDraftSummary(
         updates,
@@ -411,6 +438,7 @@ if (
         head,
         platform,
         source.runtimeVersion,
+        publisherHead,
       );
       if (process.env.GITHUB_STEP_SUMMARY) {
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);

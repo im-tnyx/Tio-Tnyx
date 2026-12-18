@@ -592,17 +592,17 @@ test('draft_update enforces Draft PR admission, source scope, channel isolation,
   const u = (platform) => ({
     platform,
     branch: 'pr-draft-12',
-    gitCommitHash: head,
+    gitCommitHash: base,
     runtimeVersion: 'exposdk:58.0.0',
     id: '11111111-2222-4333-8444-555555555555',
     group: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
   });
   assert.match(
-    formatDraftSummary([u('android'), u('ios')], '12', head, 'all', 'exposdk:58.0.0'),
+    formatDraftSummary([u('android'), u('ios')], '12', head, 'all', 'exposdk:58.0.0', base),
     /isolated EAS branch `pr-draft-12`/,
   );
   assert.throws(() =>
-    formatDraftSummary([u('android')], '12', head, 'all', 'exposdk:58.0.0'),
+    formatDraftSummary([u('android')], '12', head, 'all', 'exposdk:58.0.0', base),
   );
 });
 
@@ -868,4 +868,45 @@ test('Live verifies target identity and availability before remote execution', a
       ),
     /API unavailable/,
   );
+});
+
+
+test('Draft admission rejects head races and renames crossing the source boundary', () => {
+  const head = 'a'.repeat(40), base = 'b'.repeat(40);
+  const pr = (sha = head) => ({
+    number: 12, state: 'open', draft: true,
+    user: { login: 'im-tnyx', id: 271889561 },
+    head: { repo: { id: 1496080772 }, ref: 'feat/demo', sha },
+    base: { repo: { id: 1496080772 }, ref: 'main', sha: base },
+  });
+  const api = (files, moved = false) => {
+    let reads = 0;
+    return (path) => path === 'pulls/12'
+      ? pr(++reads > 1 && moved ? 'c'.repeat(40) : head)
+      : { status: 'ahead', total_commits: 1, files };
+  };
+  const source = 'apps/mobile/src/app/index.tsx';
+  assert.throws(() => selectDraftPreview('12', api([{ filename: source }], true), head, base), /changed during admission/);
+  for (const previous_filename of ['package.json', 'pnpm-lock.yaml', '.github/workflows/mobile.yml', undefined]) {
+    assert.throws(() => selectDraftPreview('12', api([{ status: 'renamed', filename: source, previous_filename }])), /source\/docs-only/);
+  }
+  assert.deepEqual(selectDraftPreview('12', api([{ status: 'renamed', filename: source, previous_filename: 'apps/mobile/src/app/old.tsx' }])), { head, base });
+  assert.throws(() => selectDraftPreview('12', api([{ status: 'removed', filename: 'package.json' }])), /source\/docs-only/);
+});
+
+test('Draft OTA reports PR bundle provenance separately from actual publisher Git metadata', () => {
+  const head = 'a'.repeat(40), publisher = 'b'.repeat(40);
+  const updates = ['android', 'ios'].map((platform, i) => ({
+    platform, branch: 'pr-draft-12', gitCommitHash: publisher,
+    runtimeVersion: 'exposdk:58.0.0',
+    id: `11111111-2222-4333-8444-55555555555${i}`,
+    group: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+  }));
+  const summary = formatDraftSummary(updates, '12', head, 'all', 'exposdk:58.0.0', publisher);
+  assert(summary.includes(`bundle source \`${head}\``));
+  assert(summary.includes(`EAS Git metadata: \`${publisher}\``));
+  assert.throws(() => formatDraftSummary(updates, '12', head, 'all', 'exposdk:58.0.0'), /verification failed/);
+  for (const gitCommitHash of [head, 'c'.repeat(40), null]) {
+    assert.throws(() => formatDraftSummary(updates.map(u => ({ ...u, gitCommitHash })), '12', head, 'all', 'exposdk:58.0.0', publisher), /verification failed/);
+  }
 });
