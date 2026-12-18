@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   requireTestSigning,
   requireSigningMode,
@@ -21,6 +24,15 @@ import {
   patchQaLocalNetworkRequest,
   QA_LOCAL_NETWORK_SOURCE,
 } from '../../native/local-network.mjs';
+import {
+  formatMainCardSummary,
+  recordPreparedCard,
+  requirePreparedCard,
+  selectCardBranch,
+  verifyCardLaunch,
+  verifyMainSource,
+  verifyOtaBundle,
+} from '../main-card.mjs';
 
 const require = createRequire(import.meta.url);
 test('persistent test signing rejects unset, disabled and malformed credentials', () => {
@@ -222,4 +234,119 @@ test('offline host patch and development prelude fail closed on template changes
   assert.match(pinWrapper(wrapper), /distributionSha256Sum=/);
   assert.equal(pinWrapper(pinWrapper(wrapper)), pinWrapper(wrapper));
   assert.throws(() => pinWrapper(wrapper.replace('9.4.1', '9.5.0')));
+});
+
+test('main Expo Go card selects first branch, validates OTA bundle, and skips stale main', () => {
+  assert.equal(
+    selectCardBranch(
+      [{ name: 'expo-go-preview', updates: [] }],
+      'all',
+      () => 'expo-go-preview-11111111-2222-4333-8444-555555555555',
+    ),
+    'expo-go-preview',
+  );
+  assert.equal(
+    selectCardBranch(
+      [{ name: 'other-branch', updates: [] }],
+      'all',
+      () => 'expo-go-preview-11111111-2222-4333-8444-555555555555',
+    ),
+    'expo-go-preview-11111111-2222-4333-8444-555555555555',
+  );
+  assert.throws(
+    () => selectCardBranch([{ name: 'other-branch', updates: [] }], 'android'),
+    /platform all/,
+  );
+
+  const head = 'c'.repeat(40);
+  const validUpdates = [
+    {
+      platform: 'android',
+      id: '11111111-2222-4333-8444-555555555551',
+      group: '11111111-2222-4333-8444-555555555550',
+      runtime: { version: 'exposdk:58.0.0' },
+      gitCommitHash: head,
+      isGitWorkingTreeDirty: false,
+    },
+    {
+      platform: 'ios',
+      id: '11111111-2222-4333-8444-555555555552',
+      group: '11111111-2222-4333-8444-555555555550',
+      runtime: { version: 'exposdk:58.0.0' },
+      gitCommitHash: head,
+      isGitWorkingTreeDirty: false,
+    },
+  ];
+  const verified = verifyCardLaunch(
+    [{ name: 'expo-go-preview', updates: validUpdates }],
+    'expo-go-preview',
+    'all',
+    '58.0.0',
+    head,
+  );
+  assert.equal(verified.length, 2);
+  assert.match(
+    formatMainCardSummary({
+      head,
+      branch: 'expo-go-preview',
+      updates: verified,
+      unchanged: false,
+    }),
+    /TNYX Projects card aligned with main/,
+  );
+  assert.throws(() =>
+    verifyCardLaunch(
+      [{ name: 'other-branch', updates: validUpdates }],
+      'expo-go-preview',
+      'all',
+      '58.0.0',
+      head,
+    ),
+  );
+
+  const dir = mkdtempSync(join(tmpdir(), 'tnyx-card-'));
+  try {
+    mkdirSync(join(dir, 'bundles'), { recursive: true });
+    writeFileSync(join(dir, 'bundles/android.js'), 'var a=1;');
+    writeFileSync(join(dir, 'bundles/ios.js'), 'var i=1;');
+    writeFileSync(
+      join(dir, 'metadata.json'),
+      JSON.stringify({
+        fileMetadata: {
+          android: { bundle: 'bundles/android.js', assets: [] },
+          ios: { bundle: 'bundles/ios.js', assets: [] },
+        },
+      }),
+    );
+    verifyOtaBundle(dir, 'all');
+    recordPreparedCard(
+      dir,
+      head,
+      '58.0.0',
+      project.EAS_PROJECT_ID,
+      (_bin, args) => (args[0] === 'rev-parse' ? head : ''),
+    );
+    requirePreparedCard(dir, head, '58.0.0', project.EAS_PROJECT_ID);
+    assert.throws(() =>
+      requirePreparedCard(dir, 'd'.repeat(40), '58.0.0', project.EAS_PROJECT_ID),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  const gitStub =
+    (remoteSha, dirty = '') =>
+    (_bin, args) => {
+      if (args[0] === 'rev-parse') return head;
+      if (args[0] === 'status') return dirty;
+      if (args[0] === 'remote') return 'https://github.com/im-tnyx/Tnyx.git';
+      if (args[0] === 'ls-remote') return `${remoteSha}\trefs/heads/main`;
+      return '';
+    };
+  assert.equal(verifyMainSource(head, gitStub(head), {}), head);
+  assert.throws(
+    () => verifyMainSource(head, gitStub('d'.repeat(40)), {}),
+    (err) => err.code === 'STALE_MAIN',
+  );
+  assert.throws(() => verifyMainSource(head, gitStub(head, 'M a.txt'), {}));
 });

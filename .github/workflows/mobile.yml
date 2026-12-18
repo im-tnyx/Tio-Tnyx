@@ -20,10 +20,83 @@ jobs:
         with:
           node-version: '24.22.3'
           package-manager-cache: false
-      - run: corepack pnpm install --frozen-lockfile --ignore-scripts
-      - run: corepack pnpm lint
-      - run: corepack pnpm typecheck
-      - run: corepack pnpm --filter @tnyx/mobile test
+      - name: Enable pinned pnpm on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/pnpm-bin"
+          corepack enable pnpm --install-directory "$RUNNER_TEMP/pnpm-bin"
+          echo "$RUNNER_TEMP/pnpm-bin" >> "$GITHUB_PATH"
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter @tnyx/mobile test
       - run: node --test scripts/mobile/tests/*.test.mjs
       - run: python3 -I -B scripts/native/verify_apk_test.py
-      - run: corepack pnpm format:check
+      - run: pnpm format:check
+      - name: Prepare main Expo Go Projects card without publishing credentials
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'im-tnyx/Tnyx'
+        env:
+          TNYX_APP_VARIANT: preview
+          EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+          EXPO_SLUG: ${{ vars.EXPO_SLUG }}
+          EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+        run: node scripts/mobile/main-card.mjs prepare "${{ runner.temp }}/main-card"
+      - name: Upload prepared main Expo Go card artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'im-tnyx/Tnyx'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tnyx-main-card-${{ github.sha }}
+          path: ${{ runner.temp }}/main-card
+          if-no-files-found: error
+          retention-days: 1
+
+  publish_main_card:
+    name: Publish main Expo Go Projects card
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'im-tnyx/Tnyx'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: eas-preview-trusted
+    concurrency:
+      group: tnyx-expo-go-main
+      cancel-in-progress: false
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_NO_DOTENV: '1'
+      EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+      EXPO_SLUG: ${{ vars.EXPO_SLUG }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Enable pinned pnpm on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/pnpm-bin"
+          corepack enable pnpm --install-directory "$RUNNER_TEMP/pnpm-bin"
+          echo "$RUNNER_TEMP/pnpm-bin" >> "$GITHUB_PATH"
+      - name: Skip obsolete main pushes before installation
+        id: current
+        run: node scripts/mobile/main-card.mjs check-stale
+      - name: Install locked app and EAS tooling without Expo token
+        if: steps.current.outputs.publish == 'true'
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          npm ci --prefix .github/preview-eas-cli --ignore-scripts --no-audit --no-fund
+      - name: Download prepared main Expo Go card artifact
+        if: steps.current.outputs.publish == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tnyx-main-card-${{ github.sha }}
+          path: ${{ runner.temp }}/main-card
+      - name: Publish and verify latest main Expo Go Projects card
+        if: steps.current.outputs.publish == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN"
+          node scripts/mobile/main-card.mjs publish "${{ runner.temp }}/main-card"
