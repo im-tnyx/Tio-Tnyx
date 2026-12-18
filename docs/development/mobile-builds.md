@@ -59,7 +59,7 @@ Authenticate EAS locally or provide `EXPO_TOKEN`. The wrapper does not print it.
 
 ## Standalone Android QA APK
 
-After merge, use **Actions → TNYX Android QA APK** on `main`. This is a GitHub-hosted native compile, with no EAS cloud build quota. Android only; release and iOS signing/builds are outside this workflow.
+After merge, use **Actions → TNYX Android QA APK** on `main` (`admit` -> `build` -> optional `sign`). Dispatch accepts `source` (`main` or `pr`), `signing` (`ephemeral` or `persistent-test`), optional `pr_number` (when `source` is `pr`), and optional `expected_sha` (exact 40-char HEAD check). When `source` is `pr`, the PR must be an open same-repository owner PR targeting current `main` with no behind commits; trusted orchestration stays on `main` while the isolated `_qa_src` PR checkout builds only with `ephemeral` signing (`persistent-test` is restricted to `main`). This is a GitHub-hosted native compile, with no EAS cloud build quota. Android only; release and iOS signing/builds are outside this workflow.
 
 The workflow uses Ubuntu 24.04, Node 24.22.3, JDK 17, SDK platform 37.0, build tools 37/36, NDK 27.1.12297006, CMake 3.22.1, and checksum-pinned Gradle 9.4.1. The locked Expo template generates `apps/mobile/android` in the disposable runner. A development bundle (`--dev true`) preserves `__DEV__`; the generated native host explicitly disables Metro dev support and consumes that embedded bundle. The SDK's local-network startup request is suppressed only in this disposable QA dependency copy. No application source guard is removed.
 

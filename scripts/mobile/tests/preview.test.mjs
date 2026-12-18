@@ -42,6 +42,7 @@ import {
   requireIsolation,
   selectDraftPreview,
 } from '../draft-preview.mjs';
+import { selectQaSource } from '../../native/select-qa-source.mjs';
 
 const require = createRequire(import.meta.url);
 test('persistent test signing rejects unset, disabled and malformed credentials', () => {
@@ -599,5 +600,147 @@ test('draft_update enforces Draft PR admission, source scope, channel isolation,
   );
   assert.throws(() =>
     formatDraftSummary([u('android')], '12', head, 'all', 'exposdk:58.0.0'),
+  );
+});
+
+test('Android QA APK source selector admits main or non-behind owner PR with ephemeral signing only', () => {
+  const mainSha = 'b'.repeat(40);
+  const prHead = 'a'.repeat(40);
+  const dispatch = {
+    GITHUB_REPOSITORY: 'im-tnyx/Tnyx',
+    GITHUB_REPOSITORY_ID: '1496080772',
+    GITHUB_REPOSITORY_OWNER_ID: '271889561',
+    GITHUB_REF: 'refs/heads/main',
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    GITHUB_ACTOR: 'im-tnyx',
+    GITHUB_ACTOR_ID: '271889561',
+    GITHUB_TRIGGERING_ACTOR: 'im-tnyx',
+    GITHUB_RUN_ATTEMPT: '1',
+    GITHUB_SHA: mainSha,
+  };
+  const pr = {
+    number: 19,
+    state: 'open',
+    draft: true,
+    user: { login: 'im-tnyx', id: 271889561 },
+    head: { repo: { id: 1496080772 }, ref: 'feat/qa-demo', sha: prHead },
+    base: { repo: { id: 1496080772 }, ref: 'main', sha: mainSha },
+  };
+  const api =
+    (override = {}) =>
+    (endpoint) => {
+      if (endpoint === 'git/ref/heads/main') {
+        return {
+          ref: 'refs/heads/main',
+          object: { type: 'commit', sha: override.mainSha ?? mainSha },
+        };
+      }
+      if (endpoint === 'pulls/19') return override.pr ?? pr;
+      if (endpoint === `compare/${mainSha}...${prHead}?per_page=1`) {
+        return (
+          override.compare ?? {
+            base_commit: { sha: mainSha },
+            merge_base_commit: { sha: mainSha },
+            status: 'ahead',
+            behind_by: 0,
+            ahead_by: 2,
+          }
+        );
+      }
+      throw new Error(`Unexpected endpoint: ${endpoint}`);
+    };
+
+  assert.deepEqual(
+    selectQaSource(
+      { ...dispatch, QA_SOURCE: 'main', QA_SIGNING: 'persistent-test' },
+      api(),
+    ),
+    {
+      source: 'main',
+      signing: 'persistent-test',
+      head: mainSha,
+      base: mainSha,
+      prNumber: '',
+    },
+  );
+  assert.throws(
+    () =>
+      selectQaSource(
+        {
+          ...dispatch,
+          QA_SOURCE: 'main',
+          QA_SIGNING: 'ephemeral',
+          QA_PR_NUMBER: '19',
+        },
+        api(),
+      ),
+    /pr_number/,
+  );
+  assert.deepEqual(
+    selectQaSource(
+      {
+        ...dispatch,
+        QA_SOURCE: 'pr',
+        QA_SIGNING: 'ephemeral',
+        QA_PR_NUMBER: '19',
+        QA_EXPECTED_SHA: prHead,
+      },
+      api(),
+    ),
+    {
+      source: 'pr',
+      signing: 'ephemeral',
+      head: prHead,
+      base: mainSha,
+      prNumber: '19',
+    },
+  );
+  assert.throws(
+    () =>
+      selectQaSource(
+        {
+          ...dispatch,
+          QA_SOURCE: 'pr',
+          QA_SIGNING: 'persistent-test',
+          QA_PR_NUMBER: '19',
+        },
+        api(),
+      ),
+    /Persistent test signing is restricted to main/,
+  );
+  assert.throws(
+    () =>
+      selectQaSource(
+        {
+          ...dispatch,
+          QA_SOURCE: 'pr',
+          QA_SIGNING: 'ephemeral',
+          QA_PR_NUMBER: '19',
+        },
+        api({
+          compare: {
+            base_commit: { sha: mainSha },
+            merge_base_commit: { sha: mainSha },
+            status: 'diverged',
+            behind_by: 1,
+            ahead_by: 1,
+          },
+        }),
+      ),
+    /no behind commits/,
+  );
+  assert.throws(
+    () =>
+      selectQaSource(
+        {
+          ...dispatch,
+          QA_SOURCE: 'pr',
+          QA_SIGNING: 'ephemeral',
+          QA_PR_NUMBER: '19',
+          QA_EXPECTED_SHA: 'c'.repeat(40),
+        },
+        api(),
+      ),
+    /expected_sha/,
   );
 });

@@ -85,7 +85,8 @@ def verify(apk):
     if metadata.get('expo.modules.updates.ENABLED') != 'false':
         raise ValueError('QA OTA updates must be disabled')
     return {**inspect_archive(apk), 'certificateSha256': certs[0], 'apkSha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
-            'applicationId': 'dev.tnyx.preview', 'sourceSha': os.environ['GITHUB_SHA'],
+            'applicationId': 'dev.tnyx.preview', 'sourceSha': os.environ.get('QA_SOURCE_SHA') or os.environ['GITHUB_SHA'],
+            'source': os.environ.get('QA_SOURCE', 'main'), 'prNumber': os.environ.get('QA_PR_NUMBER', ''),
             'signing': os.environ.get('QA_SIGNING', 'ephemeral'), 'deviceAccepted': False}
 
 

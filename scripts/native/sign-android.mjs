@@ -16,6 +16,8 @@ const provenance = JSON.parse(
   readFileSync(resolve('signing-input/build-info.json')),
 );
 if (
+  (provenance.source ?? 'main') !== 'main' ||
+  provenance.prNumber ||
   provenance.sourceSha !== process.env.GITHUB_SHA ||
   provenance.signing !== 'ephemeral' ||
   provenance.applicationId !== 'dev.tnyx.preview' ||

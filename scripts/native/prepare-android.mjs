@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { mobile, run, capture, cleanEnvironment } from '../mobile/common.mjs';
 import { patchQaLocalNetworkRequest } from './local-network.mjs';
 
@@ -52,13 +52,16 @@ export function pinWrapper(text) {
   return text.trimEnd() + '\ndistributionSha256Sum=' + checksum + '\n';
 }
 
-export async function prepare() {
-  const android = join(mobile, 'android');
+export async function prepare(targetRoot = process.argv[2] || process.env.QA_TARGET_ROOT) {
+  const mobileDir = targetRoot ? resolve(targetRoot, 'apps/mobile') : mobile;
+  if (!existsSync(join(mobileDir, 'package.json')))
+    throw new Error('Target apps/mobile/package.json missing');
+  const android = join(mobileDir, 'android');
   if (existsSync(android))
     throw new Error('Fresh checkout without apps/mobile/android required');
   const env = cleanEnvironment({ TNYX_APP_VARIANT: 'qa', EXPO_OFFLINE: '1' });
-  const req = createRequire(join(mobile, 'package.json'));
-  const expoRoot = join(realpathSync(join(mobile, 'node_modules/expo')), '..');
+  const req = createRequire(join(mobileDir, 'package.json'));
+  const expoRoot = join(realpathSync(join(mobileDir, 'node_modules/expo')), '..');
   const cli = req.resolve('expo/bin/cli');
   const template = req.resolve('expo/template.tgz');
   run(
@@ -73,7 +76,7 @@ export async function prepare() {
       template,
     ],
     {
-      cwd: mobile,
+      cwd: mobileDir,
       env,
       timeout: 900_000,
     },
@@ -149,11 +152,11 @@ export async function prepare() {
     [
       '-e',
       "require('expo/scripts/resolveAppEntry')",
-      mobile,
+      mobileDir,
       'android',
       'absolute',
     ],
-    { cwd: mobile, env },
+    { cwd: mobileDir, env },
   );
   const assets = join(android, 'app/src/main/assets');
   mkdirSync(assets, { recursive: true });
@@ -180,7 +183,7 @@ export async function prepare() {
       join(android, 'app/src/main/res'),
     ],
     {
-      cwd: mobile,
+      cwd: mobileDir,
       env,
       timeout: 900_000,
     },
