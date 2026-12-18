@@ -1,0 +1,73 @@
+# Mobile previews and Android QA builds
+
+Use Node 24.22.3 and the repository's pinned pnpm 10.34.10. Commands below run at the repository root. The mobile app lives in `apps/mobile`.
+
+## Expo identity
+
+`EXPO_OWNER`, `EXPO_SLUG`, and `EAS_PROJECT_ID` are public repository variables, not committed defaults. Workflows pass `${{ vars.NAME }}` into the process environment. Local wrappers first use the environment, then read missing values through the authenticated GitHub CLI repository-variables API. If that API is unavailable, export those three values in your terminal. Raw `pnpm`/Expo/EAS commands require them in the environment. Nothing writes GitHub variables or secrets.
+
+`config/expo-project.json` contains only app identifiers: QA/preview `dev.tnyx.preview`, production `com.tnyx`. `TNYX_APP_VARIANT` selects `preview` (default), `production`, or credential-free offline `qa`. The QA APK disables OTA and Android backups. `expo-updates` is pinned to the version recommended by the installed Expo SDK.
+
+## Codespace Live
+
+Open a Codespace on the branch you want to preview and run VS Code **Tasks → Start Expo Runner**, or:
+
+```sh
+node scripts/codespaces/start-codespace-expo.mjs
+```
+
+The runner installs frozen pnpm dependencies and starts the existing Expo Go tunnel on port 8084. Use the QR/Expo URL from the terminal. Stop it with Ctrl+C before syncing:
+
+```sh
+node scripts/codespaces/pull-latest-pr.mjs 3
+```
+
+PR sync requires a clean checkout on that same open, owner-authored Tnyx PR branch. It verifies repository/owner IDs, captures and rechecks the exact head, and permits only a fast-forward. It never resets, stashes, switches branches, or discards work. Restart the runner afterward. A crashed runner can leave `apps/mobile/.expo/runner`; check its recorded PID and running processes before removing that directory manually.
+
+After merging this setup, **Actions → Codespaces Live** can launch the runner in a dedicated owner Codespace on `main`. In the `codespaces-trusted` Environment set:
+
+| Name                         | Value                                                                 |
+| ---------------------------- | --------------------------------------------------------------------- |
+| `CODESPACES_TOKEN`           | Secret with access to the dedicated Codespace and repository metadata |
+| `TANIX_PREVIEW_CODESPACE`    | Actual Codespace name                                                 |
+| `TANIX_PREVIEW_CODESPACE_ID` | Actual numeric Codespace ID                                           |
+
+`false` or missing values stop remote launch with an error. This does not affect manual local preview. The remote checkout must be `/workspaces/Tnyx`, clean and on `main`. The action verifies the selected Codespace's owner/repository, fast-forwards to the dispatched main SHA, and requests a detached runner. Open the Codespace terminal and read `apps/mobile/.expo/runner.log` for the actual startup outcome and QR. A launch request alone is not a running-preview verdict. Existing runner locks require manual inspection; the action never kills an editing session. Hosted PR-source execution is deliberately absent; use a separate PR Codespace for local PR previews.
+
+## EAS preview
+
+After merge, use **Actions → EAS Preview**, choosing `update` or `build`. The `eas-preview-trusted` Environment supplies `EXPO_TOKEN`. All three identity variables come from repository variables. Only a fresh owner dispatch from current `main` is accepted; rerun attempts are rejected. Cloud `build` queues an internal Android APK and returns an Expo build link; it uses EAS quota. `update` publishes to branch `tnyx-preview`; the preview build profile uses the corresponding channel. Preview uses the SDK runtime policy; production uses fingerprint runtime matching. Native dependency changes require a compatible new build.
+
+For direct Codespace commands, install the separately locked EAS CLI without lifecycle scripts, then use the wrappers:
+
+```sh
+corepack pnpm install --frozen-lockfile
+npm ci --prefix .github/preview-eas-cli --ignore-scripts --no-audit --no-fund
+node scripts/mobile/eas.mjs update
+node scripts/mobile/eas.mjs build
+```
+
+Authenticate EAS locally or provide `EXPO_TOKEN`. The wrapper does not print it. The EAS CLI lock/overrides were adapted from TK-Money; they remain a separate tool dependency graph from the pnpm app. The existing release-render guard is preserved: release-mode EAS APKs display **Development preview only**. Use Expo Go or the standalone debug QA APK to inspect Appearance/Welcome. No production app or production deployment is introduced.
+
+## Standalone Android QA APK
+
+After merge, use **Actions → TNYX Android QA APK** on `main`. This is a GitHub-hosted native compile, with no EAS cloud build quota. Android only; release and iOS signing/builds are outside this workflow.
+
+The workflow uses Ubuntu 24.04, Node 24.22.3, JDK 17, SDK platform 37.0, build tools 37/36, NDK 27.1.12297006, CMake 3.22.1, and checksum-pinned Gradle 9.4.1. The locked Expo template generates `apps/mobile/android` in the disposable runner. A development bundle (`--dev true`) preserves `__DEV__`; the generated native host explicitly disables Metro dev support and consumes that embedded bundle. The SDK's local-network startup request is suppressed only in this disposable QA dependency copy. No application source guard is removed.
+
+| Signing input     | Behavior                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `ephemeral`       | Fresh run-local debug key; no `mobile-signing` credentials or enablement needed           |
+| `persistent-test` | Build with a fresh key, then independently verify and re-sign in a separate protected job |
+
+For persistent signing, the `mobile-signing` Environment needs `MOBILE_SIGNING_ENABLED=true`, lowercase 64-character hex `ANDROID_CERT_SHA256` (no colons), and secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. The signer rechecks current main before key access and before upload. It installs no application/npm dependencies and executes no APK code. Missing values fail; there is no fallback from persistent mode to an ephemeral final artifact. iOS secrets are unused.
+
+The verifier checks the APK's signature/certificate, package/debug flag, disabled backup/OTA, absent Metro local-network permission, development bundle, both `arm64-v8a` and `x86_64`, every native library's ELF architecture and 16 KiB LOAD alignment, and ZIP page alignment. The artifact ZIP includes `TNYX-debug.apk`, `SHA256SUMS`, and `build-info.json`. Verify `sha256sum --check SHA256SUMS` after extracting. Final artifacts request seven-day retention; persistent signing inputs request one day. Failed signing leaves an intermediate explicitly labeled as input only.
+
+Fresh ephemeral keys cannot upgrade an installation signed by a previous run. Persistent upgrades require the same verified certificate. Do not automatically uninstall the app or clear its data. Physical Android startup, offline restart, UI/fonts/accessibility, and real install/upgrade behavior need device acceptance. No APK success is claimed before an actual hosted build passes.
+
+## Validation and delivery gates
+
+Mobile CI runs lint, TypeScript, existing mobile tests, preview/security tests, APK parser fixtures and formatting on PRs without secrets. Credential-using workflows are manual `main` workflows, never `pull_request_target` execution. First dispatch requires this PR to land on default `main`.
+
+Adding workflows intentionally triggers **Attribution guard integrity**. Only the human Owner may personally execute an eligible integrity-only exception after reviewing the exact head and all other gates; the agent does not bypass, merge, or change settings. Attribution failures remain blocking. Independent review, App checks, workflow activation and device acceptance are separate from local validation.

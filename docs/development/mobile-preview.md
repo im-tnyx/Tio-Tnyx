@@ -2,6 +2,8 @@
 
 # Cloud mobile preview
 
+For the current variable-driven Expo identity, Codespace runner, EAS operations and standalone Android QA APK, follow [mobile previews and builds](mobile-builds.md). Export `EXPO_OWNER`, `EXPO_SLUG` and `EAS_PROJECT_ID` before raw Expo commands, or use that guide's wrappers to read the repository variables. The foundation receipts below retain their historical validation limits.
+
 <kbd>STAGE 3</kbd> &nbsp; <kbd>DEVELOPMENT ONLY</kbd> &nbsp; <kbd>PUBLISHED DEVELOPMENT SHELL</kbd>
 
 **Purpose:** start the minimal mobile foundation from a Codespace or Linux Cloud workspace. **Status:** Stage 3 Core Theme/shared UI and development Appearance controls published with [exact-head evidence](https://github.com/im-tnyx/Tnyx/pull/2#issuecomment-7760958114); Owner physical-device acceptance remains pending. This refinement changes documentation only.
@@ -21,10 +23,10 @@
 
 ## 01 / Prerequisites after implementation approval
 
-1. Use the existing `feat/mobile-foundation` branch. Preserve local work and verify the [active assignment](../../.ai/tasks/active/phase-1-mobile-foundation.md) before editing. Use only the existing PR; publication requires current Owner authority and exact-candidate checks.
+1. Use the branch assigned in the [current task router](../../.ai/current.md). Preserve local work and verify the active assignment before editing; publication requires current Owner authority and exact-candidate checks.
 2. Use Node 24 LTS; this candidate is validated with Node 24.22.3. Expo 58 supports Node `^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0`. Root `packageManager` pins pnpm 10.34.10. Use Corepack if available; `corepack pnpm --version` must report that version. If Corepack is unavailable, use `npx --yes pnpm@10.34.10` in place of `corepack pnpm`; no global installation is required.
 3. Install Expo Go compatible with **SDK 58** on the physical phone. Recheck the current [Expo Go compatibility guidance](https://docs.expo.dev/get-started/set-up-your-environment/) if the store client or SDK changes. Android and iOS compatibility is not inferred from a successful bundle.
-4. For iOS physical-device previews, follow [Expo account matching](https://github.com/expo/expo/blob/main/docs/pages/troubleshooting/expo-go-sign-in-required.mdx): Expo CLI and Expo Go may need the same Owner account. Use `corepack pnpm --filter @tnyx/mobile exec expo login` interactively if required; never put credentials in source, logs or chat. No EAS project is provisioned.
+4. For iOS physical-device previews, follow [Expo account matching](https://github.com/expo/expo/blob/main/docs/pages/troubleshooting/expo-go-sign-in-required.mdx): Expo CLI and Expo Go may need the same Owner account. Use `corepack pnpm --filter @tnyx/mobile exec expo login` interactively if required; never put credentials in source, logs or chat. The existing EAS project is selected through repository variables; this setup creates no project.
 5. `@expo/ngrok` is a pinned development dependency. Its platform binary is an optional package selected by pnpm. Do not accept CLI prompts to install a global helper or upgrade dependencies automatically.
 
 Official selection sources: [published Expo 58.1.3 package](https://www.npmjs.com/package/expo/v/58.1.3), its `bundledNativeModules.json`, [Router installation](https://docs.expo.dev/router/installation/), [monorepo guidance](https://docs.expo.dev/guides/monorepos/) and [Expo TypeScript template](https://www.npmjs.com/package/expo-template-blank-typescript/v/58.0.39). The exact manifest and lockfile own the installed dependency set. SDK 54+ supports isolated pnpm installations; there is no custom Metro resolver, hoisting override or Babel configuration.

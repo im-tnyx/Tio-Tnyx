@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Expo Runner",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/codespaces/start-codespace-expo.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pull latest PR",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/codespaces/pull-latest-pr.mjs", "${input:prNumber}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "prNumber",
+      "type": "promptString",
+      "description": "Owner PR number"
+    }
+  ]
+}

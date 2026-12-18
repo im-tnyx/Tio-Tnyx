@@ -1,0 +1,49 @@
+name: EAS Preview
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publish a preview update or request an EAS cloud Android APK
+        type: choice
+        options: [update, build]
+        default: update
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: eas-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main' && github.actor == 'im-tnyx'
+    environment: eas-preview-trusted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+      EXPO_SLUG: ${{ vars.EXPO_SLUG }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Authorize exact main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - run: corepack pnpm install --frozen-lockfile --ignore-scripts
+      - run: npm ci --prefix .github/preview-eas-cli --ignore-scripts --no-audit --no-fund
+      - name: Recheck main before Expo credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - name: Run selected preview operation
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+        run: node scripts/mobile/eas.mjs "$OPERATION"
