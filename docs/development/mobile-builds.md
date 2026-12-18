@@ -32,7 +32,9 @@ After merging this setup, **Actions → Codespaces Live** accepts `operation`: `
 | `TANIX_PREVIEW_CODESPACE`    | Actual Codespace name                                                 |
 | `TANIX_PREVIEW_CODESPACE_ID` | Actual numeric Codespace ID                                           |
 
-`false` or missing values stop remote launch/stop with an error. This does not affect manual local preview. The remote checkout for `codespaces_live` must be `/workspaces/Tnyx`, clean and on `main`. The action verifies the selected Codespace's owner/repository, fast-forwards to the dispatched main SHA, and requests a detached runner. Open the Codespace terminal and read `apps/mobile/.expo/runner.log` for the actual startup outcome and QR. A launch request alone is not a running-preview verdict. Existing runner locks require manual inspection; the action never kills an editing session. Hosted PR-source execution for live Metro is deliberately absent; use a separate PR Codespace for local PR previews.
+`false` or missing values stop remote launch/stop with an error. This does not affect manual local preview. Live now validates immutable target identity, explicitly starts a `Shutdown` Codespace through the API, and waits for verified `Available` state before SSH. Already-available or starting targets are not started again; unexpected states, changed identity and timeout stop the request. This bounded startup wait is not periodic PR refresh or automatic wake after Stop.
+
+The remote checkout for `codespaces_live` must be `/workspaces/Tnyx`, clean and on `main`. The action verifies the selected Codespace's owner/repository, fast-forwards to the dispatched main SHA, and requests a detached runner. Open the Codespace terminal and read `apps/mobile/.expo/runner.log` for the actual startup outcome and QR. A launch request alone is not a running-preview verdict. Existing runner locks require manual inspection; the action never kills an editing session. Hosted PR-source execution for live Metro is deliberately absent; use a separate PR Codespace for local PR previews.
 
 ## EAS preview and automatic main Projects card
 
@@ -79,3 +81,15 @@ Fresh ephemeral keys cannot upgrade an installation signed by a previous run. Pe
 Mobile CI runs lint, TypeScript, existing mobile tests, preview/security tests, APK parser fixtures and formatting on PRs without secrets. Credential-using workflows are manual `main` workflows, never `pull_request_target` execution. First dispatch requires this PR to land on default `main`.
 
 Adding workflows intentionally triggers **Attribution guard integrity**. Only the human Owner may personally execute an eligible integrity-only exception after reviewing the exact head and all other gates; the agent does not bypass, merge, or change settings. Attribution failures remain blocking. Independent review, App checks, workflow activation and device acceptance are separate from local validation.
+
+## Owner activation checklist
+
+The Expo Go **Projects card** is separate from Codespaces Live and native QA APKs. GitHub Project-board automation is outside this task.
+
+1. Review the exact PR #3 candidate and independent findings. Required attribution must pass; protected workflow integrity remains a separate human-owner delivery gate. No agent may bypass or merge.
+2. Privately verify repository variables `EXPO_OWNER`, `EXPO_SLUG`, `EAS_PROJECT_ID`; verify Environment names/scopes and required credential presence without sharing values.
+3. After separately authorized delivery to main, inspect the main-push Mobile CI and its **Publish main Expo Go Projects card** job. Require both platform update IDs and matching current main in the job summary. A PR's skipped publisher is expected and proves no card publication.
+4. Verify the new card on Android/iOS Expo Go. Preview publication success does not prove a physical phone opened it.
+5. Separately authorize a Live/Stop test on the dedicated Codespace and an ephemeral Android QA build. Inspect runner logs/QR, verify shutdown after Stop, then verify APK hashes and real-device startup. Persistent signing requires its own configured protected Environment.
+
+Do not dispatch these operations from the unmerged PR or change refs/protections to force activation. No actual Live launch, Expo publication or native build is claimed by local synthetic tests.

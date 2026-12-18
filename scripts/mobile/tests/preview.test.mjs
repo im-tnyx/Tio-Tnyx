@@ -14,7 +14,10 @@ import {
   cleanEnvironment,
 } from '../common.mjs';
 import { validatePR } from '../../codespaces/pull-latest-pr.mjs';
-import { validateCodespace } from '../../codespaces/wake-preview.mjs';
+import {
+  validateCodespace,
+  ensureDedicatedPreviewAvailable,
+} from '../../codespaces/wake-preview.mjs';
 import {
   patchHost,
   checkBundle,
@@ -742,5 +745,127 @@ test('Android QA APK source selector admits main or non-behind owner PR with eph
         api(),
       ),
     /expected_sha/,
+  );
+});
+
+test('Live verifies target identity and availability before remote execution', async () => {
+  const metadata = (state) => ({
+    name: 'example-space',
+    id: 123,
+    state,
+    repository: { id: 1496080772, full_name: 'im-tnyx/Tnyx' },
+    owner: { login: 'im-tnyx', id: 271889561 },
+  });
+  const pause = async () => {};
+  const calls = [];
+  const states = ['Shutdown', 'Starting', 'Available'];
+  assert.equal(
+    await ensureDedicatedPreviewAvailable(
+      'example-space',
+      '123',
+      async (method, path) => {
+        calls.push([method, path]);
+        return method === 'GET' ? metadata(states.shift()) : null;
+      },
+      pause,
+    ),
+    'AVAILABLE',
+  );
+  assert.deepEqual(calls, [
+    ['GET', '/user/codespaces/example-space'],
+    ['POST', '/user/codespaces/example-space/start'],
+    ['GET', '/user/codespaces/example-space'],
+    ['GET', '/user/codespaces/example-space'],
+  ]);
+  for (const initial of ['Available', 'Starting']) {
+    const seen = [];
+    const states = [initial, 'Available'];
+    await ensureDedicatedPreviewAvailable(
+      'example-space',
+      '123',
+      async (method) => {
+        seen.push(method);
+        return metadata(states.shift());
+      },
+      pause,
+    );
+    assert(!seen.includes('POST'));
+  }
+  await assert.rejects(
+    () =>
+      ensureDedicatedPreviewAvailable(
+        'false',
+        '123',
+        async () => assert.fail('invalid target must not call API'),
+        pause,
+      ),
+    /WAKE_IDENTITY_DENIED/,
+  );
+  let reads = 0;
+  await assert.rejects(
+    () =>
+      ensureDedicatedPreviewAvailable(
+        'example-space',
+        '123',
+        async (method) => {
+          assert.equal(method, 'GET');
+          return { ...metadata('Available'), id: 999 };
+        },
+        pause,
+      ),
+    /WAKE_IDENTITY_DENIED/,
+  );
+  await assert.rejects(
+    () =>
+      ensureDedicatedPreviewAvailable(
+        'example-space',
+        '123',
+        async (method) => {
+          assert.equal(method, 'GET');
+          reads++;
+          return metadata(reads === 1 ? 'Starting' : 'Rebuilding');
+        },
+        pause,
+      ),
+    /WAKE_STATE_CHANGED/,
+  );
+  await assert.rejects(
+    () =>
+      ensureDedicatedPreviewAvailable(
+        'example-space',
+        '123',
+        async (method) => {
+          assert.equal(method, 'GET');
+          return metadata('Starting');
+        },
+        pause,
+        2,
+      ),
+    /WAKE_TIMEOUT/,
+  );
+  await assert.rejects(
+    () =>
+      ensureDedicatedPreviewAvailable(
+        'example-space',
+        '123',
+        async (method) => {
+          assert.equal(method, 'GET');
+          return metadata('ShuttingDown');
+        },
+        pause,
+      ),
+    /WAKE_STATE_UNSUPPORTED/,
+  );
+  await assert.rejects(
+    () =>
+      ensureDedicatedPreviewAvailable(
+        'example-space',
+        '123',
+        async () => {
+          throw Error('API unavailable');
+        },
+        pause,
+      ),
+    /API unavailable/,
   );
 });

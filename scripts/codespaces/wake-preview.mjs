@@ -1,3 +1,6 @@
+import { setTimeout as wait } from 'node:timers/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   capture,
   run,
@@ -23,24 +26,72 @@ export function validateCodespace(space, name, id) {
     );
   }
 }
-if (process.argv[1]?.endsWith('/wake-preview.mjs')) {
+// Only explicit Owner Live dispatches may wake the verified dedicated target.
+export async function ensureDedicatedPreviewAvailable(
+  name,
+  id,
+  api,
+  pause = wait,
+  attempts = 24,
+) {
+  if (
+    typeof name !== 'string' ||
+    !/^[a-z0-9][a-z0-9-]{2,100}$/.test(name) ||
+    name === 'false' ||
+    typeof id !== 'string' ||
+    !/^[1-9][0-9]*$/.test(id) ||
+    !Number.isSafeInteger(Number(id)) ||
+    !Number.isInteger(attempts) ||
+    attempts < 1 ||
+    attempts > 120
+  )
+    throw new Error('WAKE_IDENTITY_DENIED');
+  const path = `/user/codespaces/${name}`;
+  const readState = async () => {
+    const metadata = await api('GET', path);
+    try {
+      validateCodespace(metadata, name, id);
+    } catch {
+      throw new Error('WAKE_IDENTITY_DENIED');
+    }
+    return metadata.state;
+  };
+  const initial = await readState();
+  if (initial === 'Available') return 'ALREADY_AVAILABLE';
+  if (initial === 'Shutdown') await api('POST', `${path}/start`);
+  else if (initial !== 'Starting') throw new Error('WAKE_STATE_UNSUPPORTED');
+  for (let i = 0; i < attempts; i++) {
+    const current = await readState();
+    if (current === 'Available') return 'AVAILABLE';
+    if (!['Starting', 'Shutdown'].includes(current))
+      throw new Error('WAKE_STATE_CHANGED');
+    if (i + 1 < attempts) await pause(5000);
+  }
+  throw new Error('WAKE_TIMEOUT');
+}
+
+async function wake() {
   const sha = requireCurrentMain();
   const name = process.env.TANIX_PREVIEW_CODESPACE;
   const id = process.env.TANIX_PREVIEW_CODESPACE_ID;
-  // Validate before incorporating the name into an API path.
-  if (
-    !/^[a-z0-9][a-z0-9-]{2,100}$/.test(name ?? '') ||
-    name === 'false' ||
-    !/^[1-9][0-9]*$/.test(id ?? '')
-  ) {
-    throw new Error('Dedicated Codespace variables are not configured');
-  }
-  validateCodespace(
-    JSON.parse(capture('gh', ['api', `user/codespaces/${name}`])),
-    name,
-    id,
-  );
+  // Resolve and validate public configuration before any wake mutation.
   const project = projectEnvironment();
+  const api = (method, path) => {
+    try {
+      const out = capture('gh', ['api', '--method', method, path], {
+        timeout: 15_000,
+      });
+      return method === 'GET' ? JSON.parse(out) : null;
+    } catch {
+      throw new Error('WAKE_API_FAILED');
+    }
+  };
+  await ensureDedicatedPreviewAvailable(name, id, (method, path) => {
+    // Never wake for a dispatch whose main SHA has already advanced.
+    if (method === 'POST') requireCurrentMain();
+    return api(method, path);
+  });
+  requireCurrentMain();
   const program = `set -eu
 cd /workspaces/Tnyx
 case "$(git remote get-url origin)" in
@@ -75,4 +126,17 @@ echo 'Runner launch requested. Open the Codespace terminal and inspect apps/mobi
     ],
     { timeout: 600_000 },
   );
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  wake().catch((error) => {
+    const code = /^WAKE_[A-Z_]+$/.test(error?.message ?? '')
+      ? error.message
+      : 'WAKE_FAILED';
+    console.error(`::error::${code}`);
+    process.exitCode = 1;
+  });
 }

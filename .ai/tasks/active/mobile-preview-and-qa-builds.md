@@ -53,3 +53,11 @@ Continue `PREVIEW-IMPL-01` in this worktree/branch, preserving the original chec
 ## Publication receipt
 
 The non-force branch push succeeded and one Draft PR #3 was created and attached to this chat. Observed head `c53266f2c37911a553cd4394f27c172614929466`, base `8d775806d392fbc4d098f3d41c0119fbed423940`; original main and original local work checkout preserved. Hosted Mobile CI run `50121410079` and attribution fixture run `50121409774` were observed in progress at that implementation SHA. These observations do not certify later documentation commits; re-read the current head and hosted checks live. No settings, secret values, bypass or merge were changed. This receipt is a docs-only continuity update; operational values remain the Owner's pending follow-up.
+
+## Setup correction checkpoint
+
+Owner requested correction after read-only comparison with TK-Money and confirmed “Projects card” means Expo Go, not GitHub Projects. Baseline PR #3 head `9f6ce28f39e5e169d81aee5932ea090b6925407c`, main `8d775806d392fbc4d098f3d41c0119fbed423940`, clean working tree observed; Codex `/root` is sole writer for this correction.
+
+Correction explicitly validates/starts only the configured dedicated Codespace and bounds its wait for Available before SSH. It rechecks main before start and remote execution; wrong identity/state/API/timeout fails closed. Local synthetic transition tests cover no-start for already available/starting, one start from Shutdown and denial cases. Existing main-card publisher is retained; its activation remains after protected workflow delivery. Updated build guide records the Owner activation sequence and no device/runtime acceptance claim. No workflow, application, credential, policy, protection, Project board or recovery change.
+
+Readback at baseline: Mobile CI and fixtures PASS; App5032971 attribution success, integrity failure for the four intended workflow paths. Environment branch restrictions main-only; public-variable API403 leaves completeness unavailable. These are pre-correction outcomes. Final correction validation/review and exact-head hosted results require a subsequent receipt; no bypass/merge or operational dispatch is authorized.
