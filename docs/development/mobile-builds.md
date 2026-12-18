@@ -24,7 +24,7 @@ node scripts/codespaces/pull-latest-pr.mjs 3
 
 PR sync requires a clean checkout on that same open, owner-authored Tnyx PR branch. It verifies repository/owner IDs, captures and rechecks the exact head, and permits only a fast-forward. It never resets, stashes, switches branches, or discards work. Restart the runner afterward. A crashed runner can leave `apps/mobile/.expo/runner`; check its recorded PID and running processes before removing that directory manually.
 
-After merging this setup, **Actions → Codespaces Live** can launch the runner in a dedicated owner Codespace on `main`. In the `codespaces-trusted` Environment set:
+After merging this setup, **Actions → Codespaces Live** accepts `operation`: `codespaces_live` starts or wakes the runner in a dedicated owner Codespace on `main`, and `codespaces_stop` cleanly stops that dedicated Codespace and polls until `Shutdown` (`ALREADY_STOPPED` if already shut down). In the `codespaces-trusted` Environment set:
 
 | Name                         | Value                                                                 |
 | ---------------------------- | --------------------------------------------------------------------- |
@@ -32,13 +32,19 @@ After merging this setup, **Actions → Codespaces Live** can launch the runner 
 | `TANIX_PREVIEW_CODESPACE`    | Actual Codespace name                                                 |
 | `TANIX_PREVIEW_CODESPACE_ID` | Actual numeric Codespace ID                                           |
 
-`false` or missing values stop remote launch with an error. This does not affect manual local preview. The remote checkout must be `/workspaces/Tnyx`, clean and on `main`. The action verifies the selected Codespace's owner/repository, fast-forwards to the dispatched main SHA, and requests a detached runner. Open the Codespace terminal and read `apps/mobile/.expo/runner.log` for the actual startup outcome and QR. A launch request alone is not a running-preview verdict. Existing runner locks require manual inspection; the action never kills an editing session. Hosted PR-source execution is deliberately absent; use a separate PR Codespace for local PR previews.
+`false` or missing values stop remote launch/stop with an error. This does not affect manual local preview. The remote checkout for `codespaces_live` must be `/workspaces/Tnyx`, clean and on `main`. The action verifies the selected Codespace's owner/repository, fast-forwards to the dispatched main SHA, and requests a detached runner. Open the Codespace terminal and read `apps/mobile/.expo/runner.log` for the actual startup outcome and QR. A launch request alone is not a running-preview verdict. Existing runner locks require manual inspection; the action never kills an editing session. Hosted PR-source execution for live Metro is deliberately absent; use a separate PR Codespace for local PR previews.
 
 ## EAS preview and automatic main Projects card
 
 Merges/pushes to `main` run **Mobile CI** (`check` -> `publish_main_card`): the credential-free `check` job validates the repository, exports both Android and iOS SDK-runtime Expo Go bundles (`TNYX_APP_VARIANT=preview`), and uploads `tnyx-main-card-<sha>`. `publish_main_card` then uses the `eas-preview-trusted` Environment (`EXPO_TOKEN`), skips stale commits if `main` advanced, and publishes/verifies the `expo-go-preview` family branch (`exposdk:<sdkVersion>`) so Expo Go's **Projects** card aligns with `main`.
 
-After merge, use **Actions → EAS Preview**, choosing `update` or `build`. The `eas-preview-trusted` Environment supplies `EXPO_TOKEN`. All three identity variables come from repository variables. Only a fresh owner dispatch from current `main` is accepted; rerun attempts are rejected. Cloud `build` queues an internal Android APK and returns an Expo build link; it uses EAS quota. `update` publishes to branch `tnyx-preview`; the preview build profile uses the corresponding channel. Preview uses the SDK runtime policy; production uses fingerprint runtime matching. Native dependency changes require a compatible new build.
+After merge, use **Actions → EAS Preview**, choosing `update`, `draft_update`, or `build`:
+
+- `update` publishes to branch `tnyx-preview`; the preview build profile uses the corresponding channel.
+- `draft_update` inspects a selected open, owner-authored **Draft** PR (`pr_number`) whose diff is strictly limited to `apps/mobile/(src|assets|tests)/*`, `docs/*`, `.ai/*`, or `README.md`. The credential-free `prepare_draft` job checks out the Draft snapshot, runs lint/typecheck/tests, exports `tnyx-draft-ota-<run_id>`, and passes only that artifact to the `preview` job (`eas-preview-trusted` + `EXPO_TOKEN`), which verifies branch isolation (`pr-draft-<PR>` unmapped by any EAS channel before and after publish) and runs `eas update --skip-bundler`.
+- `build` queues an internal cloud Android APK and returns an Expo build link; it uses EAS quota.
+
+The `eas-preview-trusted` Environment supplies `EXPO_TOKEN`. All three identity variables come from repository variables. Only a fresh owner dispatch from current `main` is accepted; rerun attempts are rejected. Preview uses the SDK runtime policy; production uses fingerprint runtime matching. Native dependency changes require a compatible new build.
 
 For direct Codespace commands, install the separately locked EAS CLI without lifecycle scripts, then use the wrappers:
 

@@ -1,14 +1,21 @@
 name: Codespaces Live
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Start or stop the dedicated Codespace preview runner
+        type: choice
+        options: [codespaces_live, codespaces_stop]
+        default: codespaces_live
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: codespaces-live
+  group: codespaces-preview
   cancel-in-progress: false
 jobs:
   wake:
-    if: github.ref == 'refs/heads/main' && github.actor == 'im-tnyx'
+    if: github.ref == 'refs/heads/main' && github.actor == 'im-tnyx' && inputs.operation == 'codespaces_live'
     environment: codespaces-trusted
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -34,3 +41,28 @@ jobs:
           EXPO_SLUG: ${{ vars.EXPO_SLUG }}
           EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
         run: node scripts/codespaces/wake-preview.mjs
+  stop:
+    if: github.ref == 'refs/heads/main' && github.actor == 'im-tnyx' && inputs.operation == 'codespaces_stop'
+    environment: codespaces-trusted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Authorize main with read-only workflow token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - name: Stop dedicated Codespace preview runner
+        env:
+          GH_TOKEN: ${{ secrets.CODESPACES_TOKEN }}
+          PREVIEW_OPERATION: codespaces_stop
+          TANIX_PREVIEW_CODESPACE: ${{ vars.TANIX_PREVIEW_CODESPACE }}
+          TANIX_PREVIEW_CODESPACE_ID: ${{ vars.TANIX_PREVIEW_CODESPACE_ID }}
+        run: node scripts/codespaces/stop-preview.mjs

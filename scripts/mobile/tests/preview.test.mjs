@@ -33,6 +33,15 @@ import {
   verifyMainSource,
   verifyOtaBundle,
 } from '../main-card.mjs';
+import { stopDedicatedPreview } from '../../codespaces/stop-preview.mjs';
+import {
+  assertUnmapped,
+  draftBranch,
+  formatDraftSummary,
+  requireDraftBundle,
+  requireIsolation,
+  selectDraftPreview,
+} from '../draft-preview.mjs';
 
 const require = createRequire(import.meta.url);
 test('persistent test signing rejects unset, disabled and malformed credentials', () => {
@@ -349,4 +358,246 @@ test('main Expo Go card selects first branch, validates OTA bundle, and skips st
     (err) => err.code === 'STALE_MAIN',
   );
   assert.throws(() => verifyMainSource(head, gitStub(head, 'M a.txt'), {}));
+});
+
+test('codespaces_stop shuts down only verified dedicated Codespace and reports terminal states', async () => {
+  const space = (state) => ({
+    name: 'example-space',
+    id: 123,
+    state,
+    repository: { id: 1496080772, full_name: 'im-tnyx/Tnyx' },
+    owner: { login: 'im-tnyx', id: 271889561 },
+  });
+  const noWait = async () => {};
+
+  const already = await stopDedicatedPreview(
+    'example-space',
+    '123',
+    async () => space('Shutdown'),
+    noWait,
+  );
+  assert.equal(already, 'ALREADY_STOPPED');
+
+  const states = ['Available', 'ShuttingDown', 'Shutdown'];
+  const calls = [];
+  const stopped = await stopDedicatedPreview(
+    'example-space',
+    '123',
+    async (method, path) => {
+      calls.push([method, path]);
+      if (method === 'POST') return null;
+      return space(states.shift());
+    },
+    noWait,
+  );
+  assert.equal(stopped, 'STOPPED');
+  assert.deepEqual(calls, [
+    ['GET', '/user/codespaces/example-space'],
+    ['POST', '/user/codespaces/example-space/stop'],
+    ['GET', '/user/codespaces/example-space'],
+    ['GET', '/user/codespaces/example-space'],
+  ]);
+
+  await assert.rejects(
+    () => stopDedicatedPreview('false', 'false', async () => space('Available'), noWait),
+    /STOP_IDENTITY_DENIED/,
+  );
+  await assert.rejects(
+    () =>
+      stopDedicatedPreview(
+        'example-space',
+        '123',
+        async () => ({ ...space('Available'), id: 999 }),
+        noWait,
+      ),
+    /STOP_IDENTITY_DENIED/,
+  );
+  await assert.rejects(
+    () => stopDedicatedPreview('example-space', '123', async () => space('Created'), noWait),
+    /STOP_STATE_UNSUPPORTED/,
+  );
+  await assert.rejects(
+    () =>
+      stopDedicatedPreview(
+        'example-space',
+        '123',
+        async () => space('Available'),
+        noWait,
+        2,
+      ),
+    /STOP_TIMEOUT/,
+  );
+});
+
+test('draft_update enforces Draft PR admission, source scope, channel isolation, and artifact matching', () => {
+  const head = 'a'.repeat(40);
+  const base = 'b'.repeat(40);
+  const pr = {
+    number: 12,
+    state: 'open',
+    draft: true,
+    user: { login: 'im-tnyx', id: 271889561 },
+    head: { repo: { id: 1496080772 }, ref: 'feat/demo', sha: head },
+    base: { repo: { id: 1496080772 }, ref: 'main', sha: base },
+  };
+  const compare = (files) => ({
+    status: 'ahead',
+    total_commits: 1,
+    files: files.map((filename) => ({ filename })),
+  });
+  const stub =
+    (prObj, files) =>
+    (endpoint) => {
+      if (endpoint === 'pulls/12') return prObj;
+      if (endpoint === `compare/${base}...${head}?per_page=100`) {
+        return compare(files);
+      }
+      throw new Error(`Unexpected endpoint: ${endpoint}`);
+    };
+
+  assert.equal(draftBranch('12'), 'pr-draft-12');
+  assert.throws(() => draftBranch('0'));
+  assert.deepEqual(
+    selectDraftPreview(
+      '12',
+      stub(pr, ['apps/mobile/src/app/index.tsx', 'docs/development/mobile-builds.md']),
+      head,
+      base,
+    ),
+    { head, base },
+  );
+  assert.throws(
+    () => selectDraftPreview('12', stub({ ...pr, draft: false }, ['apps/mobile/src/app/index.tsx'])),
+    /Draft PR/,
+  );
+  assert.throws(
+    () =>
+      selectDraftPreview(
+        '12',
+        stub(pr, ['apps/mobile/package.json']),
+        head,
+        base,
+      ),
+    /source\/docs-only PR/,
+  );
+  assert.throws(
+    () =>
+      selectDraftPreview(
+        '12',
+        stub(pr, ['.github/workflows/eas-preview.yml']),
+        head,
+        base,
+      ),
+    /source\/docs-only PR/,
+  );
+
+  const safeChannels = [
+    {
+      name: 'preview',
+      branchMapping: JSON.stringify({
+        version: 0,
+        data: [{ branchId: 'branch-preview' }],
+      }),
+      updateBranches: [{ id: 'branch-preview', name: 'tnyx-preview' }],
+    },
+  ];
+  assert.doesNotThrow(() => assertUnmapped(safeChannels, 'pr-draft-12', 'branch-draft-12'));
+  assert.throws(
+    () =>
+      assertUnmapped(
+        [
+          ...safeChannels,
+          {
+            name: 'production',
+            branchMapping: JSON.stringify({
+              version: 0,
+              data: [{ branchId: 'branch-draft-12' }],
+            }),
+            updateBranches: [{ id: 'branch-draft-12', name: 'tnyx-prod' }],
+          },
+        ],
+        'pr-draft-12',
+        'branch-draft-12',
+      ),
+    /maps to isolated branch pr-draft-12/,
+  );
+
+  requireIsolation(
+    'eas',
+    'pr-draft-12',
+    'before',
+    (_eas, cmd) => (cmd === 'branch:list' ? [] : safeChannels),
+  );
+  assert.throws(
+    () =>
+      requireIsolation(
+        'eas',
+        'pr-draft-12',
+        'after',
+        (_eas, cmd) => (cmd === 'branch:list' ? [] : safeChannels),
+      ),
+    /DRAFT_POST_PUBLISH_ISOLATION_FAILED/,
+  );
+
+  const dir = mkdtempSync(join(tmpdir(), 'tnyx-draft-'));
+  try {
+    mkdirSync(join(dir, 'bundles'), { recursive: true });
+    writeFileSync(join(dir, 'bundles/android.js'), 'var a=1;');
+    writeFileSync(join(dir, 'bundles/ios.js'), 'var i=1;');
+    writeFileSync(
+      join(dir, 'metadata.json'),
+      JSON.stringify({
+        fileMetadata: {
+          android: { bundle: 'bundles/android.js', assets: [] },
+          ios: { bundle: 'bundles/ios.js', assets: [] },
+        },
+      }),
+    );
+    writeFileSync(
+      join(dir, 'source.json'),
+      JSON.stringify({
+        prNumber: '12',
+        head,
+        platform: 'all',
+        sdkVersion: '58.0.0',
+        runtimeVersion: 'exposdk:58.0.0',
+        projectId: '287259f6-edaf-4209-bf57-a851848da063',
+      }),
+    );
+    const source = requireDraftBundle(
+      dir,
+      '12',
+      head,
+      'all',
+      '287259f6-edaf-4209-bf57-a851848da063',
+    );
+    assert.equal(source.runtimeVersion, 'exposdk:58.0.0');
+    assert.throws(() =>
+      requireDraftBundle(
+        dir,
+        '13',
+        head,
+        'all',
+        '287259f6-edaf-4209-bf57-a851848da063',
+      ),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  const u = (platform) => ({
+    platform,
+    branch: 'pr-draft-12',
+    gitCommitHash: head,
+    runtimeVersion: 'exposdk:58.0.0',
+    id: '11111111-2222-4333-8444-555555555555',
+    group: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+  });
+  assert.match(
+    formatDraftSummary([u('android'), u('ios')], '12', head, 'all', 'exposdk:58.0.0'),
+    /isolated EAS branch `pr-draft-12`/,
+  );
+  assert.throws(() =>
+    formatDraftSummary([u('android')], '12', head, 'all', 'exposdk:58.0.0'),
+  );
 });
