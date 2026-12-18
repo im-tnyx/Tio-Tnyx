@@ -1,0 +1,220 @@
+name: TNYX Android QA APK
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Build source (main or open same-repository owner PR)
+        type: choice
+        options: [main, pr]
+        default: main
+        required: true
+      signing:
+        description: Fresh per-run key or protected persistent test key (main only)
+        type: choice
+        options: [ephemeral, persistent-test]
+        default: ephemeral
+        required: true
+      pr_number:
+        description: Open same-repository owner PR number (required when source is pr)
+        type: string
+        required: false
+        default: ''
+      expected_sha:
+        description: Optional exact 40-character HEAD SHA assertion
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  admit:
+    if: github.ref == 'refs/heads/main' && github.actor == 'im-tnyx'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.select.outputs.source }}
+      signing: ${{ steps.select.outputs.signing }}
+      head: ${{ steps.select.outputs.head }}
+      base: ${{ steps.select.outputs.base }}
+      pr_number: ${{ steps.select.outputs.pr_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Admit exact owner dispatch and QA source
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_SOURCE: ${{ inputs.source }}
+          QA_SIGNING: ${{ inputs.signing }}
+          QA_PR_NUMBER: ${{ inputs.pr_number }}
+          QA_EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: node scripts/native/select-qa-source.mjs
+  build:
+    needs: admit
+    if: ${{ needs.admit.outputs.signing == inputs.signing && needs.admit.outputs.source == inputs.source && (needs.admit.outputs.signing == 'ephemeral' || needs.admit.outputs.source == 'main') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 105
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Enable Corepack pnpm on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/pnpm-bin"
+          corepack enable pnpm --install-directory "$RUNNER_TEMP/pnpm-bin"
+          echo "$RUNNER_TEMP/pnpm-bin" >> "$GITHUB_PATH"
+      - name: Authorize exact owner dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_REQUESTED_SIGNING: ${{ inputs.signing }}
+        run: node scripts/mobile/authorize.mjs
+      - if: needs.admit.outputs.source == 'pr'
+        name: Revalidate admitted PR snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_SOURCE: ${{ inputs.source }}
+          QA_SIGNING: ${{ inputs.signing }}
+          QA_PR_NUMBER: ${{ inputs.pr_number }}
+          QA_EXPECTED_SHA: ${{ needs.admit.outputs.head }}
+        run: node scripts/native/select-qa-source.mjs
+      - if: needs.admit.outputs.source == 'pr'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.admit.outputs.head }}
+          path: _qa_src
+          persist-credentials: false
+      - run: bash scripts/native/prepare-mobile-qa-toolchain.sh
+      - if: needs.admit.outputs.source == 'main'
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node scripts/native/prepare-android.mjs
+          node scripts/native/build-android.mjs
+          mkdir -p qa-artifact
+          cp apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk qa-artifact/TNYX-debug.apk
+      - if: needs.admit.outputs.source == 'pr'
+        env:
+          ADMITTED_HEAD: ${{ needs.admit.outputs.head }}
+        run: |
+          set -euo pipefail
+          test "$(git -C _qa_src rev-parse HEAD)" = "$ADMITTED_HEAD"
+          test -z "$(git -C _qa_src status --porcelain=v1 --untracked-files=all)"
+          (cd _qa_src && pnpm install --frozen-lockfile --ignore-scripts)
+          node scripts/native/prepare-android.mjs _qa_src
+          node scripts/native/build-android.mjs _qa_src
+          mkdir -p qa-artifact
+          cp _qa_src/apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk qa-artifact/TNYX-debug.apk
+      - name: Verify APK and record provenance
+        env:
+          QA_SOURCE: ${{ needs.admit.outputs.source }}
+          QA_SOURCE_SHA: ${{ needs.admit.outputs.head }}
+          QA_PR_NUMBER: ${{ needs.admit.outputs.pr_number }}
+        run: python3 -I -B scripts/native/verify-apk.py qa-artifact/TNYX-debug.apk
+      - name: Upload verified build or signing input
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.signing == 'persistent-test' && 'TNYX-signing-input' || (needs.admit.outputs.source == 'pr' && format('TNYX-Android-QA-PR-{0}', needs.admit.outputs.pr_number) || 'TNYX-Android-QA') }}-${{ needs.admit.outputs.head }}-${{ github.run_id }}
+          path: qa-artifact/
+          if-no-files-found: error
+          retention-days: ${{ inputs.signing == 'persistent-test' && 1 || 7 }}
+          compression-level: 0
+          archive: true
+      - name: Record artifact route
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          SIGNING: ${{ inputs.signing }}
+          SOURCE: ${{ needs.admit.outputs.source }}
+          PR_NUMBER: ${{ needs.admit.outputs.pr_number }}
+          SOURCE_SHA: ${{ needs.admit.outputs.head }}
+        run: |
+          if [ "$SIGNING" = persistent-test ]; then
+            echo 'Signing input only. Wait for the protected signing job; no fallback APK.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '[Download QA APK ZIP](%s)\n\nSource: `%s%s` (`%s`)\n\nVerify SHA256SUMS after extracting. Physical device acceptance pending.\n' "$ARTIFACT_URL" "$SOURCE" "${PR_NUMBER:+ #$PR_NUMBER}" "$SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+  sign:
+    needs: [admit, build]
+    if: ${{ inputs.signing == 'persistent-test' && inputs.source == 'main' && needs.admit.outputs.signing == 'persistent-test' && needs.admit.outputs.source == 'main' }}
+    environment: mobile-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MOBILE_SIGNING_ENABLED: ${{ vars.MOBILE_SIGNING_ENABLED }}
+      ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+    steps:
+      - name: Require configured test signing
+        shell: bash
+        run: |
+          test "$MOBILE_SIGNING_ENABLED" = true
+          [[ "$ANDROID_CERT_SHA256" =~ ^[a-f0-9]{64}$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify fresh owner dispatch and current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - run: bash scripts/native/prepare-mobile-qa-toolchain.sh
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: signing-input
+          merge-multiple: true
+      - name: Inspect input without signing credentials
+        run: |
+          cd signing-input
+          sha256sum --check --strict SHA256SUMS
+          env -u ANDROID_CERT_SHA256 python3 -I -B ../scripts/native/verify-apk.py TNYX-debug.apk --inspect-only
+      - name: Recheck current main before key access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - name: Sign verified test APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p signed
+          node scripts/native/sign-android.mjs
+      - name: Verify signed APK independently
+        env:
+          QA_SIGNING: persistent-test
+        run: python3 -I -B scripts/native/verify-apk.py signed/TNYX-debug.apk
+      - name: Recheck current main before upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: final
+        with:
+          name: TNYX-Android-QA-persistent-test-${{ github.sha }}-${{ github.run_id }}
+          path: signed/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          archive: true
+      - name: Record final signed artifact
+        env:
+          ARTIFACT_URL: ${{ steps.final.outputs.artifact-url }}
+        run: printf '[Download signed QA APK ZIP](%s)\n\nPhysical device acceptance pending.\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"

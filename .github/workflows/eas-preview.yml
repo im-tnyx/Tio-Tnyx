@@ -1,0 +1,136 @@
+name: EAS Preview
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publish a preview update, an isolated Draft PR OTA update, or request an EAS cloud Android APK
+        type: choice
+        options: [update, draft_update, build]
+        default: update
+        required: true
+      pr_number:
+        description: Open owner-authored Draft PR number (required for draft_update)
+        type: string
+        required: false
+        default: ''
+      platform:
+        description: Target platform for draft_update
+        type: choice
+        options: [all, android, ios]
+        default: all
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: eas-preview
+  cancel-in-progress: false
+jobs:
+  prepare_draft:
+    if: github.ref == 'refs/heads/main' && github.actor == 'im-tnyx' && inputs.operation == 'draft_update'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      head: ${{ steps.select.outputs.head }}
+      base: ${{ steps.select.outputs.base }}
+    env:
+      EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+      EXPO_SLUG: ${{ vars.EXPO_SLUG }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Authorize exact main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - name: Select and verify Draft PR snapshot
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: node scripts/mobile/draft-preview.mjs select "$PR_NUMBER"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.select.outputs.head }}
+          path: _draft_src
+          persist-credentials: false
+      - name: Enable Corepack pnpm on PATH
+        run: |
+          mkdir -p "$RUNNER_TEMP/pnpm-bin"
+          corepack enable pnpm --install-directory "$RUNNER_TEMP/pnpm-bin"
+          echo "$RUNNER_TEMP/pnpm-bin" >> "$GITHUB_PATH"
+      - name: Validate and export Draft PR OTA bundle
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_HEAD: ${{ steps.select.outputs.head }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          (cd _draft_src &&
+            pnpm install --frozen-lockfile --ignore-scripts &&
+            pnpm lint &&
+            pnpm typecheck &&
+            pnpm --filter @tnyx/mobile test)
+          node scripts/mobile/draft-preview.mjs prepare "$GITHUB_WORKSPACE/_draft_src" "$RUNNER_TEMP/draft-ota" "$PR_NUMBER" "$EXPECTED_HEAD" "$PLATFORM"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tnyx-draft-ota-${{ github.run_id }}
+          path: ${{ runner.temp }}/draft-ota
+          retention-days: 1
+          if-no-files-found: error
+  preview:
+    needs: prepare_draft
+    if: "!cancelled() && github.ref == 'refs/heads/main' && github.actor == 'im-tnyx' && (inputs.operation != 'draft_update' || needs.prepare_draft.result == 'success')"
+    environment: eas-preview-trusted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      EXPO_OWNER: ${{ vars.EXPO_OWNER }}
+      EXPO_SLUG: ${{ vars.EXPO_SLUG }}
+      EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Authorize exact main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - if: inputs.operation != 'draft_update'
+        run: corepack pnpm install --frozen-lockfile --ignore-scripts
+      - if: inputs.operation == 'draft_update'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tnyx-draft-ota-${{ github.run_id }}
+          path: ${{ runner.temp }}/draft-ota
+      - run: npm ci --prefix .github/preview-eas-cli --ignore-scripts --no-audit --no-fund
+      - name: Recheck main before Expo credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/mobile/authorize.mjs
+      - if: inputs.operation != 'draft_update'
+        name: Run selected preview operation
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+        run: node scripts/mobile/eas.mjs "$OPERATION"
+      - if: inputs.operation == 'draft_update'
+        name: Publish isolated Draft PR OTA update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_HEAD: ${{ needs.prepare_draft.outputs.head }}
+          EXPECTED_BASE: ${{ needs.prepare_draft.outputs.base }}
+          PLATFORM: ${{ inputs.platform }}
+        run: node scripts/mobile/draft-preview.mjs publish "$RUNNER_TEMP/draft-ota" "$PR_NUMBER" "$EXPECTED_HEAD" "$EXPECTED_BASE" "$PLATFORM"
